@@ -103,7 +103,12 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 body.view-jaar #term-pills,
 body.view-jaar #month-nav,
 body.view-maand #term-pills,
-body.view-kwartaal #month-nav { display: none !important; }
+body.view-kwartaal #month-nav,
+body.view-komende #term-pills,
+body.view-komende #month-nav { display: none !important; }
+body.view-komende main,
+body.view-komende .legend,
+body.view-komende .term-meta { display: none !important; }
 .seg, .pills {
   display: flex;
   gap: 4px;
@@ -113,15 +118,27 @@ body.view-kwartaal #month-nav { display: none !important; }
   padding: 3px;
 }
 .seg button, .pills button {
-  flex: 1;
+  flex: 1 1 auto;
   border: 0;
   background: transparent;
   color: var(--green);
   font-weight: 650;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   min-height: 36px;
   border-radius: 8px;
-  padding: 4px 6px;
+  padding: 4px 4px;
+  white-space: nowrap;
+}
+.seg { flex-wrap: wrap; }
+.share-launch {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--green);
+  background: #fff;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 .seg button[aria-pressed="true"],
 .pills button[aria-pressed="true"] {
@@ -361,7 +378,22 @@ main { padding: 4px 10px 16px; }
 .ev-item .when { font-size: 0.75rem; color: var(--muted); }
 .ev-item .name { font-weight: 700; font-size: 0.9rem; }
 .ev-item .meta { font-size: 0.75rem; color: var(--muted); }
-.empty-msg { color: var(--muted); font-size: 0.85rem; margin: 4px 0 0; }
+.empty-msg { color: var(--muted); font-size: 0.85rem; margin: 4px 0 8px; }
+.coming-note { color: var(--muted); font-size: 0.78rem; margin: 0 0 8px; }
+#coming h3 {
+  font-size: 0.82rem;
+  color: var(--green);
+  margin: 10px 0 4px;
+}
+.delete-choices {
+  border: 1px solid #E4B4AE;
+  background: #FFF8F6;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 0 0 10px;
+}
+.delete-choices p { margin: 0 0 8px; font-size: 0.82rem; color: var(--ink); }
+.delete-choices button { width: 100%; margin: 0 0 6px; min-height: 44px; font-weight: 700; }
 
 /* Footer */
 footer {
@@ -512,7 +544,7 @@ footer {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
-  .top-actions, .toolbar, .filter-row, .overlay, .grab { display: none !important; }
+  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .delete-choices { display: none !important; }
   .term-meta, .legend { padding: 1px 0; }
   .legend { font-size: 0.58rem; gap: 3px 8px; }
   main { padding: 1px 0 0; }
@@ -548,7 +580,7 @@ footer {
 .print-only { display: none; }
 </style>
 </head>
-<body>
+<body class="view-komende">
   <header class="top">
     <div class="top-row">
       <div class="brand">
@@ -565,10 +597,12 @@ footer {
 
   <div class="toolbar">
     <div class="seg" role="tablist" aria-label="Aansig">
-      <button type="button" id="view-jaar" data-view="jaar" aria-pressed="true">Jaar</button>
+      <button type="button" id="view-komende" data-view="komende" aria-pressed="true">Komende</button>
+      <button type="button" id="view-jaar" data-view="jaar" aria-pressed="false">Jaar</button>
       <button type="button" id="view-kwartaal" data-view="kwartaal" aria-pressed="false">Kwartaal</button>
       <button type="button" id="view-maand" data-view="maand" aria-pressed="false">Maand</button>
     </div>
+    <button type="button" class="share-launch" id="btn-share">Deel op WhatsApp</button>
     <div class="pills" id="term-pills" hidden>
       <button type="button" data-term="1" aria-pressed="true">K1</button>
       <button type="button" data-term="2" aria-pressed="false">K2</button>
@@ -590,9 +624,17 @@ footer {
   </main>
 
   <section class="events-panel" id="events-panel">
-    <h2>Gebeure</h2>
+    <h2 id="events-heading">Komende</h2>
     <div class="filter-row" id="cat-filter"></div>
-    <div id="event-list"></div>
+    <div id="coming">
+      <p class="coming-note" id="coming-note"></p>
+      <h3>Volgende 7 dae</h3>
+      <div id="coming-7"></div>
+      <h3>Volgende 30 dae</h3>
+      <p class="coming-note">Dag 8 tot 30 — die eerste week staan hierbo.</p>
+      <div id="coming-30"></div>
+    </div>
+    <div id="event-list" hidden></div>
   </section>
 
   <footer>
@@ -628,15 +670,44 @@ footer {
             <input type="date" id="event-end" min="2027-01-01" max="2027-12-31">
           </div>
         </div>
-        <div class="field">
-          <label for="event-time">Tyd (opsioneel)</label>
-          <input type="time" id="event-time">
+        <div class="row2">
+          <div class="field">
+            <label for="event-time">Tyd (opsioneel)</label>
+            <input type="time" id="event-time">
+          </div>
+          <div class="field">
+            <label for="event-venue">Plek (opsioneel)</label>
+            <input type="text" id="event-venue" maxlength="80" placeholder="bv. Skoolsaal">
+          </div>
         </div>
         <div class="field">
-          <label for="event-notes">Notas (opsioneel)</label>
-          <textarea id="event-notes" maxlength="500" placeholder="Kort notas"></textarea>
+          <label for="event-who">Verantwoordelik (opsioneel)</label>
+          <input type="text" id="event-who" maxlength="80" placeholder="bv. Me. Botha">
         </div>
+        <div class="field">
+          <label for="event-notes">Nota (opsioneel)</label>
+          <textarea id="event-notes" maxlength="500" placeholder="Kort nota"></textarea>
+        </div>
+        <div class="field" id="repeat-field">
+          <label for="event-repeat">Herhaal</label>
+          <select id="event-repeat">
+            <option value="">Geen</option>
+            <option value="week">Weekliks</option>
+            <option value="month">Maandeliks</option>
+          </select>
+        </div>
+        <div class="field" id="repeat-until-field" hidden>
+          <label for="event-repeat-until">Herhaal tot</label>
+          <input type="date" id="event-repeat-until" min="2027-01-01" max="2027-12-31">
+        </div>
+        <p class="coming-note" id="series-hint" hidden>Deel van 'n reeks. Wysigings geld net vir hierdie een.</p>
         <div class="warning" id="clash-warning" role="status"></div>
+        <div class="delete-choices" id="delete-choices" hidden>
+          <p>Hierdie gebeurtenis is deel van 'n reeks.</p>
+          <button type="button" class="btn-delete show" id="btn-delete-one">Skrap net hierdie een</button>
+          <button type="button" class="btn-secondary" id="btn-delete-series">Skrap die hele reeks</button>
+          <button type="button" class="btn-cancel" id="btn-delete-back">Kanselleer</button>
+        </div>
         <div class="form-actions">
           <button type="submit" class="btn-save" id="btn-save">Stoor</button>
           <button type="button" class="btn-cancel" id="btn-cancel">Kanselleer</button>
@@ -651,20 +722,44 @@ footer {
     <div class="sheet backup-body" role="dialog" aria-modal="true" aria-labelledby="backup-title">
       <div class="grab"></div>
       <h2 id="backup-title">Rugsteun</h2>
-      <p class="hint">Gebeure word slegs op hierdie toestel en blaaier gestoor. Kopieer die teks hier onder om 'n rugsteun te hou. Aflaai is opsioneel en werk nie altyd op 'n foon nie.</p>
+      <p class="hint">Gebeure word slegs op hierdie toestel en blaaier gestoor. Kopieer die teks, laai 'n JSON-lêer af, of herstel dit later deur die lêer te kies of die JSON te plak.</p>
       <h3>Leesbare lys</h3>
       <textarea id="backup-text" readonly aria-label="Leesbare rugsteun"></textarea>
       <button type="button" class="btn-primary" id="btn-copy-text">Kopieer lys</button>
       <h3>JSON</h3>
       <textarea id="backup-json" readonly aria-label="JSON-rugsteun"></textarea>
       <button type="button" class="btn-primary" id="btn-copy-json">Kopieer JSON</button>
-      <button type="button" class="btn-secondary btn-quiet" id="btn-download">Laai JSON af (opsioneel)</button>
+      <button type="button" class="btn-primary" id="btn-download">Laai JSON af</button>
       <h3>Herstel</h3>
-      <p class="hint">Plak 'n vorige JSON-rugsteun hier. Dit vervang al die gebeure op hierdie toestel.</p>
+      <p class="hint">Kies 'n JSON-lêer, of plak 'n vorige rugsteun. Dit vervang al die gebeure op hierdie toestel.</p>
+      <input type="file" id="restore-file" accept="application/json,.json" hidden>
+      <button type="button" class="btn-primary" id="btn-restore-file">Herstel vanaf lêer</button>
       <textarea id="restore-json" aria-label="Plak JSON om te herstel" placeholder='Plak JSON hier…'></textarea>
-      <button type="button" class="btn-primary" id="btn-restore">Herstel gebeure</button>
+      <button type="button" class="btn-primary" id="btn-restore">Herstel geplakte JSON</button>
       <button type="button" class="btn-secondary" id="btn-backup-close">Maak toe</button>
       <p class="hint" id="backup-status" role="status"></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="share-overlay" hidden>
+    <div class="sheet backup-body" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="grab"></div>
+      <h2 id="share-title">Deel op WhatsApp</h2>
+      <p class="hint">Kies 'n week of 'n maand. Die boodskap lys datum, tyd, plek en gebeurtenis.</p>
+      <div class="seg" id="share-mode" role="tablist" aria-label="Tydperk">
+        <button type="button" data-share="week" aria-pressed="true">Week</button>
+        <button type="button" data-share="month" aria-pressed="false">Maand</button>
+      </div>
+      <div class="month-nav" id="share-nav">
+        <button type="button" id="share-prev" aria-label="Vorige">‹</button>
+        <div class="label" id="share-label"></div>
+        <button type="button" id="share-next" aria-label="Volgende">›</button>
+      </div>
+      <textarea id="share-text" readonly aria-label="WhatsApp-boodskap"></textarea>
+      <button type="button" class="btn-primary" id="btn-whatsapp">Maak WhatsApp oop</button>
+      <button type="button" class="btn-secondary" id="btn-share-copy">Kopieer teks</button>
+      <button type="button" class="btn-secondary" id="btn-share-close">Maak toe</button>
+      <p class="hint" id="share-status" role="status"></p>
     </div>
   </div>
 
@@ -873,6 +968,7 @@ footer {
     var cls = classify(s);
     if (cls === "public") return formatDayMonth(s) + " is " + PUBLIC_HOLIDAYS[s] + " (openbare vakansiedag)";
     if (cls === "special") return formatDayMonth(s) + " is 'n spesiale skoolvakansie";
+    if (cls === "admin") return formatDayMonth(s) + " is 'n administrasiedag vir opvoeders";
     if (cls === "weekend") return formatDayMonth(s) + " is 'n " + WEEKDAYS_AF[weekdayMon0(parseISO(s))].toLowerCase() + " (naweek)";
     if (cls === "holiday") return formatDayMonth(s) + " val in die skoolvakansie";
     return null;
@@ -891,14 +987,30 @@ footer {
   }
 
   /* ---------- events / storage ---------- */
+  function softenEvent(e) {
+    if (!e || typeof e !== "object" || !e.name || !e.date) return null;
+    if (!e.id) e.id = newId();
+    if (!e.endDate) e.endDate = "";
+    if (!e.time) e.time = "";
+    if (!e.notes) e.notes = "";
+    if (!e.venue) e.venue = "";
+    if (!e.verantwoordelik) e.verantwoordelik = "";
+    if (!e.seriesId) e.seriesId = "";
+    if (!CAT_MAP[e.category]) e.category = "ander";
+    return e;
+  }
   function loadEvents() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return [];
       var data = JSON.parse(raw);
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.events)) return data.events;
-      return [];
+      var list = Array.isArray(data) ? data : (data && Array.isArray(data.events) ? data.events : []);
+      var out = [];
+      list.forEach(function (e) {
+        var soft = softenEvent(e);
+        if (soft) out.push(soft);
+      });
+      return out;
     } catch (e) {
       return [];
     }
@@ -920,12 +1032,15 @@ footer {
 
   /* ---------- state ---------- */
   var state = {
-    view: "jaar",
+    view: "komende",
     term: 1,
     month: 1,
     events: loadEvents(),
     catFilter: "alle",
-    editingId: null
+    editingId: null,
+    shareMode: "week",
+    shareWeek: "",
+    shareMonth: 1
   };
 
   /* ---------- render ---------- */
@@ -1032,15 +1147,74 @@ footer {
     }).join("");
   }
 
-  function renderEventsList() {
-    var list = document.getElementById("event-list");
-    var evs = state.events.slice().sort(function (a, b) {
+  function sortEvents(list) {
+    return list.slice().sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return (a.time || "").localeCompare(b.time || "");
     });
-    if (state.catFilter !== "alle") {
-      evs = evs.filter(function (e) { return e.category === state.catFilter; });
+  }
+  function eventMeta(e) {
+    var bits = [catOf(e).label];
+    if (e.time) bits.push(e.time);
+    if (e.venue) bits.push(e.venue);
+    if (e.verantwoordelik) bits.push(e.verantwoordelik);
+    return bits.join(" · ");
+  }
+  function eventItemHTML(e) {
+    var cat = catOf(e);
+    var notes = e.notes ? "<div class=\"meta\">" + escapeHtml(e.notes) + "</div>" : "";
+    return "<button type=\"button\" class=\"ev-item\" data-edit=\"" + escapeAttr(e.id) + "\">" +
+      "<span class=\"catdot\" style=\"background:" + cat.color + "\"></span>" +
+      "<span><div class=\"when\">" + escapeHtml(formatRange(e.date, e.endDate)) + "</div>" +
+      "<div class=\"name\">" + escapeHtml(e.name) + "</div>" +
+      "<div class=\"meta\">" + escapeHtml(eventMeta(e)) + "</div>" + notes +
+      "</span></button>";
+  }
+  function eventPassesFilter(e) {
+    return state.catFilter === "alle" || e.category === state.catFilter;
+  }
+  function eventsOverlapping(start, end) {
+    return sortEvents(state.events.filter(function (ev) {
+      if (!eventPassesFilter(ev)) return false;
+      var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
+      return ev.date <= end && evEnd >= start;
+    }));
+  }
+  function comingAnchor() {
+    var today = toISO(new Date());
+    if (today < "2027-01-01") return "2027-01-01";
+    if (today > "2027-12-31") return "2027-12-31";
+    return today;
+  }
+  function addDaysISO(s, n) {
+    var out = toISO(addDays(parseISO(s), n));
+    if (out > "2027-12-31") return "2027-12-31";
+    if (out < "2027-01-01") return "2027-01-01";
+    return out;
+  }
+  function renderEventBucket(el, evs, emptyText) {
+    el.innerHTML = evs.length ? evs.map(eventItemHTML).join("") : "<p class=\"empty-msg\">" + emptyText + "</p>";
+  }
+  function renderComing() {
+    var start = comingAnchor();
+    var d7 = addDaysISO(start, 6);
+    var after7 = addDaysISO(d7, 1);
+    var d30 = addDaysISO(start, 29);
+    var note = "Vanaf " + formatFull(start) + ".";
+    if (toISO(new Date()) < "2027-01-01") {
+      note = "Die beplanner is vir 2027. " + note;
     }
+    document.getElementById("coming-note").textContent = note;
+    renderEventBucket(document.getElementById("coming-7"), eventsOverlapping(start, d7),
+      "Geen gebeure in die volgende 7 dae nie.");
+    var later = after7 <= d30 ? eventsOverlapping(after7, d30) : [];
+    renderEventBucket(document.getElementById("coming-30"), later,
+      "Geen verdere gebeure tot 30 dae nie.");
+  }
+
+  function renderEventsList() {
+    var list = document.getElementById("event-list");
+    var evs = sortEvents(state.events.filter(eventPassesFilter));
     if (!evs.length) {
       list.innerHTML = "<p class=\"empty-msg\">" +
         (state.events.length ? "Geen gebeure in hierdie kategorie nie." :
@@ -1054,19 +1228,8 @@ footer {
       groups[m].push(e);
     });
     list.innerHTML = order.map(function (m) {
-      var items = groups[m].map(function (e) {
-        var cat = catOf(e);
-        var when = formatRange(e.date, e.endDate);
-        var meta = cat.label + (e.time ? " · " + e.time : "");
-        var notes = e.notes ? "<div class=\"meta\">" + escapeHtml(e.notes) + "</div>" : "";
-        return "<button type=\"button\" class=\"ev-item\" data-edit=\"" + e.id + "\">" +
-          "<span class=\"catdot\" style=\"background:" + cat.color + "\"></span>" +
-          "<span><div class=\"when\">" + escapeHtml(when) + "</div>" +
-          "<div class=\"name\">" + escapeHtml(e.name) + "</div>" +
-          "<div class=\"meta\">" + escapeHtml(meta) + "</div>" + notes +
-          "</span></button>";
-      }).join("");
-      return "<div class=\"group\"><h3>" + MONTHS_AF[m] + "</h3>" + items + "</div>";
+      return "<div class=\"group\"><h3>" + MONTHS_AF[m] + "</h3>" +
+        groups[m].map(eventItemHTML).join("") + "</div>";
     }).join("");
   }
 
@@ -1080,10 +1243,14 @@ footer {
   }
 
   function renderAll() {
+    var coming = state.view === "komende";
+    document.getElementById("coming").hidden = !coming;
+    document.getElementById("event-list").hidden = coming;
+    document.getElementById("events-heading").textContent = coming ? "Komende" : "Gebeure";
     document.getElementById("term-pills").hidden = state.view !== "kwartaal";
     document.getElementById("month-nav").hidden = state.view !== "maand";
     document.getElementById("month-label").textContent = MONTHS_AF[state.month] + " 2027";
-    document.querySelectorAll(".seg button").forEach(function (b) {
+    document.querySelectorAll("#view-komende, #view-jaar, #view-kwartaal, #view-maand").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-view") === state.view ? "true" : "false");
     });
     document.querySelectorAll("#term-pills button").forEach(function (b) {
@@ -1091,6 +1258,7 @@ footer {
     });
     renderMeta();
     renderCalendar();
+    renderComing();
     renderEventsList();
   }
 
@@ -1110,15 +1278,84 @@ footer {
     }).join("");
   }
 
-  function updateClash() {
+  function spanDays() {
     var a = document.getElementById("event-date").value;
     var b = document.getElementById("event-end").value;
+    if (!a || !b || b <= a) return 0;
+    return Math.round((parseISO(b) - parseISO(a)) / 86400000);
+  }
+  function occurrenceEnd(start) {
+    var n = spanDays();
+    if (!n) return start;
+    var end = toISO(addDays(parseISO(start), n));
+    return end > "2027-12-31" ? "2027-12-31" : end;
+  }
+  function repeatDates(start, until, mode) {
+    var dates = [start];
+    if (!mode || !until || until < start) return dates;
+    var guard = 0;
+    if (mode === "week") {
+      var d = parseISO(start);
+      while (guard++ < 60) {
+        d = addDays(d, 7);
+        var s = toISO(d);
+        if (s > until || s > "2027-12-31") break;
+        dates.push(s);
+      }
+    } else if (mode === "month") {
+      var day = parseISO(start).getDate();
+      var y = parseISO(start).getFullYear();
+      var m = parseISO(start).getMonth();
+      while (guard++ < 14) {
+        m += 1;
+        if (m > 11) { m = 0; y += 1; }
+        if (y > 2027) break;
+        var dim = new Date(y, m + 1, 0).getDate();
+        if (day > dim) continue;
+        var s2 = toISO(new Date(y, m, day));
+        if (s2 > until || s2 > "2027-12-31") break;
+        dates.push(s2);
+      }
+    }
+    return dates;
+  }
+  function occurrenceStarts() {
+    var a = document.getElementById("event-date").value;
+    if (!a) return [];
+    var editing = document.getElementById("event-id").value;
+    if (editing) return [a];
+    var mode = document.getElementById("event-repeat").value;
+    var until = document.getElementById("event-repeat-until").value;
+    if (!mode) return [a];
+    return repeatDates(a, until, mode);
+  }
+  function overlappingOthers(start, end, exceptId) {
+    return state.events.filter(function (ev) {
+      if (exceptId && ev.id === exceptId) return false;
+      var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
+      return ev.date <= end && evEnd >= start;
+    });
+  }
+  function updateClash() {
+    var a = document.getElementById("event-date").value;
     var box = document.getElementById("clash-warning");
     if (!a) { box.className = "warning"; box.textContent = ""; return; }
-    var msgs = clashesInRange(a, b);
+    var exceptId = document.getElementById("event-id").value || null;
+    var msgs = [];
+    var seen = {};
+    function add(m) { if (m && !seen[m]) { seen[m] = 1; msgs.push(m); } }
+    occurrenceStarts().forEach(function (start) {
+      var end = occurrenceEnd(start);
+      clashesInRange(start, end).forEach(add);
+      overlappingOthers(start, end, exceptId).forEach(function (ev) {
+        add("Daar is reeds '" + ev.name + "' op " + formatDayMonth(ev.date));
+      });
+    });
     if (msgs.length) {
+      var shown = msgs.slice(0, 4).join(". ");
+      var extra = msgs.length > 4 ? " +" + (msgs.length - 4) + " meer." : "";
       box.className = "warning show";
-      box.textContent = "Let op: " + msgs.join(". ") + ". Jy kan dit steeds stoor.";
+      box.textContent = "Let op: " + shown + "." + extra + " Jy kan dit steeds stoor.";
     } else {
       box.className = "warning";
       box.textContent = "";
@@ -1133,10 +1370,10 @@ footer {
     box.innerHTML = "<p>Bestaande gebeure op hierdie dag — tik om te wysig</p>" +
       evs.map(function (e) {
         var cat = catOf(e);
-        return "<button type=\"button\" class=\"ev-item\" data-edit=\"" + e.id + "\">" +
+        return "<button type=\"button\" class=\"ev-item\" data-edit=\"" + escapeAttr(e.id) + "\">" +
           "<span class=\"catdot\" style=\"background:" + cat.color + "\"></span>" +
           "<span><div class=\"name\">" + escapeHtml(e.name) + "</div>" +
-          "<div class=\"meta\">" + escapeHtml(cat.label + (e.time ? " · " + e.time : "")) + "</div></span></button>";
+          "<div class=\"meta\">" + escapeHtml(eventMeta(e)) + "</div></span></button>";
       }).join("");
   }
 
@@ -1152,7 +1389,18 @@ footer {
     document.getElementById("event-date").value = iso;
     document.getElementById("event-end").value = ev && ev.endDate && ev.endDate !== ev.date ? ev.endDate : "";
     document.getElementById("event-time").value = ev && ev.time ? ev.time : "";
+    document.getElementById("event-venue").value = ev && ev.venue ? ev.venue : "";
+    document.getElementById("event-who").value = ev && ev.verantwoordelik ? ev.verantwoordelik : "";
     document.getElementById("event-notes").value = ev && ev.notes ? ev.notes : "";
+    document.getElementById("event-repeat").value = "";
+    document.getElementById("event-repeat-until").value = "";
+    document.getElementById("repeat-field").hidden = !!ev;
+    document.getElementById("repeat-until-field").hidden = true;
+    var inSeries = !!(ev && ev.seriesId && state.events.some(function (x) {
+      return x.seriesId === ev.seriesId && x.id !== ev.id;
+    }));
+    document.getElementById("series-hint").hidden = !inSeries;
+    document.getElementById("delete-choices").hidden = true;
     var del = document.getElementById("btn-delete");
     if (ev) del.classList.add("show"); else del.classList.remove("show");
     renderExisting(iso, ev ? ev.id : null);
@@ -1199,20 +1447,60 @@ footer {
       document.getElementById("clash-warning").textContent = "Die einddatum moet op of na die begindatum wees.";
       return;
     }
-    var rec = {
-      id: document.getElementById("event-id").value || newId(),
+    var repeatMode = document.getElementById("event-repeat").value;
+    var repeatUntil = document.getElementById("event-repeat-until").value;
+    var editingId = document.getElementById("event-id").value;
+    if (!editingId && repeatMode && (!repeatUntil || repeatUntil < date)) {
+      document.getElementById("clash-warning").className = "warning show";
+      document.getElementById("clash-warning").textContent = "Kies 'n einddatum (in 2027) tot wanneer dit herhaal.";
+      return;
+    }
+    var base = {
       name: name,
       category: document.getElementById("event-cat").value || "ander",
-      date: date,
-      endDate: end || "",
       time: document.getElementById("event-time").value || "",
+      venue: document.getElementById("event-venue").value.trim(),
+      verantwoordelik: document.getElementById("event-who").value.trim(),
       notes: document.getElementById("event-notes").value.trim()
     };
-    var existing = findEvent(rec.id);
-    if (existing) {
+    if (editingId) {
+      var previous = findEvent(editingId);
+      var rec = {
+        id: editingId,
+        name: base.name,
+        category: base.category,
+        date: date,
+        endDate: end || "",
+        time: base.time,
+        venue: base.venue,
+        verantwoordelik: base.verantwoordelik,
+        notes: base.notes,
+        seriesId: previous && previous.seriesId ? previous.seriesId : ""
+      };
       state.events = state.events.map(function (x) { return x.id === rec.id ? rec : x; });
     } else {
-      state.events.push(rec);
+      var starts = repeatMode ? repeatDates(date, repeatUntil, repeatMode) : [date];
+      var seriesId = starts.length > 1 ? newId() : "";
+      var span = end && end > date ? Math.round((parseISO(end) - parseISO(date)) / 86400000) : 0;
+      starts.forEach(function (start) {
+        var evEnd = "";
+        if (span) {
+          evEnd = toISO(addDays(parseISO(start), span));
+          if (evEnd > "2027-12-31") evEnd = "2027-12-31";
+        }
+        state.events.push({
+          id: newId(),
+          name: base.name,
+          category: base.category,
+          date: start,
+          endDate: evEnd,
+          time: base.time,
+          venue: base.venue,
+          verantwoordelik: base.verantwoordelik,
+          notes: base.notes,
+          seriesId: seriesId
+        });
+      });
     }
     saveEvents(state.events);
     closeForm();
@@ -1220,15 +1508,53 @@ footer {
   });
 
   document.getElementById("btn-cancel").addEventListener("click", closeForm);
-  document.getElementById("btn-delete").addEventListener("click", function () {
-    var id = document.getElementById("event-id").value;
-    if (!id) return;
-    if (!window.confirm("Skrap hierdie gebeurtenis?")) return;
-    state.events = state.events.filter(function (x) { return x.id !== id; });
+  function removeEvent(id, mode) {
+    var ev = findEvent(id);
+    if (!ev) return;
+    if (mode === "series" && ev.seriesId) {
+      state.events = state.events.filter(function (x) { return x.seriesId !== ev.seriesId; });
+    } else {
+      state.events = state.events.filter(function (x) { return x.id !== id; });
+    }
     saveEvents(state.events);
     closeForm();
     renderAll();
+  }
+  document.getElementById("btn-delete").addEventListener("click", function () {
+    var id = document.getElementById("event-id").value;
+    var ev = findEvent(id);
+    if (!ev) return;
+    var inSeries = ev.seriesId && state.events.some(function (x) {
+      return x.seriesId === ev.seriesId && x.id !== ev.id;
+    });
+    if (inSeries) {
+      document.getElementById("delete-choices").hidden = false;
+      return;
+    }
+    if (!window.confirm("Skrap hierdie gebeurtenis?")) return;
+    removeEvent(id, "one");
   });
+  document.getElementById("btn-delete-one").addEventListener("click", function () {
+    removeEvent(document.getElementById("event-id").value, "one");
+  });
+  document.getElementById("btn-delete-series").addEventListener("click", function () {
+    removeEvent(document.getElementById("event-id").value, "series");
+  });
+  document.getElementById("btn-delete-back").addEventListener("click", function () {
+    document.getElementById("delete-choices").hidden = true;
+  });
+  document.getElementById("event-repeat").addEventListener("change", function () {
+    var on = !!this.value;
+    var untilField = document.getElementById("repeat-until-field");
+    untilField.hidden = !on;
+    if (on && !document.getElementById("event-repeat-until").value) {
+      var start = document.getElementById("event-date").value;
+      var term = start ? termFor(start) : null;
+      document.getElementById("event-repeat-until").value = term ? TERM_RANGES[term][1] : "2027-12-31";
+    }
+    updateClash();
+  });
+  document.getElementById("event-repeat-until").addEventListener("change", updateClash);
   document.getElementById("event-date").addEventListener("change", function () {
     var s = this.value;
     if (s) document.getElementById("day-status").textContent = dayStatus(s);
@@ -1259,6 +1585,8 @@ footer {
     evs.forEach(function (e) {
       lines.push(formatRange(e.date, e.endDate) + " 2027 — " + e.name + " (" + catOf(e).label + ")");
       if (e.time) lines.push("  Tyd: " + e.time);
+      if (e.venue) lines.push("  Plek: " + e.venue);
+      if (e.verantwoordelik) lines.push("  Verantwoordelik: " + e.verantwoordelik);
       if (e.notes) lines.push("  " + e.notes);
       lines.push("");
     });
@@ -1308,6 +1636,23 @@ footer {
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     document.getElementById("backup-status").textContent = "Aflaai is begin (werk nie op alle fone nie — gebruik liewer Kopieer).";
   });
+  document.getElementById("btn-restore-file").addEventListener("click", function () {
+    document.getElementById("restore-file").click();
+  });
+  document.getElementById("restore-file").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById("restore-json").value = String(reader.result || "");
+      document.getElementById("btn-restore").click();
+    };
+    reader.onerror = function () {
+      document.getElementById("backup-status").textContent = "Kon nie die lêer lees nie.";
+    };
+    reader.readAsText(file);
+  });
   document.getElementById("btn-restore").addEventListener("click", function () {
     var status = document.getElementById("backup-status");
     var raw = document.getElementById("restore-json").value.trim();
@@ -1322,10 +1667,13 @@ footer {
           id: e.id || newId(),
           name: String(e.name).trim(),
           category: CAT_MAP[e.category] ? e.category : "ander",
-          date: e.date,
-          endDate: e.endDate || "",
-          time: e.time || "",
-          notes: e.notes ? String(e.notes) : ""
+          date: String(e.date),
+          endDate: e.endDate ? String(e.endDate) : "",
+          time: e.time ? String(e.time) : "",
+          venue: e.venue ? String(e.venue) : "",
+          verantwoordelik: e.verantwoordelik ? String(e.verantwoordelik) : "",
+          notes: e.notes ? String(e.notes) : "",
+          seriesId: e.seriesId ? String(e.seriesId) : ""
         };
       });
       state.events = cleaned;
@@ -1369,6 +1717,7 @@ footer {
     state.catFilter = btn.getAttribute("data-filter");
     renderFilters();
     renderCalendar();
+    renderComing();
     renderEventsList();
   });
 
@@ -1376,7 +1725,7 @@ footer {
     var btn = e.target.closest("button[data-date]");
     if (btn) openForm({ date: btn.getAttribute("data-date") });
   });
-  document.getElementById("event-list").addEventListener("click", function (e) {
+  document.getElementById("events-panel").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-edit]");
     if (btn) openEdit(btn.getAttribute("data-edit"));
   });
@@ -1393,7 +1742,140 @@ footer {
     if (e.key === "Escape") {
       if (!formOverlay.hidden) closeForm();
       else if (!backupOverlay.hidden) closeBackup();
+      else if (!shareOverlay.hidden) closeShare();
     }
+  });
+
+  /* ---------- WhatsApp share ---------- */
+  var shareOverlay = document.getElementById("share-overlay");
+
+  function mondayOnOrBefore(iso) {
+    return toISO(mondayOf(parseISO(iso)));
+  }
+  function clampWeek(mondayIso) {
+    var min = mondayOnOrBefore("2027-01-01");
+    var max = mondayOnOrBefore("2027-12-31");
+    if (mondayIso < min) return min;
+    if (mondayIso > max) return max;
+    return mondayIso;
+  }
+  function shareRange() {
+    if (state.shareMode === "month") {
+      var m = state.shareMonth;
+      var start = "2027-" + (m < 10 ? "0" : "") + m + "-01";
+      var end = toISO(new Date(2027, m, 0));
+      return { start: start, end: end, title: MONTHS_AF[m] + " 2027" };
+    }
+    var startW = state.shareWeek || clampWeek(mondayOnOrBefore(comingAnchor()));
+    var endW = toISO(addDays(parseISO(startW), 6));
+    return { start: startW, end: endW, title: "Week " + formatRange(startW, endW) + " 2027" };
+  }
+  function shareMessage() {
+    var range = shareRange();
+    var evs = sortEvents(state.events.filter(function (ev) {
+      var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
+      return ev.date <= range.end && evEnd >= range.start;
+    }));
+    var lines = ["Laerskool Vaalwater", range.title, ""];
+    if (!evs.length) {
+      lines.push("Geen gebeure in hierdie tydperk nie.");
+      return lines.join("\n");
+    }
+    evs.forEach(function (e) {
+      var when = formatFull(e.date);
+      if (e.endDate && e.endDate !== e.date) when = formatRange(e.date, e.endDate) + " 2027";
+      var bits = [when];
+      if (e.time) bits.push(e.time);
+      if (e.venue) bits.push(e.venue);
+      lines.push(bits.join(" · "));
+      lines.push(e.name);
+      lines.push("");
+    });
+    return lines.join("\n").replace(/\n+$/, "");
+  }
+  function refreshShare() {
+    if (!state.shareWeek) state.shareWeek = clampWeek(mondayOnOrBefore(comingAnchor()));
+    var range = shareRange();
+    document.getElementById("share-label").textContent = range.title;
+    document.querySelectorAll("#share-mode button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-share") === state.shareMode ? "true" : "false");
+    });
+    document.getElementById("share-text").value = shareMessage();
+    document.getElementById("share-status").textContent = "";
+  }
+  function openShare() {
+    state.shareMonth = state.view === "maand" ? state.month : (state.shareMonth || 1);
+    if (state.view === "maand") state.shareMode = "month";
+    else state.shareMode = "week";
+    if (!state.shareWeek) state.shareWeek = clampWeek(mondayOnOrBefore(comingAnchor()));
+    refreshShare();
+    shareOverlay.hidden = false;
+    shareOverlay.classList.add("open");
+  }
+  function closeShare() {
+    shareOverlay.classList.remove("open");
+    shareOverlay.hidden = true;
+  }
+  function copyText(text, statusEl, okLabel) {
+    function ok() { statusEl.textContent = okLabel; }
+    function fallback() {
+      var area = document.getElementById("share-text");
+      if (area) { area.focus(); area.select(); }
+      try {
+        if (document.execCommand("copy")) ok();
+        else statusEl.textContent = "Kies die teks en kopieer dit self (lank druk op 'n foon).";
+      } catch (err) {
+        statusEl.textContent = "Kies die teks en kopieer dit self (lank druk op 'n foon).";
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(fallback);
+    } else fallback();
+  }
+  document.getElementById("btn-share").addEventListener("click", openShare);
+  document.getElementById("btn-share-close").addEventListener("click", closeShare);
+  document.getElementById("share-mode").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-share]");
+    if (!btn) return;
+    state.shareMode = btn.getAttribute("data-share");
+    refreshShare();
+  });
+  document.getElementById("share-prev").addEventListener("click", function () {
+    if (state.shareMode === "month") {
+      state.shareMonth = state.shareMonth === 1 ? 12 : state.shareMonth - 1;
+    } else {
+      state.shareWeek = clampWeek(toISO(addDays(parseISO(state.shareWeek), -7)));
+    }
+    refreshShare();
+  });
+  document.getElementById("share-next").addEventListener("click", function () {
+    if (state.shareMode === "month") {
+      state.shareMonth = state.shareMonth === 12 ? 1 : state.shareMonth + 1;
+    } else {
+      state.shareWeek = clampWeek(toISO(addDays(parseISO(state.shareWeek), 7)));
+    }
+    refreshShare();
+  });
+  document.getElementById("btn-share-copy").addEventListener("click", function () {
+    copyText(document.getElementById("share-text").value, document.getElementById("share-status"), "Die boodskap is gekopieer.");
+  });
+  document.getElementById("btn-whatsapp").addEventListener("click", function () {
+    var text = document.getElementById("share-text").value;
+    var statusEl = document.getElementById("share-status");
+    var url = "https://wa.me/?text=" + encodeURIComponent(text);
+    if (text.length > 3500) {
+      copyText(text, statusEl, "Die boodskap is lank en is gekopieer. Plak dit in WhatsApp.");
+      return;
+    }
+    var opened = window.open(url, "_blank");
+    if (!opened) {
+      copyText(text, statusEl, "Kon nie WhatsApp oopmaak nie. Die boodskap is gekopieer.");
+    } else {
+      statusEl.textContent = "WhatsApp is oopgemaak. As niks gebeur nie, tik Kopieer teks.";
+    }
+  });
+  shareOverlay.addEventListener("click", function (e) {
+    if (e.target === shareOverlay) closeShare();
   });
 
   /* ---------- init ---------- */
