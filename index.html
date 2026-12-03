@@ -143,6 +143,61 @@ body.view-komende .term-meta { display: none !important; }
 .import-row input, .import-row select { width: 100%; font-size: 16px; }
 .import-flag { color: #8A3B34; font-size: 0.78rem; margin: 6px 0 0; }
 .import-bad { background: #FFF6F4; border: 1px solid #E4B4AE; border-radius: 8px; padding: 8px; margin: 0 0 6px; font-size: 0.82rem; }
+.onthou {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 0 0 10px;
+}
+.onthou h3 { margin: 0 0 6px; color: var(--green); font-size: 0.95rem; }
+.onthou-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 44px;
+  padding: 6px 0;
+  color: inherit;
+}
+.onthou-item .when { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+.onthou-item .name { font-weight: 750; }
+.onthou-tick {
+  flex: 0 0 auto;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--green);
+  background: #fff;
+  color: var(--green);
+  font-weight: 700;
+  padding: 4px 8px;
+}
+.onthou-set { margin: 0 0 8px; font-size: 0.82rem; }
+.onthou-set summary { color: var(--green); font-weight: 700; cursor: pointer; }
+.term-summary { display: none; background: #fff; color: var(--ink); }
+.term-summary header {
+  background: var(--green);
+  color: #fff;
+  border-bottom: 4px solid var(--gold);
+  padding: 8px 10px;
+  margin: 0 0 8px;
+}
+.term-summary header h1 { margin: 0; font-size: 16pt; }
+.term-summary header p { margin: 2px 0 0; color: #E8D48A; font-weight: 700; }
+.term-summary h2 { color: var(--green); font-size: 12pt; margin: 8px 0 4px; }
+.term-summary .facts { font-size: 10pt; margin: 0 0 6px; }
+.term-summary ul { margin: 0 0 6px; padding-left: 16px; font-size: 10pt; }
+.term-summary table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.term-summary td { border-bottom: 1px solid #E4E4E0; padding: 3px 4px; vertical-align: top; }
+.term-summary.dense { font-size: 9pt; }
+.term-summary.dense table, .term-summary.dense ul, .term-summary.dense .facts { font-size: 9pt; }
+.term-summary.dense td { padding: 2px 4px; }
+body:not(.view-kwartaal) #btn-term-here { display: none; }
 .share-launch {
   width: 100%;
   min-height: 40px;
@@ -683,7 +738,16 @@ footer {
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
   .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .delete-choices,
-  #search, .internal-box, .countdown, .tick, #btn-print-list { display: none !important; }
+  #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here { display: none !important; }
+  body.print-summary main,
+  body.print-summary .events-panel,
+  body.print-summary .legend,
+  body.print-summary .term-meta,
+  body.print-summary footer,
+  body.print-summary .toolbar,
+  body.print-summary .countdown,
+  body.print-summary .print-sheet { display: none !important; }
+  body.print-summary .term-summary { display: block !important; }
   body.print-list main,
   body.print-list .events-panel,
   body.print-list .legend,
@@ -786,8 +850,10 @@ footer {
     <div class="action-row">
       <button type="button" class="share-launch" id="btn-share">Deel op WhatsApp</button>
       <button type="button" class="share-launch" id="btn-print-list">Druk lys</button>
+      <button type="button" class="share-launch" id="btn-term-sum">Kwartaalopsomming</button>
       <button type="button" class="share-launch" id="btn-import">Voer lys in</button>
     </div>
+    <button type="button" class="share-launch" id="btn-term-here">Kwartaalopsomming</button>
     <div class="pills" id="term-pills" hidden>
       <button type="button" data-term="1" aria-pressed="true">K1</button>
       <button type="button" data-term="2" aria-pressed="false">K2</button>
@@ -820,6 +886,23 @@ footer {
       <div id="internal-toggles"></div>
     </details>
     <div id="coming">
+      <details class="onthou-set">
+        <summary>Onthou-instellings</summary>
+        <label class="check-line"><input type="checkbox" id="onthou-on"> Wys onthounotas</label>
+        <label class="check-line">Dae vooruit
+          <select id="onthou-days" aria-label="Dae vooruit">
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+            <option value="14">14</option>
+          </select>
+        </label>
+      </details>
+      <div id="onthou" class="onthou" hidden>
+        <h3>Onthou</h3>
+        <div id="onthou-soon"></div>
+        <div id="onthou-open"></div>
+      </div>
       <div id="week-check">
         <h3>Hierdie week</h3>
         <p class="coming-note" id="week-note"></p>
@@ -1033,6 +1116,39 @@ footer {
     </div>
   </div>
 
+  <div class="overlay" id="sum-overlay" hidden>
+    <div class="sheet backup-body" role="dialog" aria-modal="true" aria-labelledby="sum-title">
+      <div class="grab"></div>
+      <h2 id="sum-title">Kwartaalopsomming</h2>
+      <p class="hint">Een bladsy vir die kwartaal: datums, skooldae, vakansiedae en gebeure. Druk dit of stoor dit as PDF.</p>
+      <div class="pills" id="sum-terms">
+        <button type="button" data-sum-term="1">K1</button>
+        <button type="button" data-sum-term="2">K2</button>
+        <button type="button" data-sum-term="3">K3</button>
+        <button type="button" data-sum-term="4">K4</button>
+      </div>
+      <label class="check-line"><input type="checkbox" id="sum-parents"> Vir ouers (steek interne kategorieë weg)</label>
+      <button type="button" class="btn-primary" id="btn-sum-print">Druk / stoor as PDF</button>
+      <button type="button" class="btn-secondary" id="btn-sum-share">Deel op WhatsApp</button>
+      <button type="button" class="btn-secondary" id="btn-sum-close">Maak toe</button>
+      <p class="hint" id="sum-status" role="status"></p>
+    </div>
+  </div>
+
+  <section class="term-summary" id="term-summary" hidden>
+    <header>
+      <h1>Laerskool Vaalwater</h1>
+      <p id="term-summary-sub"></p>
+    </header>
+    <p class="facts" id="term-summary-facts"></p>
+    <h2>Vakansiedae en administrasie</h2>
+    <ul id="term-summary-hols"></ul>
+    <h2>Gebeure</h2>
+    <table>
+      <tbody id="term-summary-events"></tbody>
+    </table>
+  </section>
+
   <section class="print-sheet" id="print-sheet" hidden>
     <h1>Laerskool Vaalwater</h1>
     <h2 id="print-sheet-title"></h2>
@@ -1110,6 +1226,7 @@ footer {
 
   var STORAGE_KEY = "lvw-planner-2027-events";
   var INTERNAL_KEY = "lvw-planner-2027-internal";
+  var REMIND_KEY = "lvw-planner-2027-remind";
   var DEFAULT_INTERNAL_IDS = ["vergaderings", "personeel", "sbg", "inspeksies", "verslae"];
   function defaultInternal() {
     var map = {};
@@ -1364,6 +1481,8 @@ footer {
     listMode: "month",
     listMonth: 1,
     listTerm: 1,
+    sumTerm: 1,
+    remind: loadRemind(),
     pendingSave: null,
     popPinned: false
   };
@@ -1746,6 +1865,7 @@ footer {
     renderEventsList();
     renderSearch();
     renderCountdown();
+    renderOnthou();
   }
 
   function escapeHtml(s) {
@@ -2379,6 +2499,7 @@ footer {
 
   document.getElementById("btn-print").addEventListener("click", function () {
     document.body.classList.remove("print-list");
+    document.body.classList.remove("print-summary");
     var tag = document.getElementById("list-page-style");
     if (tag) tag.textContent = "";
     window.print();
@@ -2393,6 +2514,7 @@ footer {
       else if (listOverlay && !listOverlay.hidden) closeList();
       else if (typeof calOverlay !== "undefined" && calOverlay && !calOverlay.hidden) closeCal();
       else if (typeof importOverlay !== "undefined" && importOverlay && !importOverlay.hidden) closeImport();
+      else if (typeof sumOverlay !== "undefined" && sumOverlay && !sumOverlay.hidden) closeSummary();
     }
   });
 
@@ -2594,6 +2716,9 @@ footer {
   }
   window.addEventListener("afterprint", function () {
     document.body.classList.remove("print-list");
+    document.body.classList.remove("print-summary");
+    var summary = document.getElementById("term-summary");
+    if (summary) summary.hidden = true;
     var tag = document.getElementById("list-page-style");
     if (tag) tag.textContent = "";
   });
@@ -3143,6 +3268,222 @@ footer {
     renderImport();
     renderAll();
     document.getElementById("import-status").textContent = ready.length + " gebeure is ingevoer.";
+  });
+
+  /* ---------- term summary ---------- */
+  var sumOverlay = document.getElementById("sum-overlay");
+  function termWindow(term) {
+    var before = term === 1 ? "2027-01-01" : toISO(addDays(parseISO(TERM_RANGES[term - 1][1]), 1));
+    var after = term === 4 ? "2027-12-31" : toISO(addDays(parseISO(TERM_RANGES[term + 1][0]), -1));
+    return { before: before, start: TERM_RANGES[term][0], end: TERM_RANGES[term][1], after: after };
+  }
+  function datesBetween(a, b) {
+    var out = [];
+    if (!a || !b || a > b) return out;
+    var d = parseISO(a);
+    var guard = 0;
+    while (toISO(d) <= b && guard++ < 400) {
+      out.push(toISO(d));
+      d = addDays(d, 1);
+    }
+    return out;
+  }
+  function termEvents(term, parents) {
+    var w = termWindow(term);
+    return sortEvents(state.events.filter(function (ev) {
+      if (!ev || !ev.date) return false;
+      if (parents && state.internal[ev.category]) return false;
+      var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
+      return ev.date <= w.end && evEnd >= w.start;
+    }));
+  }
+  function termHolidayLines(term) {
+    var w = termWindow(term);
+    var lines = [];
+    datesBetween(w.before, w.after).forEach(function (s) {
+      if (PUBLIC_HOLIDAYS[s]) lines.push(formatDayMonth(s) + " — " + PUBLIC_HOLIDAYS[s]);
+      else if (SPECIAL_DAYS[s]) lines.push(formatDayMonth(s) + " — Spesiale skoolvakansie");
+    });
+    if (w.before < w.start) lines.push("Skoolvakansie: " + formatDayMonth(w.before) + " – " + formatDayMonth(toISO(addDays(parseISO(w.start), -1))));
+    if (w.after > w.end) lines.push("Skoolvakansie: " + formatDayMonth(toISO(addDays(parseISO(w.end), 1))) + " – " + formatDayMonth(w.after));
+    var admins = datesBetween(w.before, w.after).filter(function (s) { return ADMIN_DAYS[s]; });
+    if (admins.length) lines.push("Administrasiedae vir opvoeders: " + admins.map(formatDayMonth).join(", "));
+    return lines;
+  }
+  function termSummaryText(term, parents) {
+    var w = termWindow(term);
+    var lines = [
+      "Laerskool Vaalwater",
+      "Kwartaal " + term + " · " + formatDayMonth(w.start) + " – " + formatDayMonth(w.end) + " 2027",
+      TERM_SCHOOL_DAYS[term] + " skooldae · " + ALL_WEEKS[term].length + " weke",
+      ""
+    ];
+    lines.push("Vakansiedae en administrasie:");
+    termHolidayLines(term).forEach(function (line) { lines.push(line); });
+    lines.push("");
+    lines.push("Gebeure:");
+    var evs = termEvents(term, parents);
+    if (!evs.length) lines.push("Geen gebeure nie.");
+    evs.forEach(function (e) {
+      var bit = formatRange(e.date, e.endDate) + " — " + e.name;
+      if (e.time) bit += " · " + e.time;
+      bit += " (" + catOf(e).label + ")";
+      lines.push(bit);
+    });
+    if (parents) lines.push("", "Vir ouers");
+    return lines.join("\n");
+  }
+  function fillTermSummary(term, parents) {
+    var w = termWindow(term);
+    var evs = termEvents(term, parents);
+    var sheet = document.getElementById("term-summary");
+    sheet.className = "term-summary" + (evs.length > 14 ? " dense" : "");
+    document.getElementById("term-summary-sub").textContent = "Kwartaal " + term + " · " + formatDayMonth(w.start) + " – " + formatDayMonth(w.end) + " 2027" + (parents ? " · Vir ouers" : "");
+    document.getElementById("term-summary-facts").textContent = TERM_SCHOOL_DAYS[term] + " skooldae · " + ALL_WEEKS[term].length + " weke";
+    document.getElementById("term-summary-hols").innerHTML = termHolidayLines(term).map(function (line) {
+      return "<li>" + escapeHtml(line) + "</li>";
+    }).join("");
+    document.getElementById("term-summary-events").innerHTML = evs.length ? evs.map(function (e) {
+      return "<tr><td>" + escapeHtml(formatRange(e.date, e.endDate)) + "</td><td>" + escapeHtml(e.name) + "</td><td>" +
+        escapeHtml(e.time || "") + "</td><td>" + escapeHtml(catOf(e).label) + "</td></tr>";
+    }).join("") : "<tr><td colspan=\"4\">Geen gebeure in hierdie kwartaal nie.</td></tr>";
+  }
+  function refreshSummaryTerms() {
+    document.querySelectorAll("#sum-terms button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-sum-term") === String(state.sumTerm) ? "true" : "false");
+    });
+  }
+  function openSummary() {
+    if (state.view === "kwartaal") state.sumTerm = state.term;
+    if (!state.sumTerm) state.sumTerm = 1;
+    refreshSummaryTerms();
+    document.getElementById("sum-status").textContent = "";
+    sumOverlay.hidden = false;
+    sumOverlay.classList.add("open");
+  }
+  function closeSummary() {
+    sumOverlay.classList.remove("open");
+    sumOverlay.hidden = true;
+  }
+  function printTermSummary() {
+    fillTermSummary(state.sumTerm, document.getElementById("sum-parents").checked);
+    document.getElementById("term-summary").hidden = false;
+    document.body.classList.add("print-summary");
+    var tag = document.getElementById("list-page-style");
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "list-page-style";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = "@media print { @page { size: A4 portrait; margin: 10mm; } }";
+    closeSummary();
+    window.print();
+  }
+  document.getElementById("btn-term-sum").addEventListener("click", openSummary);
+  document.getElementById("btn-term-here").addEventListener("click", openSummary);
+  document.getElementById("btn-sum-close").addEventListener("click", closeSummary);
+  document.getElementById("btn-sum-print").addEventListener("click", printTermSummary);
+  document.getElementById("btn-sum-share").addEventListener("click", function () {
+    var text = termSummaryText(state.sumTerm, document.getElementById("sum-parents").checked);
+    var statusEl = document.getElementById("sum-status");
+    var url = "https://wa.me/?text=" + encodeURIComponent(text);
+    var opened = window.open(url, "_blank");
+    if (!opened) copyText(text, statusEl, "Kon nie WhatsApp oopmaak nie. Die opsomming is gekopieer.");
+    else statusEl.textContent = "WhatsApp is oopgemaak.";
+  });
+  document.getElementById("sum-terms").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-sum-term]");
+    if (!btn) return;
+    state.sumTerm = +btn.getAttribute("data-sum-term");
+    refreshSummaryTerms();
+  });
+  sumOverlay.addEventListener("click", function (e) { if (e.target === sumOverlay) closeSummary(); });
+
+  /* ---------- opening reminders ---------- */
+  function loadRemind() {
+    try {
+      var raw = localStorage.getItem(REMIND_KEY);
+      if (!raw) return { on: true, days: 5 };
+      var o = JSON.parse(raw);
+      var days = [3, 5, 7, 14].indexOf(+o.days) >= 0 ? +o.days : 5;
+      return { on: o.on !== false, days: days };
+    } catch (err) {
+      return { on: true, days: 5 };
+    }
+  }
+  function saveRemind() {
+    localStorage.setItem(REMIND_KEY, JSON.stringify(state.remind));
+  }
+  function eventEnd(ev) {
+    return ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
+  }
+  function covers(ev, iso) {
+    return ev.date <= iso && eventEnd(ev) >= iso;
+  }
+  function soonLabel(today, ev, days) {
+    if (covers(ev, today)) return "vandag";
+    var tomorrow = toISO(addDays(parseISO(today), 1));
+    if (covers(ev, tomorrow)) return "môre";
+    var n = daysBetweenISO(today, ev.date);
+    if (n > 1 && n <= days) return "oor " + n + " dae";
+    return "";
+  }
+  function renderOnthou() {
+    var box = document.getElementById("onthou");
+    var on = document.getElementById("onthou-on");
+    var sel = document.getElementById("onthou-days");
+    if (on) on.checked = state.remind.on !== false;
+    if (sel) sel.value = String(state.remind.days || 5);
+    if (!state.remind.on) { box.hidden = true; return; }
+    var today = toISO(new Date());
+    var days = state.remind.days || 5;
+    var horizon = toISO(addDays(parseISO(today), days));
+    var soon = sortEvents(state.events.filter(function (ev) {
+      if (!ev || !ev.date) return false;
+      return soonLabel(today, ev, days) && ev.date <= horizon && eventEnd(ev) >= today;
+    }));
+    var pastStart = toISO(addDays(parseISO(today), -14));
+    var open = sortEvents(state.events.filter(function (ev) {
+      if (!ev || !ev.date || ev.done) return false;
+      var end = eventEnd(ev);
+      return end < today && end >= pastStart;
+    }));
+    if (!soon.length && !open.length) { box.hidden = true; return; }
+    box.hidden = false;
+    document.getElementById("onthou-soon").innerHTML = soon.map(function (ev) {
+      var label = soonLabel(today, ev, days);
+      return "<button type=\"button\" class=\"onthou-item\" data-edit=\"" + escapeAttr(ev.id) + "\">" +
+        "<span><span class=\"name\">" + escapeHtml(ev.name + " " + label) + "</span><br>" +
+        "<span class=\"when\">" + escapeHtml(formatRange(ev.date, ev.endDate) + (ev.time ? " · " + ev.time : "")) + "</span></span></button>";
+    }).join("");
+    document.getElementById("onthou-open").innerHTML = open.length ? "<h3>Nog nie afgehandel nie</h3>" + open.map(function (ev) {
+      return "<div class=\"onthou-item\"><button type=\"button\" class=\"onthou-tick\" data-onthou-done=\"" + escapeAttr(ev.id) + "\">Afgehandel</button>" +
+        "<button type=\"button\" class=\"onthou-item\" data-edit=\"" + escapeAttr(ev.id) + "\"><span><span class=\"name\">" + escapeHtml(ev.name) + "</span><br>" +
+        "<span class=\"when\">" + escapeHtml(formatRange(ev.date, ev.endDate)) + "</span></span></button></div>";
+    }).join("") : "";
+  }
+  document.getElementById("onthou").addEventListener("click", function (e) {
+    var tick = e.target.closest("[data-onthou-done]");
+    if (tick) {
+      var ev = findEvent(tick.getAttribute("data-onthou-done"));
+      if (!ev) return;
+      ev.done = true;
+      saveEvents(state.events);
+      renderAll();
+      return;
+    }
+    var edit = e.target.closest("button[data-edit]");
+    if (edit) openEdit(edit.getAttribute("data-edit"));
+  });
+  document.getElementById("onthou-on").addEventListener("change", function () {
+    state.remind.on = this.checked;
+    saveRemind();
+    renderOnthou();
+  });
+  document.getElementById("onthou-days").addEventListener("change", function () {
+    state.remind.days = +this.value;
+    saveRemind();
+    renderOnthou();
   });
 
   /* ---------- init ---------- */
