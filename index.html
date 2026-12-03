@@ -705,15 +705,18 @@ footer {
     font-size: 12pt;
     break-after: avoid;
   }
-  .agenda-month table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  .agenda-month table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11pt; }
+  .agenda-month col.c-date { width: 24%; }
+  .agenda-month col.c-name { width: 32%; }
+  .agenda-month col.c-time { width: 12%; }
+  .agenda-month col.c-cat { width: 16%; }
+  .agenda-month col.c-place { width: 16%; }
   .agenda-month tr { break-inside: avoid; }
   .agenda-month tr:first-child { break-before: avoid; }
   .agenda-month td { padding: 4px 6px; border-bottom: 1px solid #D5D5D0; vertical-align: top; }
   .agenda-month tr:nth-child(even) td { background: #F7F4EC; }
-  .agenda-month .d { width: 32mm; white-space: nowrap; }
-  .agenda-month .tm { width: 16mm; white-space: nowrap; }
-  .agenda-month .catc { width: 34mm; }
-  .agenda-month .pv { width: 46mm; }
+  .agenda-month .d { white-space: nowrap; }
+  .agenda-month .tm { white-space: nowrap; }
   .agenda-month .n { font-weight: 700; }
   .agenda-pill {
     display: inline-block;
@@ -1512,7 +1515,9 @@ footer {
           "<td class=\"catc\"><span class=\"agenda-pill\" style=\"background:" + cat.color + ";color:" + ink + "\">" + escapeHtml(cat.label) + "</span></td>" +
           "<td class=\"pv\">" + escapeHtml(pv) + "</td></tr>";
       }).join("");
-      return "<section class=\"agenda-month\"><h3>" + MONTHS_AF[m] + "</h3><table><tbody>" + rows + "</tbody></table></section>";
+      return "<section class=\"agenda-month\"><h3>" + MONTHS_AF[m] + "</h3><table><colgroup>" +
+        "<col class=\"c-date\"><col class=\"c-name\"><col class=\"c-time\"><col class=\"c-cat\"><col class=\"c-place\">" +
+        "</colgroup><tbody>" + rows + "</tbody></table></section>";
     }).join("");
   }
   function eventPassesFilter(e) {
