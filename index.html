@@ -130,8 +130,19 @@ body.view-komende .term-meta { display: none !important; }
   white-space: nowrap;
 }
 .seg { flex-wrap: wrap; }
-.action-row { display: flex; gap: 6px; }
-.action-row .share-launch { flex: 1; }
+.action-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.action-row .share-launch { flex: 1 1 45%; font-size: 0.82rem; }
+.import-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  margin: 0 0 8px;
+  background: #fff;
+}
+.import-row .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.import-row input, .import-row select { width: 100%; font-size: 16px; }
+.import-flag { color: #8A3B34; font-size: 0.78rem; margin: 6px 0 0; }
+.import-bad { background: #FFF6F4; border: 1px solid #E4B4AE; border-radius: 8px; padding: 8px; margin: 0 0 6px; font-size: 0.82rem; }
 .share-launch {
   width: 100%;
   min-height: 40px;
@@ -759,6 +770,7 @@ footer {
       <div class="print-only print-year">2027</div>
       <div class="top-actions">
         <button type="button" id="btn-backup">Rugsteun</button>
+        <button type="button" id="btn-cal">Kalender</button>
         <button type="button" id="btn-print">Druk</button>
       </div>
     </div>
@@ -774,6 +786,7 @@ footer {
     <div class="action-row">
       <button type="button" class="share-launch" id="btn-share">Deel op WhatsApp</button>
       <button type="button" class="share-launch" id="btn-print-list">Druk lys</button>
+      <button type="button" class="share-launch" id="btn-import">Voer lys in</button>
     </div>
     <div class="pills" id="term-pills" hidden>
       <button type="button" data-term="1" aria-pressed="true">K1</button>
@@ -803,7 +816,7 @@ footer {
     <div class="filter-row" id="cat-filter"></div>
     <details class="internal-box">
       <summary>Interne kategorieë</summary>
-      <p class="coming-note">Gemerkte kategorieë word weggesteek as jy 'Vir ouers' kies by WhatsApp of Druk lys.</p>
+      <p class="coming-note">Gemerkte kategorieë word weggesteek as jy 'Vir ouers' kies by WhatsApp, Druk lys of Kalender.</p>
       <div id="internal-toggles"></div>
     </details>
     <div id="coming">
@@ -900,6 +913,7 @@ footer {
           <button type="button" class="btn-secondary" id="btn-delete-series">Skrap die hele reeks</button>
           <button type="button" class="btn-cancel" id="btn-delete-back">Kanselleer</button>
         </div>
+        <button type="button" class="btn-secondary" id="btn-ics-one" style="width:100%;margin:0 0 8px">Voeg by kalender</button>
         <div class="form-actions">
           <button type="submit" class="btn-save" id="btn-save">Stoor</button>
           <button type="button" class="btn-cancel" id="btn-cancel">Kanselleer</button>
@@ -987,6 +1001,36 @@ footer {
     <p class="day-pop-status" id="day-pop-status"></p>
     <div id="day-pop-events"></div>
     <button type="button" class="day-pop-add" id="day-pop-add">Voeg gebeurtenis by</button>
+  </div>
+
+  <div class="overlay" id="cal-overlay" hidden>
+    <div class="sheet backup-body" role="dialog" aria-modal="true" aria-labelledby="cal-title">
+      <div class="grab"></div>
+      <h2 id="cal-title">Kalender</h2>
+      <p class="hint">Laai 'n .ics-lêer af en maak dit in Samsung Calendar of Google Calendar oop. Dieselfde lêer dateer gebeure by as jy dit weer invoer.</p>
+      <label class="check-line"><input type="checkbox" id="cal-parents"> Vir ouers (steek interne kategorieë weg)</label>
+      <button type="button" class="btn-primary" id="btn-ics-all">Voeg alles by kalender</button>
+      <button type="button" class="btn-secondary" id="btn-cal-close">Maak toe</button>
+      <p class="hint" id="cal-status" role="status"></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="import-overlay" hidden>
+    <div class="sheet backup-body" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <div class="grab"></div>
+      <h2 id="import-title">Voer lys in</h2>
+      <p class="hint">Een gebeurtenis per reël. Plak vanaf WhatsApp, Word of Excel, of kies 'n .csv- of .txt-lêer. Die jaar is 2027 as jy dit nie skryf nie.</p>
+      <p class="hint">Voorbeeld:<br>13 Januarie - Skool Open Leerders - 14:10<br>15-16 Jan Leierkamp 08:00<br>2027-03-15, All marks in SASAMS, 10:00, Assessering</p>
+      <textarea id="import-text" aria-label="Lys om in te voer" placeholder="Plak die lys hier…"></textarea>
+      <input type="file" id="import-file" accept=".csv,.txt,text/plain,text/csv" hidden>
+      <button type="button" class="btn-secondary" id="btn-import-file">Kies lêer</button>
+      <button type="button" class="btn-primary" id="btn-import-parse">Ontleed</button>
+      <div id="import-bad"></div>
+      <div id="import-preview"></div>
+      <button type="button" class="btn-primary" id="btn-import-go">Voer gebeure in</button>
+      <button type="button" class="btn-secondary" id="btn-import-close">Maak toe</button>
+      <p class="hint" id="import-status" role="status"></p>
+    </div>
   </div>
 
   <section class="print-sheet" id="print-sheet" hidden>
@@ -1277,10 +1321,13 @@ footer {
       var data = JSON.parse(raw);
       var list = Array.isArray(data) ? data : (data && Array.isArray(data.events) ? data.events : []);
       var out = [];
+      var missingId = false;
       list.forEach(function (e) {
+        if (e && typeof e === "object" && e.name && e.date && !e.id) missingId = true;
         var soft = softenEvent(e);
         if (soft) out.push(soft);
       });
+      if (missingId) saveEvents(out);
       return out;
     } catch (e) {
       return [];
@@ -2344,6 +2391,8 @@ footer {
       else if (!backupOverlay.hidden) closeBackup();
       else if (!shareOverlay.hidden) closeShare();
       else if (listOverlay && !listOverlay.hidden) closeList();
+      else if (typeof calOverlay !== "undefined" && calOverlay && !calOverlay.hidden) closeCal();
+      else if (typeof importOverlay !== "undefined" && importOverlay && !importOverlay.hidden) closeImport();
     }
   });
 
@@ -2594,6 +2643,506 @@ footer {
     if (box.checked) state.internal[box.getAttribute("data-internal")] = 1;
     else delete state.internal[box.getAttribute("data-internal")];
     saveInternal();
+  });
+
+  /* ---------- calendar .ics ---------- */
+  var calOverlay = document.getElementById("cal-overlay");
+  function utf8Len(ch) {
+    var c = ch.charCodeAt(0);
+    if (c < 0x80) return 1;
+    if (c < 0x800) return 2;
+    return 3;
+  }
+  function foldLine(line) {
+    var parts = [];
+    var bytes = 0;
+    var chunk = "";
+    for (var i = 0; i < line.length; i++) {
+      var n = utf8Len(line.charAt(i));
+      if (bytes + n > 75) {
+        parts.push(chunk);
+        chunk = line.charAt(i);
+        bytes = 1 + n;
+      } else {
+        chunk += line.charAt(i);
+        bytes += n;
+      }
+    }
+    if (chunk) parts.push(chunk);
+    return parts.join("\r\n ");
+  }
+  function icsEscape(s) {
+    return String(s == null ? "" : s)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r\n|\n|\r/g, "\\n")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,");
+  }
+  function icsStamp(d) {
+    function z(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + "T" +
+      z(d.getUTCHours()) + z(d.getUTCMinutes()) + z(d.getUTCSeconds()) + "Z";
+  }
+  function icsDay(iso) { return String(iso || "").replace(/-/g, ""); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function addHoursLocal(iso, time, hours) {
+    var p = String(time || "00:00").split(":");
+    var d = parseISO(iso);
+    d.setHours(+p[0] || 0, +p[1] || 0, 0, 0);
+    d.setHours(d.getHours() + hours);
+    return { iso: toISO(d), hh: pad2(d.getHours()), mm: pad2(d.getMinutes()) };
+  }
+  function veventLines(ev, stamp) {
+    var endDay = ev.endDate && ev.endDate > ev.date ? ev.endDate : ev.date;
+    var multi = endDay !== ev.date;
+    var lines = ["BEGIN:VEVENT", "UID:" + String(ev.id).replace(/[^A-Za-z0-9-]/g, "") + "@skoolbeplanner.lhv123.github.io", "DTSTAMP:" + stamp];
+    if (!ev.time || multi) {
+      var until = toISO(addDays(parseISO(endDay), 1));
+      lines.push("DTSTART;VALUE=DATE:" + icsDay(ev.date));
+      lines.push("DTEND;VALUE=DATE:" + icsDay(until));
+    } else {
+      var hm = String(ev.time).split(":");
+      var startT = icsDay(ev.date) + "T" + pad2(+hm[0]) + pad2(+hm[1] || 0) + "00";
+      var endT = addHoursLocal(ev.date, ev.time, 1);
+      lines.push("DTSTART;TZID=Africa/Johannesburg:" + startT);
+      lines.push("DTEND;TZID=Africa/Johannesburg:" + icsDay(endT.iso) + "T" + endT.hh + endT.mm + "00");
+    }
+    lines.push("SUMMARY:" + icsEscape(ev.name));
+    if (ev.venue) lines.push("LOCATION:" + icsEscape(ev.venue));
+    var desc = [];
+    if (ev.verantwoordelik) desc.push("Verantwoordelik: " + ev.verantwoordelik);
+    if (ev.notes) desc.push(ev.notes);
+    if (multi && ev.time) desc.push("Tyd: " + ev.time);
+    if (desc.length) lines.push("DESCRIPTION:" + icsEscape(desc.join("\n")));
+    if (ev.category && CAT_MAP[ev.category]) lines.push("CATEGORIES:" + icsEscape(CAT_MAP[ev.category].label));
+    var alarmDay = toISO(addDays(parseISO(ev.date), -1));
+    lines.push("BEGIN:VALARM");
+    lines.push("ACTION:DISPLAY");
+    lines.push("DESCRIPTION:Herinnering");
+    lines.push("TRIGGER;TZID=Africa/Johannesburg;VALUE=DATE-TIME:" + icsDay(alarmDay) + "T160000");
+    lines.push("END:VALARM");
+    lines.push("END:VEVENT");
+    return lines;
+  }
+  function icsDocument(events) {
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Laerskool Vaalwater//Jaarbeplanner 2027//AF",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:Laerskool Vaalwater 2027",
+      "BEGIN:VTIMEZONE",
+      "TZID:Africa/Johannesburg",
+      "BEGIN:STANDARD",
+      "DTSTART:19700101T000000",
+      "TZOFFSETFROM:+0200",
+      "TZOFFSETTO:+0200",
+      "TZNAME:SAST",
+      "END:STANDARD",
+      "END:VTIMEZONE"
+    ];
+    var stamp = icsStamp(new Date());
+    events.forEach(function (ev) { lines = lines.concat(veventLines(ev, stamp)); });
+    lines.push("END:VCALENDAR");
+    return lines.map(foldLine).join("\r\n") + "\r\n";
+  }
+  function downloadIcs(filename, text) {
+    var blob = new Blob([text], { type: "text/calendar" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+  function eventFromForm() {
+    var id = document.getElementById("event-id").value;
+    var date = document.getElementById("event-date").value;
+    if (!id || !date) return null;
+    var end = document.getElementById("event-end").value;
+    return {
+      id: id,
+      name: document.getElementById("event-name").value.trim() || "Gebeurtenis",
+      date: date,
+      endDate: end && end > date ? end : "",
+      time: document.getElementById("event-time").value || "",
+      venue: document.getElementById("event-venue").value.trim(),
+      verantwoordelik: document.getElementById("event-who").value.trim(),
+      notes: document.getElementById("event-notes").value.trim(),
+      category: document.getElementById("event-cat").value || "ander"
+    };
+  }
+  function openCal() {
+    document.getElementById("cal-status").textContent = "";
+    calOverlay.hidden = false;
+    calOverlay.classList.add("open");
+  }
+  function closeCal() {
+    calOverlay.classList.remove("open");
+    calOverlay.hidden = true;
+  }
+  document.getElementById("btn-cal").addEventListener("click", openCal);
+  document.getElementById("btn-cal-close").addEventListener("click", closeCal);
+  calOverlay.addEventListener("click", function (e) { if (e.target === calOverlay) closeCal(); });
+  document.getElementById("btn-ics-one").addEventListener("click", function () {
+    var ev = eventFromForm();
+    var box = document.getElementById("clash-warning");
+    if (!ev) {
+      box.className = "warning show";
+      box.textContent = "Stoor eers die gebeurtenis, dan kan jy dit by die kalender voeg.";
+      return;
+    }
+    downloadIcs("vaalwater-gebeurtenis.ics", icsDocument([ev]));
+  });
+  document.getElementById("btn-ics-all").addEventListener("click", function () {
+    var parents = document.getElementById("cal-parents").checked;
+    var list = state.events.filter(function (ev) {
+      return ev && ev.name && ev.date && !(parents && state.internal[ev.category]);
+    });
+    if (!list.length) {
+      document.getElementById("cal-status").textContent = "Geen gebeure om by te voeg nie.";
+      return;
+    }
+    downloadIcs("vaalwater-gebeure-2027.ics", icsDocument(list));
+    document.getElementById("cal-status").textContent = list.length + " gebeure is in die lêer.";
+  });
+
+  /* ---------- import a pasted list ---------- */
+  var importOverlay = document.getElementById("import-overlay");
+  var importRows = [];
+  var importBad = [];
+  var MONTH_LOOKUP = {};
+  function addMonthNames(names, num) {
+    names.forEach(function (n) { MONTH_LOOKUP[n] = num; });
+  }
+  addMonthNames(["januarie", "january", "jan"], 1);
+  addMonthNames(["februarie", "february", "feb"], 2);
+  addMonthNames(["maart", "march", "mrt", "maa", "mar"], 3);
+  addMonthNames(["april", "apr"], 4);
+  addMonthNames(["mei", "may"], 5);
+  addMonthNames(["junie", "june", "jun"], 6);
+  addMonthNames(["julie", "july", "jul"], 7);
+  addMonthNames(["augustus", "august", "aug"], 8);
+  addMonthNames(["september", "sep", "sept"], 9);
+  addMonthNames(["oktober", "october", "okt", "oct"], 10);
+  addMonthNames(["november", "nov"], 11);
+  addMonthNames(["desember", "december", "des", "dec"], 12);
+  var WEEKDAY_RE = /^(?:maandag|dinsdag|woensdag|donderdag|vrydag|saterdag|sondag|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|wed|thu|fri|sat|sun|ma|di|wo|do|vr|sa|so)\.?\s+/i;
+  function stripWeekday(s) {
+    var prev = "";
+    s = String(s || "").trim();
+    while (s && s !== prev) { prev = s; s = s.replace(WEEKDAY_RE, "").trim(); }
+    return s;
+  }
+  function isoParts(y, m, d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return "";
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+    return toISO(dt);
+  }
+  function monthNum(word) {
+    return MONTH_LOOKUP[String(word || "").toLowerCase().replace(/\.$/, "")] || 0;
+  }
+  function parseDateToken(token) {
+    var s = stripWeekday(token);
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) {
+      var iso = isoParts(+m[1], +m[2], +m[3]);
+      return iso ? { start: iso, end: "" } : null;
+    }
+    m = s.match(/^(\d{1,2})\s*[-–—]\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?(?:\s+(\d{4}))?$/);
+    if (m) {
+      var mon = monthNum(m[3]);
+      var y = m[4] ? +m[4] : 2027;
+      if (!mon) return null;
+      var a = isoParts(y, mon, +m[1]);
+      var b = isoParts(y, mon, +m[2]);
+      if (!a || !b || b < a) return null;
+      return { start: a, end: b === a ? "" : b };
+    }
+    m = s.match(/^(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?\s*[-–—]\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?(?:\s+(\d{4}))?$/);
+    if (m) {
+      var m1 = monthNum(m[2]), m2 = monthNum(m[4]);
+      var y1 = m[5] ? +m[5] : 2027;
+      if (!m1 || !m2) return null;
+      var y2 = m2 < m1 ? y1 + 1 : y1;
+      var a2 = isoParts(y1, m1, +m[1]);
+      var b2 = isoParts(y2, m2, +m[3]);
+      if (!a2 || !b2 || b2 < a2) return null;
+      return { start: a2, end: b2 };
+    }
+    m = s.match(/^(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?(?:\s+(\d{4}))?$/);
+    if (m) {
+      var mon2 = monthNum(m[2]);
+      if (!mon2) return null;
+      var one = isoParts(m[3] ? +m[3] : 2027, mon2, +m[1]);
+      return one ? { start: one, end: "" } : null;
+    }
+    return null;
+  }
+  function extractLeadingDate(text) {
+    var s = stripWeekday(text);
+    var patterns = [
+      /^(\d{4}-\d{2}-\d{2})(?:\s*[-–—]\s*(\d{4}-\d{2}-\d{2}))?/,
+      /^(\d{1,2})\s*[-–—]\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?(?:\s+(\d{4}))?/,
+      /^(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?\s*[-–—]\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?(?:\s+(\d{4}))?/,
+      /^(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\.?(?:\s+(\d{4}))?/
+    ];
+    for (var i = 0; i < patterns.length; i++) {
+      var m = s.match(patterns[i]);
+      if (!m) continue;
+      var parsed = parseDateToken(m[0]);
+      if (parsed) return { start: parsed.start, end: parsed.end, rest: s.slice(m[0].length).trim() };
+    }
+    return null;
+  }
+  function parseTimeToken(p) {
+    var m = String(p || "").trim().match(/^(\d{1,2})[:h.](\d{2})$/i);
+    if (!m) return "";
+    var h = +m[1], min = +m[2];
+    if (h > 23 || min > 59) return "";
+    return pad2(h) + ":" + pad2(min);
+  }
+  function extractTime(text) {
+    var m = String(text || "").match(/(?:^|\s)(\d{1,2})[:h.](\d{2})(?=\s|$)/i);
+    if (!m) return { time: "", rest: String(text || "").trim() };
+    var t = parseTimeToken(m[1] + ":" + m[2]);
+    if (!t) return { time: "", rest: String(text || "").trim() };
+    var rest = (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+    return { time: t, rest: rest };
+  }
+  function matchCategory(p) {
+    var n = String(p || "").trim().toLowerCase();
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      if (CATEGORIES[i].label.toLowerCase() === n || CATEGORIES[i].id === n) return CATEGORIES[i].id;
+    }
+    return "";
+  }
+  function peelCategory(text) {
+    var words = String(text || "").trim().split(/\s+/);
+    for (var n = Math.min(3, words.length - 1); n >= 1; n--) {
+      var cat = matchCategory(words.slice(-n).join(" "));
+      if (cat) return { category: cat, rest: words.slice(0, -n).join(" ") };
+    }
+    return { category: "", rest: String(text || "").trim() };
+  }
+  function splitCsv(line) {
+    var out = [], cur = "", q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c === "\"") { q = !q; continue; }
+      if ((c === "," || c === ";") && !q) { out.push(cur.trim()); cur = ""; continue; }
+      cur += c;
+    }
+    out.push(cur.trim());
+    return out.filter(Boolean);
+  }
+  function looksLikeDate(s) { return !!(parseDateToken(s) || extractLeadingDate(s)); }
+  function splitParts(raw) {
+    if (raw.indexOf("\t") !== -1) return raw.split("\t").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (/\s[-–—]\s/.test(raw)) return raw.split(/\s[-–—]\s/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (raw.indexOf(",") !== -1 || raw.indexOf(";") !== -1) {
+      var bits = splitCsv(raw);
+      if (bits.length >= 2 && looksLikeDate(bits[0])) return bits;
+    }
+    return [raw];
+  }
+  function parseLine(raw) {
+    var parts = splitParts(raw);
+    var date = "", end = "", time = "", category = "ander", texts = [];
+    if (parts.length === 1) {
+      var lead = extractLeadingDate(parts[0]);
+      if (!lead) return { error: true, line: raw, reason: "Geen datum herken nie." };
+      date = lead.start;
+      end = lead.end || "";
+      var timed = extractTime(lead.rest);
+      time = timed.time;
+      var peeled = peelCategory(timed.rest);
+      if (peeled.category) category = peeled.category;
+      if (peeled.rest) texts.push(peeled.rest);
+    } else {
+      parts.forEach(function (p) {
+        var d = parseDateToken(p);
+        if (d) {
+          if (!date) { date = d.start; if (d.end) end = d.end; }
+          else if (!end) end = d.start;
+          return;
+        }
+        var lead = extractLeadingDate(p);
+        if (lead && lead.start) {
+          if (!date) {
+            date = lead.start;
+            if (lead.end) end = lead.end;
+            if (lead.rest) texts.push(lead.rest);
+            return;
+          }
+          if (!end && !lead.end && lead.start >= date) {
+            end = lead.start;
+            if (lead.rest) texts.push(lead.rest);
+            return;
+          }
+        }
+        var tm = parseTimeToken(p);
+        if (tm) { if (!time) time = tm; return; }
+        var cat = matchCategory(p);
+        if (cat) { category = cat; return; }
+        texts.push(p);
+      });
+    }
+    if (!date) return { error: true, line: raw, reason: "Geen datum herken nie." };
+    if (date.slice(0, 4) !== "2027" || (end && end.slice(0, 4) !== "2027")) {
+      return { error: true, line: raw, reason: "Datum val nie in 2027 nie." };
+    }
+    if (!texts.length || !texts[0].trim()) return { error: true, line: raw, reason: "Geen naam nie." };
+    var name = texts[0].trim();
+    var venue = texts.slice(1).join(" ").trim();
+    if (end && end < date) return { error: true, line: raw, reason: "Einddatum is voor die begindatum." };
+    return { date: date, end: end && end !== date ? end : "", name: name, time: time, category: category, venue: venue };
+  }
+  function rowFlags(r) {
+    var flags = [];
+    if (!r.date || r.date.slice(0, 4) !== "2027") flags.push("Datum val nie in 2027 nie");
+    if (r.end && r.end < r.date) flags.push("Einddatum is voor die begindatum");
+    var dup = state.events.some(function (e) {
+      return String(e.name || "").trim().toLowerCase() === String(r.name || "").trim().toLowerCase() &&
+        e.date === r.date && (e.endDate || "") === (r.end || "");
+    });
+    if (dup) flags.push("Duplikaat van 'n bestaande gebeurtenis");
+    if (r.date && (!r.end || r.end >= r.date)) {
+      var clashes = clashesInRange(r.date, r.end || r.date).filter(function (m) { return m.indexOf("naweek") === -1; });
+      if (clashes.length) flags.push(clashes[0]);
+    }
+    return flags;
+  }
+  function rowOk(r) {
+    return !!(r && String(r.name || "").trim() && r.date && r.date.slice(0, 4) === "2027" && (!r.end || r.end >= r.date));
+  }
+  function renderImport() {
+    document.getElementById("import-bad").innerHTML = importBad.length ?
+      "<h3>Nie verstaan nie</h3>" + importBad.map(function (b) {
+        return "<div class=\"import-bad\"><strong>" + escapeHtml(b.line) + "</strong><div>" + escapeHtml(b.reason) + "</div></div>";
+      }).join("") : "";
+    document.getElementById("import-preview").innerHTML = importRows.map(function (r, i) {
+      var flags = rowFlags(r);
+      var opts = CATEGORIES.map(function (c) {
+        return "<option value=\"" + c.id + "\"" + (c.id === r.category ? " selected" : "") + ">" + escapeHtml(c.label) + "</option>";
+      }).join("");
+      return "<div class=\"import-row\" data-i=\"" + i + "\">" +
+        "<div class=\"mini\">" +
+        "<input type=\"date\" data-f=\"date\" value=\"" + escapeAttr(r.date) + "\" aria-label=\"Datum\">" +
+        "<input type=\"date\" data-f=\"end\" value=\"" + escapeAttr(r.end || "") + "\" aria-label=\"Einddatum\">" +
+        "</div>" +
+        "<input type=\"text\" data-f=\"name\" value=\"" + escapeAttr(r.name) + "\" aria-label=\"Naam\" style=\"margin-top:6px\">" +
+        "<div class=\"mini\" style=\"margin-top:6px\">" +
+        "<input type=\"time\" data-f=\"time\" value=\"" + escapeAttr(r.time || "") + "\" aria-label=\"Tyd\">" +
+        "<select data-f=\"category\" aria-label=\"Kategorie\">" + opts + "</select>" +
+        "</div>" +
+        (flags.length ? "<p class=\"import-flag\">" + escapeHtml(flags.join(". ")) + "</p>" : "") +
+        "<button type=\"button\" class=\"btn-secondary\" data-remove=\"" + i + "\">Verwyder</button></div>";
+    }).join("");
+    var n = importRows.filter(rowOk).length;
+    var go = document.getElementById("btn-import-go");
+    go.textContent = "Voer " + n + " gebeure in";
+    go.disabled = n === 0;
+  }
+  function parseImportText(text) {
+    importRows = [];
+    importBad = [];
+    String(text || "").replace(/^\uFEFF/, "").split(/\r\n|\n|\r/).forEach(function (line) {
+      if (!line.trim()) return;
+      var parsed = parseLine(line.trim());
+      if (parsed.error) importBad.push({ line: parsed.line, reason: parsed.reason });
+      else importRows.push(parsed);
+    });
+    renderImport();
+    var status = document.getElementById("import-status");
+    status.textContent = importRows.length + " reëls herken, " + importBad.length + " nie verstaan nie.";
+  }
+  function openImport() {
+    document.getElementById("import-status").textContent = "";
+    importOverlay.hidden = false;
+    importOverlay.classList.add("open");
+  }
+  function closeImport() {
+    importOverlay.classList.remove("open");
+    importOverlay.hidden = true;
+  }
+  document.getElementById("btn-import").addEventListener("click", openImport);
+  document.getElementById("btn-import-close").addEventListener("click", closeImport);
+  importOverlay.addEventListener("click", function (e) { if (e.target === importOverlay) closeImport(); });
+  document.getElementById("btn-import-parse").addEventListener("click", function () {
+    parseImportText(document.getElementById("import-text").value);
+  });
+  document.getElementById("btn-import-file").addEventListener("click", function () {
+    document.getElementById("import-file").click();
+  });
+  document.getElementById("import-file").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById("import-text").value = String(reader.result || "");
+      parseImportText(String(reader.result || ""));
+    };
+    reader.onerror = function () {
+      document.getElementById("import-status").textContent = "Kon nie die lêer lees nie.";
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById("import-preview").addEventListener("input", function (e) {
+    var row = e.target.closest(".import-row");
+    if (!row) return;
+    var i = +row.getAttribute("data-i");
+    var f = e.target.getAttribute("data-f");
+    if (!importRows[i] || !f) return;
+    importRows[i][f] = e.target.value;
+    var flags = rowFlags(importRows[i]);
+    var flagEl = row.querySelector(".import-flag");
+    if (flags.length) {
+      if (!flagEl) {
+        flagEl = document.createElement("p");
+        flagEl.className = "import-flag";
+        row.insertBefore(flagEl, row.querySelector("[data-remove]"));
+      }
+      flagEl.textContent = flags.join(". ");
+    } else if (flagEl) flagEl.textContent = "";
+    var n = importRows.filter(rowOk).length;
+    var go = document.getElementById("btn-import-go");
+    go.textContent = "Voer " + n + " gebeure in";
+    go.disabled = n === 0;
+  });
+  document.getElementById("import-preview").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-remove]");
+    if (!btn) return;
+    importRows.splice(+btn.getAttribute("data-remove"), 1);
+    renderImport();
+  });
+  document.getElementById("btn-import-go").addEventListener("click", function () {
+    var ready = importRows.filter(rowOk);
+    ready.forEach(function (r) {
+      state.events.push({
+        id: newId(),
+        name: r.name.trim(),
+        category: CAT_MAP[r.category] ? r.category : "ander",
+        date: r.date,
+        endDate: r.end && r.end !== r.date ? r.end : "",
+        time: r.time || "",
+        venue: r.venue || "",
+        verantwoordelik: "",
+        notes: "",
+        seriesId: "",
+        done: false
+      });
+    });
+    if (!ready.length) return;
+    saveEvents(state.events);
+    importRows = [];
+    renderImport();
+    renderAll();
+    document.getElementById("import-status").textContent = ready.length + " gebeure is ingevoer.";
   });
 
   /* ---------- init ---------- */
