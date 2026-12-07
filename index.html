@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1A4A3A">
 <meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Laerskool Vaalwater Jaarbeplanner 2027</title>
 <style>
 :root {
@@ -105,10 +108,32 @@ body.view-jaar #month-nav,
 body.view-maand #term-pills,
 body.view-kwartaal #month-nav,
 body.view-komende #term-pills,
-body.view-komende #month-nav { display: none !important; }
+body.view-komende #month-nav,
+body.view-persoon #term-pills,
+body.view-persoon #month-nav,
+body.view-grootmaat #term-pills,
+body.view-grootmaat #month-nav { display: none !important; }
 body.view-komende main,
 body.view-komende .legend,
-body.view-komende .term-meta { display: none !important; }
+body.view-komende .term-meta,
+body.view-persoon main,
+body.view-persoon .legend,
+body.view-persoon .term-meta,
+body.view-grootmaat main,
+body.view-grootmaat .legend,
+body.view-grootmaat .term-meta,
+body.view-persoon #search,
+body.view-persoon #cat-filter,
+body.view-persoon .internal-box,
+body.view-persoon #coming,
+body.view-persoon #event-list,
+body.view-persoon #search-results,
+body.view-grootmaat #search,
+body.view-grootmaat #cat-filter,
+body.view-grootmaat .internal-box,
+body.view-grootmaat #coming,
+body.view-grootmaat #event-list,
+body.view-grootmaat #search-results { display: none !important; }
 .seg, .pills {
   display: flex;
   gap: 4px;
@@ -340,7 +365,7 @@ main { padding: 4px 10px 16px; }
 }
 .grid {
   display: grid;
-  grid-template-columns: 22px repeat(7, 1fr);
+  grid-template-columns: 30px repeat(7, 1fr);
   gap: 2px;
 }
 .hd, .wk, .cell, .pad {
@@ -360,11 +385,25 @@ main { padding: 4px 10px 16px; }
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
+  gap: 1px;
   font-size: 0.6rem;
   font-weight: 700;
   color: var(--green);
   min-height: 32px;
 }
+button.wk {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 0;
+  cursor: pointer;
+}
+button.wk:focus-visible { outline: 2px solid var(--gold); outline-offset: 0; }
 .cell {
   border: 0;
   padding: 2px 2px 3px;
@@ -738,7 +777,8 @@ footer {
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
   .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .delete-choices,
-  #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here { display: none !important; }
+  #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here,
+  #backup-banner, #undo-toast, #busy-pop, #busy-weeks, #busy-legend, .busy-dot, .person-tools, .bulk-tools, .bulk-filters { display: none !important; }
   body.print-summary main,
   body.print-summary .events-panel,
   body.print-summary .legend,
@@ -822,6 +862,150 @@ footer {
   .print-year { display: block !important; float: right; font-weight: 700; font-size: 1.05rem; color: #E8D48A; padding-top: 2px; }
 }
 .print-only { display: none; }
+
+#btn-install {
+  flex: 0 0 auto;
+  width: auto;
+  background: var(--gold);
+  color: var(--green-dark);
+  border-color: #A88720;
+  font-size: 0.82rem;
+  padding: 6px 12px;
+}
+#btn-install:hover, #btn-install:focus-visible { background: #D4B04A; outline: none; }
+.backup-banner {
+  margin: 10px 12px 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px 12px 8px;
+}
+.backup-banner .ttl {
+  color: var(--green);
+  font-weight: 750;
+  font-size: 0.95rem;
+  margin: 0 0 2px;
+}
+.backup-banner p { margin: 0 0 8px; font-size: 0.85rem; color: var(--ink); }
+.backup-banner .banner-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.backup-banner .banner-actions button { margin: 0; }
+.undo-toast {
+  position: fixed;
+  z-index: 70;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + var(--safe-bot));
+  margin: 0 auto;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--green);
+  color: #fff;
+  border-bottom: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+.undo-toast p { margin: 0; font-weight: 650; font-size: 0.9rem; }
+.undo-toast button {
+  flex: 0 0 auto;
+  background: var(--gold);
+  color: var(--green-dark);
+  border: 0;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-weight: 750;
+  font-size: 0.85rem;
+}
+.busy-legend {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 0 12px 6px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  align-items: center;
+}
+body.view-jaar .busy-legend,
+body.view-maand .busy-legend { display: flex; }
+.busy-legend-label { font-weight: 750; color: var(--green); }
+.busy-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.busy-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.28);
+  flex: 0 0 auto;
+}
+body.view-maand .busy-dot { width: 10px; height: 10px; }
+.busy-weeks { display: none; }
+body.view-jaar .busy-weeks,
+body.view-maand .busy-weeks { display: block; }
+.busy-week {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 0 0 6px;
+  background: #fff;
+}
+.busy-week .sub { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+.busy-week ul { margin: 4px 0 0; padding-left: 16px; font-size: 0.8rem; }
+.busy-week li { margin: 1px 0; }
+.busy-pop {
+  position: fixed;
+  z-index: 35;
+  width: min(280px, calc(100vw - 16px));
+  max-height: min(52vh, 320px);
+  overflow: auto;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  border: 1px solid rgba(196, 160, 53, 0.8);
+  box-shadow: 0 14px 36px rgba(18, 53, 42, 0.28);
+  padding: 8px 10px 10px;
+}
+.busy-pop strong { display: block; color: var(--green); font-size: 0.92rem; }
+.busy-pop .when { display: block; color: var(--muted); font-size: 0.75rem; margin-bottom: 4px; }
+.busy-pop ul { margin: 4px 0 0; padding-left: 16px; font-size: 0.8rem; }
+.busy-pop li { margin: 2px 0; }
+.person-tools, .bulk-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.person-tools .share-launch, .bulk-tools .share-launch { flex: 1 1 40%; width: auto; }
+.field-inline { margin: 0 0 8px; }
+.field-inline label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+.field-inline select, .bulk-filters input, .bulk-filters select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 16px;
+  background: #fff;
+  color: var(--ink);
+}
+.bulk-filters { display: grid; gap: 6px; margin: 0 0 8px; }
+@media (min-width: 640px) {
+  .bulk-filters { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; }
+}
+.bulk-row { cursor: pointer; }
+.bulk-row input { width: 22px; height: 22px; flex: 0 0 auto; }
+.bulk-count { font-size: 0.82rem; font-weight: 700; color: var(--green); margin: 0 0 8px; }
+.btn-danger {
+  background: #fff;
+  color: var(--danger);
+  border: 1px solid #E4B4AE;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
 </style>
 </head>
 <body class="view-komende">
@@ -840,14 +1024,26 @@ footer {
     </div>
   </header>
 
+  <div class="backup-banner" id="backup-banner" hidden>
+    <p class="ttl">Laai rugsteun af?</p>
+    <p>Gestoorde gebeure is net op hierdie toestel. Laai 'n JSON-lêer af sodat jy 'n kopie het.</p>
+    <div class="banner-actions">
+      <button type="button" class="btn-primary" id="btn-backup-now">Laai nou af</button>
+      <button type="button" class="btn-secondary" id="btn-backup-later">Later</button>
+    </div>
+  </div>
+
   <div class="toolbar">
-    <div class="seg" role="tablist" aria-label="Aansig">
+    <div class="seg" id="view-switch" role="tablist" aria-label="Aansig">
       <button type="button" id="view-komende" data-view="komende" aria-pressed="true">Komende</button>
       <button type="button" id="view-jaar" data-view="jaar" aria-pressed="false">Jaar</button>
       <button type="button" id="view-kwartaal" data-view="kwartaal" aria-pressed="false">Kwartaal</button>
       <button type="button" id="view-maand" data-view="maand" aria-pressed="false">Maand</button>
+      <button type="button" id="view-persoon" data-view="persoon" aria-pressed="false">Persoon</button>
+      <button type="button" id="view-grootmaat" data-view="grootmaat" aria-pressed="false">Grootmaat</button>
     </div>
     <div class="action-row">
+      <button type="button" class="share-launch" id="btn-install" hidden>Installeer app</button>
       <button type="button" class="share-launch" id="btn-share">Deel op WhatsApp</button>
       <button type="button" class="share-launch" id="btn-print-list">Druk lys</button>
       <button type="button" class="share-launch" id="btn-term-sum">Kwartaalopsomming</button>
@@ -870,10 +1066,21 @@ footer {
   <div class="term-meta" id="term-meta"></div>
 
   <div class="legend" id="legend"></div>
+  <div class="busy-legend" id="busy-legend" aria-label="Besige-week meter">
+    <span class="busy-legend-label">Besigheid per week</span>
+    <span><i class="busy-dot" style="background:#1F7A4D"></i> 0–2 gebeure</span>
+    <span><i class="busy-dot" style="background:#C4A035"></i> 3–5 gebeure</span>
+    <span><i class="busy-dot" style="background:#E07A20"></i> 6 of meer</span>
+  </div>
 
   <main>
     <div class="months view-jaar" id="calendar"></div>
   </main>
+
+  <section class="events-panel busy-weeks" id="busy-weeks">
+    <h2>Besige weke</h2>
+    <div id="busy-weeks-list"></div>
+  </section>
 
   <section class="events-panel" id="events-panel">
     <h2 id="events-heading">Komende</h2>
@@ -917,6 +1124,42 @@ footer {
     </div>
     <div id="event-list" hidden></div>
     <div id="agenda" class="agenda"></div>
+    <div id="person-view" hidden>
+      <div class="field-inline">
+        <label for="person-select">Verantwoordelik</label>
+        <select id="person-select"></select>
+      </div>
+      <div class="person-tools">
+        <button type="button" class="share-launch" id="btn-person-print">Druk</button>
+        <button type="button" class="share-launch" id="btn-person-whatsapp">Deel op WhatsApp</button>
+      </div>
+      <p class="coming-note" id="person-note"></p>
+      <p class="coming-note" id="person-status" role="status"></p>
+      <div id="person-list"></div>
+    </div>
+    <div id="bulk-view" hidden>
+      <p class="coming-note">Kies gebeure, en verander dan die kategorie of skrap hulle. Niks verander voor jy 'n knoppie tik nie.</p>
+      <div class="bulk-filters">
+        <input type="search" id="bulk-search" placeholder="Soek" aria-label="Soek gebeure" autocomplete="off">
+        <select id="bulk-cat-filter" aria-label="Kategorie"></select>
+        <select id="bulk-month" aria-label="Maand"></select>
+      </div>
+      <div class="bulk-tools">
+        <button type="button" class="btn-secondary" id="bulk-all">Kies sigbares</button>
+        <button type="button" class="btn-secondary" id="bulk-none">Maak keuse skoon</button>
+      </div>
+      <p class="bulk-count" id="bulk-count">0 gekies</p>
+      <div class="bulk-tools">
+        <div class="field-inline" style="flex:1 1 180px;margin:0">
+          <label for="bulk-cat">Nuwe kategorie</label>
+          <select id="bulk-cat"></select>
+        </div>
+        <button type="button" class="btn-primary" id="bulk-apply">Verander kategorie</button>
+        <button type="button" class="btn-danger" id="bulk-delete">Skrap gekose</button>
+      </div>
+      <p class="coming-note" id="bulk-status" role="status"></p>
+      <div id="bulk-list"></div>
+    </div>
   </section>
 
   <footer>
@@ -1079,6 +1322,7 @@ footer {
     </div>
   </div>
 
+  <div id="busy-pop" class="busy-pop" hidden role="dialog" aria-label="Weekgebeure"></div>
   <div id="day-pop" class="day-pop" hidden role="dialog" aria-label="Dagbesonderhede">
     <div class="day-pop-h" id="day-pop-title"></div>
     <p class="day-pop-status" id="day-pop-status"></p>
@@ -1167,6 +1411,24 @@ footer {
     </table>
   </section>
 
+  <div class="undo-toast" id="undo-toast" hidden role="status" aria-live="polite">
+    <p id="undo-msg">Verandering gestoor.</p>
+    <button type="button" id="btn-undo">Ongedaan maak</button>
+  </div>
+
+<script>
+if ("serviceWorker" in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;
+  var swReloaded = false;
+  navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController) { hadController = true; return; }
+    if (swReloaded) return;
+    swReloaded = true;
+    window.location.reload();
+  });
+}
+</script>
 <script>
 (function () {
   "use strict";
@@ -1484,13 +1746,20 @@ footer {
     sumTerm: 1,
     remind: loadRemind(),
     pendingSave: null,
-    popPinned: false
+    popPinned: false,
+    busyPinned: false,
+    person: "",
+    bulkQuery: "",
+    bulkCat: "alle",
+    bulkMonth: 0,
+    bulkSelected: {}
   };
 
   /* ---------- render ---------- */
   function monthsForView() {
     if (state.view === "jaar") return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     if (state.view === "kwartaal") return TERM_MONTHS[state.term].slice();
+    if (state.view === "persoon" || state.view === "grootmaat") return [];
     return [state.month];
   }
 
@@ -1574,18 +1843,31 @@ footer {
 
   function renderCalendar() {
     if (typeof dayPop !== "undefined" && dayPop && !dayPop.hidden) hideDayPop();
+    if (typeof hideBusyPop === "function") hideBusyPop();
     var root = document.getElementById("calendar");
     root.className = "months view-" + state.view;
     document.body.className = "view-" + state.view;
     var months = monthsForView();
+    var showBusy = state.view === "jaar" || state.view === "maand";
     root.innerHTML = months.map(function (m) {
       var rows = monthRows(m);
       var head = "<div class=\"hd\"></div>" + DAYS_AF.map(function (d, i) {
         return "<div class=\"hd" + (i >= 5 ? " " + d.toLowerCase() : "") + "\">" + d + "</div>";
       }).join("");
       var body = rows.map(function (row) {
-        var wk = row.week ? "W" + row.week : "";
-        return "<div class=\"wk\">" + wk + "</div>" + row.days.map(cellHTML).join("");
+        var monday = row.days[0].iso;
+        var wkLabel = row.week ? "W" + row.week : "";
+        var wkCell;
+        if (showBusy) {
+          var count = eventsInWeek(monday).length;
+          var aria = weekRangeLabel(monday) + ", " + busyCountLabel(count);
+          wkCell = "<button type=\"button\" class=\"wk\" data-week=\"" + monday + "\" aria-label=\"" +
+            escapeAttr(aria) + "\"><span>" + wkLabel + "</span><i class=\"busy-dot\" style=\"background:" +
+            busyColor(count) + "\"></i></button>";
+        } else {
+          wkCell = "<div class=\"wk\">" + wkLabel + "</div>";
+        }
+        return wkCell + row.days.map(cellHTML).join("");
       }).join("");
       return "<section class=\"month\" data-month=\"" + m + "\"><h2>" + MONTHS_AF[m] + "</h2>" +
         "<div class=\"grid\">" + head + body + "</div></section>";
@@ -1780,8 +2062,12 @@ footer {
     return [e.name, e.venue, e.verantwoordelik, e.notes, catOf(e).label].join(" ").toLowerCase();
   }
   function renderSearch() {
-    var q = (state.query || "").trim().toLowerCase();
     var box = document.getElementById("search-results");
+    if (state.view === "persoon" || state.view === "grootmaat") {
+      box.hidden = true;
+      return;
+    }
+    var q = (state.query || "").trim().toLowerCase();
     var active = !!q;
     box.hidden = !active;
     if (!active) return;
@@ -1847,13 +2133,26 @@ footer {
 
   function renderAll() {
     var coming = state.view === "komende";
+    var person = state.view === "persoon";
+    var bulk = state.view === "grootmaat";
+    var listView = state.view === "jaar" || state.view === "kwartaal" || state.view === "maand";
     document.getElementById("coming").hidden = !coming;
-    document.getElementById("event-list").hidden = coming;
-    document.getElementById("events-heading").textContent = coming ? "Komende" : "Gebeure";
+    document.getElementById("event-list").hidden = !listView;
+    document.getElementById("person-view").hidden = !person;
+    document.getElementById("bulk-view").hidden = !bulk;
+    document.getElementById("search").hidden = person || bulk;
+    document.getElementById("cat-filter").hidden = person || bulk;
+    var internalBox = document.querySelector(".internal-box");
+    if (internalBox) internalBox.hidden = person || bulk;
+    var heading = "Gebeure";
+    if (coming) heading = "Komende";
+    else if (person) heading = "Per persoon";
+    else if (bulk) heading = "Grootmaat-wysig";
+    document.getElementById("events-heading").textContent = heading;
     document.getElementById("term-pills").hidden = state.view !== "kwartaal";
     document.getElementById("month-nav").hidden = state.view !== "maand";
     document.getElementById("month-label").textContent = MONTHS_AF[state.month] + " 2027";
-    document.querySelectorAll("#view-komende, #view-jaar, #view-kwartaal, #view-maand").forEach(function (b) {
+    document.querySelectorAll("#view-switch button[data-view]").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-view") === state.view ? "true" : "false");
     });
     document.querySelectorAll("#term-pills button").forEach(function (b) {
@@ -1866,6 +2165,10 @@ footer {
     renderSearch();
     renderCountdown();
     renderOnthou();
+    renderBusyWeeks();
+    renderBackupBanner();
+    if (person) renderPerson();
+    if (bulk) renderBulk();
   }
 
   function escapeHtml(s) {
@@ -2098,6 +2401,7 @@ footer {
       var starts = repeatMode ? repeatDates(date, repeatUntil, repeatMode) : [date];
       var seriesId = starts.length > 1 ? newId() : "";
       var span = end && end > date ? Math.round((parseISO(end) - parseISO(date)) / 86400000) : 0;
+      var snap = takeSnapshot();
       starts.forEach(function (start) {
         var evEnd = "";
         if (span) {
@@ -2121,6 +2425,7 @@ footer {
       saveEvents(state.events);
       closeForm();
       renderAll();
+      showUndo(snap, starts.length > 1 ? "Reeks bygevoeg." : "Gebeurtenis bygevoeg.");
     }
   });
   function shiftISO(iso, delta) {
@@ -2135,7 +2440,10 @@ footer {
     if (!p) return;
     var previous = findEvent(p.id);
     if (!previous) { closeForm(); return; }
-    if (mode === "series" && p.seriesId) {
+    var snap = takeSnapshot();
+    var moved = previous.date !== p.date;
+    var series = mode === "series" && p.seriesId;
+    if (series) {
       var delta = daysBetweenISO(previous.date, p.date);
       var oldSpan = previous.endDate && previous.endDate > previous.date ? daysBetweenISO(previous.date, previous.endDate) : 0;
       var newSpan = p.endDate && p.endDate > p.date ? daysBetweenISO(p.date, p.endDate) : 0;
@@ -2160,6 +2468,7 @@ footer {
     saveEvents(state.events);
     closeForm();
     renderAll();
+    showUndo(snap, series ? (moved ? "Reeks geskuif." : "Reeks gewysig.") : (moved ? "Gebeurtenis geskuif." : "Gebeurtenis gewysig."));
   }
   document.getElementById("btn-save-one").addEventListener("click", function () { commitPending("one"); });
   document.getElementById("btn-save-series").addEventListener("click", function () { commitPending("series"); });
@@ -2171,7 +2480,9 @@ footer {
   function removeEvent(id, mode) {
     var ev = findEvent(id);
     if (!ev) return;
-    if (mode === "series" && ev.seriesId) {
+    var snap = takeSnapshot();
+    var series = mode === "series" && ev.seriesId;
+    if (series) {
       state.events = state.events.filter(function (x) { return x.seriesId !== ev.seriesId; });
     } else {
       state.events = state.events.filter(function (x) { return x.id !== id; });
@@ -2179,6 +2490,7 @@ footer {
     saveEvents(state.events);
     closeForm();
     renderAll();
+    showUndo(snap, series ? "Reeks geskrap." : "Gebeurtenis geskrap.");
   }
   document.getElementById("btn-delete").addEventListener("click", function () {
     var id = document.getElementById("event-id").value;
@@ -2287,16 +2599,7 @@ footer {
   document.getElementById("btn-backup-close").addEventListener("click", closeBackup);
   document.getElementById("btn-copy-text").addEventListener("click", function () { copyFrom("backup-text", "Die lys"); });
   document.getElementById("btn-copy-json").addEventListener("click", function () { copyFrom("backup-json", "Die JSON"); });
-  document.getElementById("btn-download").addEventListener("click", function () {
-    var blob = new Blob([document.getElementById("backup-json").value], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "vaalwater-gebeure-2027.json";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    document.getElementById("backup-status").textContent = "Aflaai is begin (werk nie op alle fone nie — gebruik liewer Kopieer).";
-  });
+  document.getElementById("btn-download").addEventListener("click", downloadJsonBackup);
   document.getElementById("btn-restore-file").addEventListener("click", function () {
     document.getElementById("restore-file").click();
   });
@@ -2338,6 +2641,8 @@ footer {
           done: !!e.done
         };
       });
+      var snap = takeSnapshot();
+      var previousInternal = JSON.parse(JSON.stringify(state.internal));
       if (data && Array.isArray(data.internal)) {
         var map = {};
         data.internal.forEach(function (id) { if (CAT_MAP[id]) map[id] = 1; });
@@ -2351,6 +2656,7 @@ footer {
       document.getElementById("backup-text").value = backupText();
       document.getElementById("backup-json").value = JSON.stringify(backupPayload(), null, 2);
       status.textContent = "Herstel is klaar: " + cleaned.length + " gebeure.";
+      showUndo(snap, "Gebeure herstel.", { internal: previousInternal });
     } catch (err) {
       status.textContent = "Kon nie herstel nie. Plak die JSON soos dit gekopieer is.";
     }
@@ -2360,7 +2666,7 @@ footer {
   });
 
   /* ---------- navigation ---------- */
-  document.querySelector(".seg").addEventListener("click", function (e) {
+  document.getElementById("view-switch").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-view]");
     if (!btn) return;
     state.view = btn.getAttribute("data-view");
@@ -2421,6 +2727,7 @@ footer {
     dayPop.style.top = Math.round(top) + "px";
   }
   function showDayPop(btn, pin) {
+    hideBusyPop();
     var iso = btn.getAttribute("data-date");
     popDate = iso;
     state.popPinned = !!pin;
@@ -2446,22 +2753,48 @@ footer {
     popHideTimer = setTimeout(function () { if (!state.popPinned) hideDayPop(); }, 220);
   }
   var calendarEl = document.getElementById("calendar");
+  var busyPop = document.getElementById("busy-pop");
+  var busyKey = "";
+  var busyHideTimer = null;
   calendarEl.addEventListener("mouseover", function (e) {
+    var wk = e.target.closest("button[data-week]");
+    if (wk) {
+      if (state.busyPinned || state.popPinned) return;
+      cancelBusyHide();
+      showBusyPop(wk, false);
+      return;
+    }
     var btn = e.target.closest("button[data-date]");
     if (!btn || state.popPinned) return;
     cancelPopHide();
     showDayPop(btn, false);
   });
   calendarEl.addEventListener("mouseout", function (e) {
-    if (state.popPinned) return;
     var rel = e.relatedTarget;
+    var wk = e.target.closest && e.target.closest("button[data-week]");
+    if (wk && !state.busyPinned) {
+      if (!(rel && (wk.contains(rel) || (busyPop && busyPop.contains(rel))))) scheduleBusyHide();
+    }
+    if (state.popPinned) return;
     if (rel && (e.target.closest && e.target.closest("button[data-date]") && e.target.closest("button[data-date]").contains(rel))) return;
     if (rel && dayPop.contains(rel)) return;
-    schedulePopHide();
+    if (e.target.closest && e.target.closest("button[data-date]")) schedulePopHide();
   });
   dayPop.addEventListener("mouseenter", cancelPopHide);
   dayPop.addEventListener("mouseleave", schedulePopHide);
+  if (busyPop) {
+    busyPop.addEventListener("mouseenter", cancelBusyHide);
+    busyPop.addEventListener("mouseleave", function () { if (!state.busyPinned) scheduleBusyHide(); });
+  }
   calendarEl.addEventListener("click", function (e) {
+    var wk = e.target.closest("button[data-week]");
+    if (wk) {
+      cancelBusyHide();
+      var key = wk.getAttribute("data-week");
+      if (state.busyPinned && busyKey === key && busyPop && !busyPop.hidden) hideBusyPop();
+      else showBusyPop(wk, true);
+      return;
+    }
     var btn = e.target.closest("button[data-date]");
     if (!btn) return;
     cancelPopHide();
@@ -2482,12 +2815,18 @@ footer {
     }
   });
   document.addEventListener("click", function (e) {
+    if (state.busyPinned && busyPop && !busyPop.hidden) {
+      if (!busyPop.contains(e.target) && !(e.target.closest && e.target.closest("button[data-week]"))) hideBusyPop();
+    }
     if (!state.popPinned || dayPop.hidden) return;
     if (dayPop.contains(e.target)) return;
     if (e.target.closest && e.target.closest("#calendar button[data-date]")) return;
     hideDayPop();
   });
-  window.addEventListener("resize", function () { if (!dayPop.hidden) hideDayPop(); });
+  window.addEventListener("resize", function () {
+    if (!dayPop.hidden) hideDayPop();
+    if (busyPop && !busyPop.hidden) hideBusyPop();
+  });
   document.getElementById("events-panel").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-edit]");
     if (btn) openEdit(btn.getAttribute("data-edit"));
@@ -2507,7 +2846,8 @@ footer {
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      if (!dayPop.hidden) hideDayPop();
+      if (busyPop && !busyPop.hidden) hideBusyPop();
+      else if (!dayPop.hidden) hideDayPop();
       else if (!formOverlay.hidden) closeForm();
       else if (!backupOverlay.hidden) closeBackup();
       else if (!shareOverlay.hidden) closeShare();
@@ -3247,6 +3587,8 @@ footer {
   });
   document.getElementById("btn-import-go").addEventListener("click", function () {
     var ready = importRows.filter(rowOk);
+    if (!ready.length) return;
+    var snap = takeSnapshot();
     ready.forEach(function (r) {
       state.events.push({
         id: newId(),
@@ -3262,12 +3604,12 @@ footer {
         done: false
       });
     });
-    if (!ready.length) return;
     saveEvents(state.events);
     importRows = [];
     renderImport();
     renderAll();
     document.getElementById("import-status").textContent = ready.length + " gebeure is ingevoer.";
+    showUndo(snap, "Gebeure ingevoer.");
   });
 
   /* ---------- term summary ---------- */
@@ -3484,6 +3826,452 @@ footer {
     state.remind.days = +this.value;
     saveRemind();
     renderOnthou();
+  });
+
+  /* ---------- undo, backup reminder, busy weeks, person, bulk, install ---------- */
+  var BACKUP_AT_KEY = "lvw-planner-2027-backup-at";
+  var BACKUP_SNOOZE_KEY = "lvw-planner-2027-backup-snooze";
+  var undoSnapshot = null;
+  var undoExtra = null;
+  var undoTimer = null;
+
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (err) { return null; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (err) {}
+  }
+  function validISODate(s) {
+    return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  }
+  function daysAgo(iso) {
+    if (!validISODate(iso)) return 9999;
+    var n = daysBetweenISO(iso, toISO(new Date()));
+    return isNaN(n) ? 9999 : n;
+  }
+  function takeSnapshot() {
+    return JSON.parse(JSON.stringify(state.events));
+  }
+  function hideUndo() {
+    var el = document.getElementById("undo-toast");
+    if (el) el.hidden = true;
+    if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+  }
+  function showUndo(snapshot, message, extra) {
+    undoSnapshot = snapshot;
+    undoExtra = extra || null;
+    document.getElementById("undo-msg").textContent = message;
+    var el = document.getElementById("undo-toast");
+    el.hidden = false;
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(function () {
+      undoSnapshot = null;
+      undoExtra = null;
+      el.hidden = true;
+      undoTimer = null;
+    }, 8000);
+  }
+  function undoLast() {
+    if (!undoSnapshot) return;
+    state.events = undoSnapshot;
+    undoSnapshot = null;
+    if (undoExtra && undoExtra.internal) {
+      state.internal = undoExtra.internal;
+      saveInternal();
+      renderInternal();
+    }
+    undoExtra = null;
+    saveEvents(state.events);
+    hideUndo();
+    renderAll();
+    var overlay = document.getElementById("backup-overlay");
+    if (overlay && !overlay.hidden) {
+      document.getElementById("backup-text").value = backupText();
+      document.getElementById("backup-json").value = JSON.stringify(backupPayload(), null, 2);
+    }
+  }
+  function downloadJsonBackup() {
+    var json = JSON.stringify(backupPayload(), null, 2);
+    var area = document.getElementById("backup-json");
+    if (area) area.value = json;
+    var blob = new Blob([json], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "vaalwater-gebeure-2027.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    lsSet(BACKUP_AT_KEY, toISO(new Date()));
+    var status = document.getElementById("backup-status");
+    if (status) status.textContent = "Aflaai is begin (werk nie op alle fone nie — gebruik liewer Kopieer).";
+    renderBackupBanner();
+  }
+  function renderBackupBanner() {
+    var el = document.getElementById("backup-banner");
+    if (!el) return;
+    var due = state.events.length > 0 && daysAgo(lsGet(BACKUP_AT_KEY)) >= 7 && daysAgo(lsGet(BACKUP_SNOOZE_KEY)) >= 7;
+    el.hidden = !due;
+  }
+  function eventsInWeek(mondayIso) {
+    var end = toISO(addDays(parseISO(mondayIso), 6));
+    return sortEvents(state.events.filter(function (ev) {
+      return ev && ev.date && ev.date <= end && eventEnd(ev) >= mondayIso;
+    }));
+  }
+  function busyColor(n) {
+    if (n >= 6) return "#E07A20";
+    if (n >= 3) return "#C4A035";
+    return "#1F7A4D";
+  }
+  function busyCountLabel(n) {
+    if (n === 1) return "1 gebeurtenis";
+    return n + " gebeure";
+  }
+  function weekRangeLabel(mondayIso) {
+    var start = mondayIso < "2027-01-01" ? "2027-01-01" : mondayIso;
+    var end = toISO(addDays(parseISO(mondayIso), 6));
+    if (end > "2027-12-31") end = "2027-12-31";
+    var hit = null;
+    var d = parseISO(mondayIso);
+    var i, s;
+    for (i = 0; i < 7; i++) {
+      s = toISO(addDays(d, i));
+      if (WEEK_LOOKUP[s]) { hit = WEEK_LOOKUP[s]; break; }
+    }
+    var range = formatRange(start, end);
+    if (hit) return "Kwartaal " + hit.term + ", week " + hit.week + " · " + range;
+    return range;
+  }
+  function renderBusyWeeks() {
+    var root = document.getElementById("busy-weeks-list");
+    if (!root) return;
+    var weeks = [];
+    var d = mondayOf(parseISO("2027-01-01"));
+    var guard = 0;
+    while (guard++ < 60) {
+      var start = toISO(d);
+      if (start > "2027-12-31") break;
+      var evs = eventsInWeek(start);
+      if (evs.length >= 3) weeks.push({ start: start, evs: evs });
+      d = addDays(d, 7);
+    }
+    weeks.sort(function (a, b) {
+      if (b.evs.length !== a.evs.length) return b.evs.length - a.evs.length;
+      return a.start < b.start ? -1 : 1;
+    });
+    var shown = weeks.slice(0, 10);
+    if (!shown.length) {
+      root.innerHTML = "<p class=\"empty-msg\">Geen besige weke nie. 'n Week tel as besig van 3 gebeure af.</p>";
+      return;
+    }
+    root.innerHTML = shown.map(function (w) {
+      var lis = w.evs.map(function (e) {
+        return "<li>" + escapeHtml(formatDayMonth(e.date) + " · " + e.name) + "</li>";
+      }).join("");
+      return "<article class=\"busy-week\"><i class=\"busy-dot\" style=\"background:" + busyColor(w.evs.length) + "\"></i><div><strong>" +
+        escapeHtml(weekRangeLabel(w.start)) + "</strong><span class=\"sub\">" + escapeHtml(busyCountLabel(w.evs.length)) +
+        "</span><ul>" + lis + "</ul></div></article>";
+    }).join("") + (weeks.length > shown.length ? "<p class=\"coming-note\">en " + (weeks.length - shown.length) + " ander weke met 3 of meer gebeure.</p>" : "");
+  }
+  function cancelBusyHide() {
+    if (busyHideTimer) { clearTimeout(busyHideTimer); busyHideTimer = null; }
+  }
+  function scheduleBusyHide() {
+    if (state.busyPinned) return;
+    cancelBusyHide();
+    busyHideTimer = setTimeout(function () { if (!state.busyPinned) hideBusyPop(); }, 220);
+  }
+  function hideBusyPop() {
+    state.busyPinned = false;
+    busyKey = "";
+    if (typeof busyPop !== "undefined" && busyPop) busyPop.hidden = true;
+    cancelBusyHide();
+  }
+  function placeBusyPop(anchor) {
+    var margin = 8;
+    var header = document.querySelector(".top");
+    var minTop = header ? Math.max(margin, header.getBoundingClientRect().bottom + 8) : margin;
+    busyPop.style.left = margin + "px";
+    busyPop.style.top = minTop + "px";
+    var r = anchor.getBoundingClientRect();
+    var p = busyPop.getBoundingClientRect();
+    var left = r.right + 6;
+    if (left + p.width > window.innerWidth - margin) left = r.left - p.width - 6;
+    if (left < margin) left = margin;
+    var top = r.top;
+    if (top + p.height > window.innerHeight - margin) top = Math.max(minTop, window.innerHeight - margin - p.height);
+    if (top < minTop) top = minTop;
+    busyPop.style.left = Math.round(left) + "px";
+    busyPop.style.top = Math.round(top) + "px";
+  }
+  function showBusyPop(btn, pin) {
+    if (!busyPop) return;
+    hideDayPop();
+    var monday = btn.getAttribute("data-week");
+    busyKey = monday;
+    state.busyPinned = !!pin;
+    var evs = eventsInWeek(monday);
+    var items = evs.slice(0, 8).map(function (e) {
+      return "<li>" + escapeHtml(formatDayMonth(e.date) + " · " + e.name) + "</li>";
+    }).join("");
+    var more = evs.length > 8 ? "<li>en " + (evs.length - 8) + " meer</li>" : "";
+    busyPop.innerHTML = "<strong>" + escapeHtml(busyCountLabel(evs.length)) + "</strong>" +
+      "<span class=\"when\">" + escapeHtml(weekRangeLabel(monday)) + "</span>" +
+      (evs.length ? "<ul>" + items + more + "</ul>" : "<p class=\"empty-msg\">Geen gebeure hierdie week nie.</p>");
+    busyPop.hidden = false;
+    placeBusyPop(btn);
+    requestAnimationFrame(function () { if (busyPop && !busyPop.hidden) placeBusyPop(btn); });
+  }
+  function personKey(name) {
+    return String(name || "").trim().toLowerCase();
+  }
+  function personNames() {
+    var seen = {};
+    var names = [];
+    state.events.forEach(function (e) {
+      var n = String(e.verantwoordelik || "").trim();
+      var key = personKey(n);
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      names.push(n);
+    });
+    names.sort(function (a, b) { return a.localeCompare(b, "af"); });
+    return names;
+  }
+  function personEvents() {
+    var key = personKey(state.person);
+    if (!key) return [];
+    return sortEvents(state.events.filter(function (e) { return personKey(e.verantwoordelik) === key; }));
+  }
+  function renderPerson() {
+    var names = personNames();
+    var sel = document.getElementById("person-select");
+    var list = document.getElementById("person-list");
+    var note = document.getElementById("person-note");
+    if (!names.length) {
+      state.person = "";
+      sel.innerHTML = "<option value=\"\">Geen name nie</option>";
+      note.textContent = "";
+      list.innerHTML = "<p class=\"empty-msg\">Geen verantwoordelikes nie. Voeg 'n naam by 'n gebeurtenis.</p>";
+      return;
+    }
+    if (names.map(personKey).indexOf(personKey(state.person)) === -1) state.person = names[0];
+    sel.innerHTML = names.map(function (n) {
+      return "<option value=\"" + escapeAttr(n) + "\">" + escapeHtml(n) + "</option>";
+    }).join("");
+    var chosen = names.filter(function (n) { return personKey(n) === personKey(state.person); })[0] || names[0];
+    sel.value = chosen;
+    state.person = sel.value;
+    var evs = personEvents();
+    note.textContent = busyCountLabel(evs.length) + " vir " + state.person + ", op datum.";
+    list.innerHTML = evs.length ? evs.map(eventItemHTML).join("") : "<p class=\"empty-msg\">Geen gebeure vir hierdie persoon nie.</p>";
+  }
+  function personMessage() {
+    var evs = personEvents();
+    var lines = ["Laerskool Vaalwater", "Verantwoordelik: " + (state.person || "—"), ""];
+    if (!evs.length) {
+      lines.push("Geen gebeure nie.");
+      return lines.join("\n");
+    }
+    evs.forEach(function (e) {
+      var when = e.endDate && e.endDate !== e.date ? formatRange(e.date, e.endDate) + " 2027" : formatFull(e.date);
+      var bits = [when];
+      if (e.time) bits.push(e.time);
+      if (e.venue) bits.push(e.venue);
+      lines.push(bits.join(" · "));
+      lines.push(e.name + " (" + catOf(e).label + ")");
+      lines.push("");
+    });
+    return lines.join("\n").replace(/\n+$/, "");
+  }
+  function printPerson() {
+    var evs = personEvents();
+    document.getElementById("print-sheet-title").textContent = "Verantwoordelik: " + (state.person || "—") + " · 2027";
+    document.getElementById("print-sheet-body").innerHTML = evs.length ? evs.map(function (e) {
+      return "<tr><td>" + escapeHtml(formatRange(e.date, e.endDate)) + "</td><td>" +
+        escapeHtml(e.time || "") + "</td><td>" + escapeHtml(e.name) + "</td><td>" +
+        escapeHtml(e.venue || "") + "</td><td>" + escapeHtml(e.verantwoordelik || "") + "</td><td>" +
+        escapeHtml(catOf(e).label) + "</td></tr>";
+    }).join("") : "<tr><td colspan=\"6\">Geen gebeure vir hierdie persoon nie.</td></tr>";
+    document.getElementById("print-sheet").hidden = false;
+    document.body.classList.add("print-list");
+    var tag = document.getElementById("list-page-style");
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "list-page-style";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = "@media print { @page { size: A4 portrait; margin: 12mm; } }";
+    window.print();
+  }
+  function sharePerson() {
+    var text = personMessage();
+    var statusEl = document.getElementById("person-status");
+    var url = "https://wa.me/?text=" + encodeURIComponent(text);
+    if (text.length > 3500) {
+      copyText(text, statusEl, "Die boodskap is lank en is gekopieer. Plak dit in WhatsApp.");
+      return;
+    }
+    var opened = window.open(url, "_blank");
+    if (!opened) copyText(text, statusEl, "Kon nie WhatsApp oopmaak nie. Die boodskap is gekopieer.");
+    else statusEl.textContent = "WhatsApp is oopgemaak.";
+  }
+  function bulkVisibleEvents() {
+    var q = (state.bulkQuery || "").trim().toLowerCase();
+    return sortEvents(state.events.filter(function (e) {
+      if (state.bulkCat !== "alle" && e.category !== state.bulkCat) return false;
+      if (state.bulkMonth && +e.date.slice(5, 7) !== state.bulkMonth) return false;
+      if (q && eventHay(e).indexOf(q) === -1) return false;
+      return true;
+    }));
+  }
+  function bulkSelectedVisible() {
+    var visible = {};
+    bulkVisibleEvents().forEach(function (e) { visible[e.id] = 1; });
+    return state.events.filter(function (e) { return state.bulkSelected[e.id] && visible[e.id]; });
+  }
+  function updateBulkCount() {
+    var n = bulkSelectedVisible().length;
+    var visible = {};
+    bulkVisibleEvents().forEach(function (e) { visible[e.id] = 1; });
+    var outside = 0;
+    Object.keys(state.bulkSelected).forEach(function (id) { if (!visible[id]) outside += 1; });
+    var text = n + " gekies";
+    if (outside) text += " · " + outside + " buite die filter (word nie geraak nie)";
+    document.getElementById("bulk-count").textContent = text;
+  }
+  function renderBulk() {
+    var catFilter = document.getElementById("bulk-cat-filter");
+    var monthSel = document.getElementById("bulk-month");
+    var catApply = document.getElementById("bulk-cat");
+    if (!catFilter.getAttribute("data-ready")) {
+      catFilter.innerHTML = "<option value=\"alle\">Alle kategorieë</option>" + CATEGORIES.map(function (c) {
+        return "<option value=\"" + c.id + "\">" + escapeHtml(c.label) + "</option>";
+      }).join("");
+      var months = "<option value=\"0\">Alle maande</option>";
+      var m;
+      for (m = 1; m <= 12; m++) months += "<option value=\"" + m + "\">" + MONTHS_AF[m] + "</option>";
+      monthSel.innerHTML = months;
+      catApply.innerHTML = CATEGORIES.map(function (c) {
+        return "<option value=\"" + c.id + "\">" + escapeHtml(c.label) + "</option>";
+      }).join("");
+      catFilter.setAttribute("data-ready", "1");
+    }
+    catFilter.value = state.bulkCat;
+    monthSel.value = String(state.bulkMonth || 0);
+    var search = document.getElementById("bulk-search");
+    if (document.activeElement !== search) search.value = state.bulkQuery || "";
+    var evs = bulkVisibleEvents();
+    document.getElementById("bulk-list").innerHTML = evs.length ? evs.map(function (e) {
+      var cat = catOf(e);
+      var bits = dateBits(e);
+      return "<label class=\"ev-item bulk-row\" style=\"border-left-color:" + cat.color + "\">" +
+        "<input type=\"checkbox\" data-bulk-id=\"" + escapeAttr(e.id) + "\"" + (state.bulkSelected[e.id] ? " checked" : "") +
+        " aria-label=\"" + escapeAttr("Kies " + e.name) + "\">" +
+        "<span class=\"ev-date\"><span class=\"dow\">" + escapeHtml(bits.dow) + "</span>" +
+        "<span class=\"num\">" + escapeHtml(bits.num) + "</span>" +
+        "<span class=\"mon\">" + escapeHtml(bits.mon) + "</span></span>" +
+        "<span class=\"ev-main\"><span class=\"name\">" + escapeHtml(e.name) + "</span>" +
+        (placeLine(e) ? "<span class=\"sub\">" + escapeHtml(placeLine(e)) + "</span>" : "") +
+        pillHTML(cat) + "</span></label>";
+    }).join("") : "<p class=\"empty-msg\">Geen gebeure pas by die filter nie.</p>";
+    updateBulkCount();
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", undoLast);
+  document.getElementById("btn-backup-now").addEventListener("click", downloadJsonBackup);
+  document.getElementById("btn-backup-later").addEventListener("click", function () {
+    lsSet(BACKUP_SNOOZE_KEY, toISO(new Date()));
+    renderBackupBanner();
+  });
+  document.getElementById("person-select").addEventListener("change", function () {
+    state.person = this.value;
+    document.getElementById("person-status").textContent = "";
+    renderPerson();
+  });
+  document.getElementById("btn-person-print").addEventListener("click", printPerson);
+  document.getElementById("btn-person-whatsapp").addEventListener("click", sharePerson);
+  document.getElementById("bulk-search").addEventListener("input", function () {
+    state.bulkQuery = this.value;
+    document.getElementById("bulk-status").textContent = "";
+    renderBulk();
+  });
+  document.getElementById("bulk-cat-filter").addEventListener("change", function () {
+    state.bulkCat = this.value || "alle";
+    document.getElementById("bulk-status").textContent = "";
+    renderBulk();
+  });
+  document.getElementById("bulk-month").addEventListener("change", function () {
+    state.bulkMonth = +this.value || 0;
+    document.getElementById("bulk-status").textContent = "";
+    renderBulk();
+  });
+  document.getElementById("bulk-list").addEventListener("change", function (e) {
+    var box = e.target.closest("input[data-bulk-id]");
+    if (!box) return;
+    var id = box.getAttribute("data-bulk-id");
+    if (box.checked) state.bulkSelected[id] = 1;
+    else delete state.bulkSelected[id];
+    updateBulkCount();
+  });
+  document.getElementById("bulk-all").addEventListener("click", function () {
+    bulkVisibleEvents().forEach(function (e) { state.bulkSelected[e.id] = 1; });
+    renderBulk();
+  });
+  document.getElementById("bulk-none").addEventListener("click", function () {
+    state.bulkSelected = {};
+    renderBulk();
+  });
+  document.getElementById("bulk-apply").addEventListener("click", function () {
+    var ids = bulkSelectedVisible();
+    var status = document.getElementById("bulk-status");
+    if (!ids.length) { status.textContent = "Kies eers een of meer gebeure."; return; }
+    var cat = document.getElementById("bulk-cat").value;
+    if (!CAT_MAP[cat]) return;
+    var snap = takeSnapshot();
+    var pick = {};
+    ids.forEach(function (e) { pick[e.id] = 1; });
+    state.events.forEach(function (ev) { if (pick[ev.id]) ev.category = cat; });
+    saveEvents(state.events);
+    status.textContent = ids.length + " gebeure se kategorie is verander.";
+    renderAll();
+    showUndo(snap, "Kategorie verander.");
+  });
+  document.getElementById("bulk-delete").addEventListener("click", function () {
+    var ids = bulkSelectedVisible();
+    var status = document.getElementById("bulk-status");
+    if (!ids.length) { status.textContent = "Kies eers een of meer gebeure."; return; }
+    if (!window.confirm("Skrap " + ids.length + " gebeure?")) return;
+    var snap = takeSnapshot();
+    var pick = {};
+    ids.forEach(function (e) { pick[e.id] = 1; });
+    state.events = state.events.filter(function (ev) { return !pick[ev.id]; });
+    Object.keys(pick).forEach(function (id) { delete state.bulkSelected[id]; });
+    saveEvents(state.events);
+    status.textContent = ids.length + " gebeure is geskrap.";
+    renderAll();
+    showUndo(snap, "Gebeure geskrap.");
+  });
+  var deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+    document.getElementById("btn-install").hidden = false;
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstall = null;
+    document.getElementById("btn-install").hidden = true;
+  });
+  document.getElementById("btn-install").addEventListener("click", function () {
+    if (!deferredInstall || !deferredInstall.prompt) return;
+    var promptEvent = deferredInstall;
+    deferredInstall = null;
+    promptEvent.prompt();
+    if (promptEvent.userChoice && promptEvent.userChoice.then) {
+      promptEvent.userChoice.then(function () {
+        document.getElementById("btn-install").hidden = true;
+      });
+    }
   });
 
   /* ---------- init ---------- */
