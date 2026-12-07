@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Laerskool Vaalwater Jaarbeplanner 2027</title>
+<title>Skoolbeplanner — Die skooljaar, helder beplan.</title>
+<meta name="description" content="Skoolbeplanner vir Laerskool Vaalwater. Die skooljaar, helder beplan.">
 <style>
 :root {
   --green: #1A4A3A;
@@ -79,10 +80,73 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   font-weight: 500;
 }
 .brand p .place { white-space: nowrap; }
-@media (max-width: 400px) {
-  .brand h1 { font-size: 0.98rem; }
-  .brand p .place { display: none; }
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
+.logo-badge {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: #F7F4EC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1px rgba(196, 160, 53, 0.7);
+}
+.logo { display: block; width: 48px; height: 40px; }
+.logo-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.identity { margin: 1px 0 0; line-height: 1.25; }
+.app-name {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #F3E2A0;
+  margin-right: 8px;
+}
+.slogan {
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: #E8D48A;
+  letter-spacing: 0.01em;
+}
+.brand .meta { font-size: 0.74rem; }
+@media (max-width: 700px) {
+  .top-row { flex-wrap: wrap; row-gap: 8px; }
+  .logo-badge { width: 50px; height: 50px; border-radius: 12px; }
+  .logo { width: 42px; height: 35px; }
+  .brand h1 { font-size: 0.95rem; }
+  .identity { display: flex; flex-direction: column; gap: 1px; }
+  .app-name { margin-right: 0; font-size: 0.68rem; letter-spacing: 0.1em; }
+  .slogan { font-size: 0.74rem; }
+  .top-actions { width: 100%; justify-content: flex-end; }
+}
+@media (max-width: 400px) {
+  .brand h1 { font-size: 0.9rem; }
+  .brand p .place { display: none; }
+  .slogan { font-size: 0.7rem; }
+}
+.doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.doc-brand .logo { width: 36px; height: 30px; }
+.doc-brand h1 { font-size: 1.15rem; }
+.doc-slogan {
+  margin: 1px 0 0;
+  color: var(--green);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.doc-slogan em { font-style: italic; font-weight: 500; color: #8A6A12; }
 .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .top-actions button {
   background: transparent;
@@ -211,7 +275,14 @@ body.view-grootmaat #search-results { display: none !important; }
   border-bottom: 4px solid var(--gold);
   padding: 8px 10px;
   margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+.term-summary header .logo-badge { width: 40px; height: 40px; border-radius: 10px; }
+.term-summary header .logo { width: 32px; height: 27px; }
+.term-summary header .doc-slogan,
+.term-summary header .doc-slogan em { color: #E8D48A; font-size: 9pt; }
 .term-summary header h1 { margin: 0; font-size: 16pt; }
 .term-summary header p { margin: 2px 0 0; color: #E8D48A; font-weight: 700; }
 .term-summary h2 { color: var(--green); font-size: 12pt; margin: 8px 0 4px; }
@@ -857,7 +928,14 @@ footer {
   .view-maand .wk, .view-maand .cell { min-height: 32px; }
   .view-jaar .ev-labels, .view-kwartaal .ev-labels { display: none; }
   .view-maand .ev-labels { display: flex; }
-  .top-row { align-items: center; }
+  .top-row { align-items: center; flex-wrap: nowrap; }
+  .logo-badge { width: 32px; height: 32px; border-radius: 8px; }
+  .logo { width: 26px; height: 22px; }
+  .brand h1 { font-size: 11pt; }
+  .app-name { font-size: 8pt; letter-spacing: 0.08em; }
+  .slogan { font-size: 8pt; }
+  .identity { display: block; }
+  .doc-brand { break-after: avoid; }
   .print-only { display: inline !important; }
   .print-year { display: block !important; float: right; font-weight: 700; font-size: 1.05rem; color: #E8D48A; padding-top: 2px; }
 }
@@ -1009,11 +1087,270 @@ body.view-maand .busy-weeks { display: block; }
 </style>
 </head>
 <body class="view-komende">
+  <svg class="logo-sprite" aria-hidden="true" focusable="false">
+    <symbol id="mark" viewBox="250 285 520 440">
+      <g fill="#1F4D2B">
+<rect x="485.6" y="305.6" width="52.9" height="52.9" rx="11.6" transform="rotate(-2 512 332)"/>
+<rect x="424.8" y="313.8" width="50.5" height="50.5" rx="11.1" transform="rotate(-14 450 339)"/>
+<rect x="547.7" y="313.7" width="50.5" height="50.5" rx="11.1" transform="rotate(14 573 339)"/>
+<rect x="368.6" y="332.6" width="46.8" height="46.8" rx="10.3" transform="rotate(-20 392 356)"/>
+<rect x="607.5" y="332.5" width="46.9" height="46.9" rx="10.3" transform="rotate(22 631 356)"/>
+<rect x="318.3" y="360.3" width="41.3" height="41.3" rx="9.1" transform="rotate(-28 339 381)"/>
+<rect x="664.3" y="360.3" width="41.4" height="41.4" rx="9.1" transform="rotate(28 685 381)"/>
+<rect x="486.1" y="364.1" width="51.8" height="51.8" rx="11.4" transform="rotate(0 512 390)"/>
+<rect x="431.0" y="370.0" width="50.1" height="50.1" rx="11.0" transform="rotate(-6 456 395)"/>
+<rect x="543.0" y="370.0" width="49.9" height="49.9" rx="11.0" transform="rotate(6 568 395)"/>
+<rect x="378.7" y="383.7" width="46.6" height="46.6" rx="10.3" transform="rotate(-26 402 407)"/>
+<rect x="597.5" y="383.5" width="46.9" height="46.9" rx="10.3" transform="rotate(30 621 407)"/>
+<rect x="276.4" y="393.4" width="35.3" height="35.3" rx="7.8" transform="rotate(-34 294 411)"/>
+<rect x="712.4" y="393.4" width="35.2" height="35.2" rx="7.7" transform="rotate(34 730 411)"/>
+<rect x="332.2" y="404.2" width="41.7" height="41.7" rx="9.2" transform="rotate(-24 353 425)"/>
+<rect x="650.1" y="403.1" width="41.8" height="41.8" rx="9.2" transform="rotate(24 671 424)"/>
+<rect x="293.1" y="427.1" width="33.8" height="33.8" rx="7.4" transform="rotate(-30 310 444)"/>
+<rect x="696.1" y="427.1" width="33.9" height="33.9" rx="7.5" transform="rotate(30 713 444)"/>
+</g>
+<g fill="none" stroke="#1F4D2B" stroke-linecap="round" stroke-width="4.4">
+<path d="M497 426 H498"/>
+<path d="M526 426 H526"/>
+<path d="M465 428 H469"/>
+<path d="M496 428 H498"/>
+<path d="M526 428 H527"/>
+<path d="M556 428 H559"/>
+<path d="M467 430 H471"/>
+<path d="M496 430 H497"/>
+<path d="M526 430 H527"/>
+<path d="M555 430 H557"/>
+<path d="M468 432 H472"/>
+<path d="M495 432 H497"/>
+<path d="M527 432 H529"/>
+<path d="M552 432 H556"/>
+<path d="M430 434 H430"/>
+<path d="M470 434 H474"/>
+<path d="M494 434 H497"/>
+<path d="M527 434 H530"/>
+<path d="M551 434 H555"/>
+<path d="M592 434 H596"/>
+<path d="M430 436 H437"/>
+<path d="M471 436 H475"/>
+<path d="M494 436 H497"/>
+<path d="M528 436 H530"/>
+<path d="M549 436 H553"/>
+<path d="M587 436 H595"/>
+<path d="M435 438 H442"/>
+<path d="M472 438 H476"/>
+<path d="M493 438 H496"/>
+<path d="M528 438 H531"/>
+<path d="M548 438 H552"/>
+<path d="M583 438 H591"/>
+<path d="M437 440 H445"/>
+<path d="M473 440 H477"/>
+<path d="M492 440 H495"/>
+<path d="M528 440 H531"/>
+<path d="M547 440 H551"/>
+<path d="M579 440 H586"/>
+<path d="M440 442 H448"/>
+<path d="M475 442 H479"/>
+<path d="M492 442 H495"/>
+<path d="M528 442 H532"/>
+<path d="M546 442 H549"/>
+<path d="M576 442 H583"/>
+<path d="M445 444 H453"/>
+<path d="M477 444 H481"/>
+<path d="M491 444 H495"/>
+<path d="M529 444 H533"/>
+<path d="M544 444 H547"/>
+<path d="M573 444 H579"/>
+<path d="M448 446 H455"/>
+<path d="M477 446 H481"/>
+<path d="M491 446 H495"/>
+<path d="M529 446 H533"/>
+<path d="M543 446 H546"/>
+<path d="M570 446 H576"/>
+<path d="M451 448 H459"/>
+<path d="M479 448 H483"/>
+<path d="M490 448 H494"/>
+<path d="M530 448 H533"/>
+<path d="M541 448 H545"/>
+<path d="M565 448 H572"/>
+<path d="M453 450 H462"/>
+<path d="M480 450 H484"/>
+<path d="M490 450 H494"/>
+<path d="M530 450 H534"/>
+<path d="M540 450 H544"/>
+<path d="M563 450 H570"/>
+<path d="M457 452 H464"/>
+<path d="M480 452 H485"/>
+<path d="M489 452 H494"/>
+<path d="M530 452 H534"/>
+<path d="M538 452 H544"/>
+<path d="M560 452 H567"/>
+<path d="M459 454 H467"/>
+<path d="M482 454 H493"/>
+<path d="M530 454 H543"/>
+<path d="M557 454 H565"/>
+<path d="M462 456 H469"/>
+<path d="M483 456 H493"/>
+<path d="M530 456 H542"/>
+<path d="M555 456 H563"/>
+<path d="M464 458 H472"/>
+<path d="M483 458 H493"/>
+<path d="M530 458 H541"/>
+<path d="M553 458 H559"/>
+<path d="M467 460 H474"/>
+<path d="M484 460 H493"/>
+<path d="M530 460 H540"/>
+<path d="M551 460 H557"/>
+<path d="M468 462 H475"/>
+<path d="M484 462 H493"/>
+<path d="M530 462 H539"/>
+<path d="M548 462 H556"/>
+<path d="M471 464 H479"/>
+<path d="M486 464 H494"/>
+<path d="M530 464 H538"/>
+<path d="M547 464 H554"/>
+<path d="M472 466 H480"/>
+<path d="M486 466 H494"/>
+<path d="M529 466 H537"/>
+<path d="M544 466 H552"/>
+<path d="M475 468 H482"/>
+<path d="M487 468 H494"/>
+<path d="M529 468 H537"/>
+<path d="M543 468 H550"/>
+<path d="M477 470 H495"/>
+<path d="M529 470 H536"/>
+<path d="M539 470 H549"/>
+<path d="M478 472 H495"/>
+<path d="M528 472 H547"/>
+<path d="M479 474 H495"/>
+<path d="M528 474 H545"/>
+<path d="M480 476 H495"/>
+<path d="M528 476 H543"/>
+<path d="M481 478 H496"/>
+<path d="M528 478 H542"/>
+<path d="M484 480 H497"/>
+<path d="M527 480 H540"/>
+<path d="M484 482 H498"/>
+<path d="M526 482 H539"/>
+<path d="M486 484 H498"/>
+<path d="M525 484 H538"/>
+<path d="M487 486 H499"/>
+<path d="M524 486 H537"/>
+<path d="M489 488 H500"/>
+<path d="M523 488 H536"/>
+<path d="M490 490 H501"/>
+<path d="M523 490 H534"/>
+<path d="M491 492 H502"/>
+<path d="M522 492 H533"/>
+<path d="M492 494 H503"/>
+<path d="M521 494 H532"/>
+<path d="M493 496 H504"/>
+<path d="M520 496 H531"/>
+<path d="M494 498 H505"/>
+<path d="M519 498 H530"/>
+<path d="M495 500 H505"/>
+<path d="M519 500 H529"/>
+<path d="M496 502 H505"/>
+<path d="M518 502 H528"/>
+<path d="M496 504 H507"/>
+<path d="M517 504 H527"/>
+<path d="M497 506 H507"/>
+<path d="M516 506 H527"/>
+<path d="M497 508 H508"/>
+<path d="M515 508 H526"/>
+<path d="M498 510 H508"/>
+<path d="M515 510 H525"/>
+<path d="M499 512 H510"/>
+<path d="M514 512 H524"/>
+<path d="M499 514 H524"/>
+<path d="M500 516 H523"/>
+<path d="M500 518 H523"/>
+<path d="M501 520 H523"/>
+<path d="M501 522 H522"/>
+<path d="M501 524 H521"/>
+<path d="M502 526 H521"/>
+<path d="M502 528 H521"/>
+<path d="M503 530 H521"/>
+<path d="M503 532 H520"/>
+<path d="M503 534 H520"/>
+<path d="M503 536 H520"/>
+<path d="M504 538 H519"/>
+<path d="M504 540 H519"/>
+<path d="M504 542 H519"/>
+<path d="M504 544 H519"/>
+<path d="M505 546 H519"/>
+<path d="M505 548 H519"/>
+<path d="M505 550 H519"/>
+<path d="M505 552 H519"/>
+<path d="M505 554 H519"/>
+<path d="M505 556 H519"/>
+<path d="M505 558 H519"/>
+<path d="M505 560 H519"/>
+<path d="M505 562 H519"/>
+<path d="M505 564 H519"/>
+<path d="M504 566 H519"/>
+<path d="M504 568 H519"/>
+<path d="M504 570 H519"/>
+<path d="M504 572 H519"/>
+<path d="M504 574 H519"/>
+<path d="M504 576 H519"/>
+<path d="M504 578 H519"/>
+<path d="M504 580 H519"/>
+<path d="M504 582 H519"/>
+<path d="M504 584 H520"/>
+<path d="M503 586 H520"/>
+<path d="M503 588 H520"/>
+<path d="M503 590 H520"/>
+<path d="M503 592 H521"/>
+<path d="M503 594 H521"/>
+<path d="M503 596 H521"/>
+<path d="M503 598 H521"/>
+<path d="M503 600 H521"/>
+<path d="M503 602 H521"/>
+<path d="M502 604 H521"/>
+<path d="M502 606 H521"/>
+<path d="M502 608 H522"/>
+<path d="M501 610 H522"/>
+<path d="M501 612 H522"/>
+<path d="M501 614 H522"/>
+<path d="M501 616 H523"/>
+<path d="M501 618 H523"/>
+<path d="M501 620 H523"/>
+<path d="M501 622 H523"/>
+<path d="M500 624 H524"/>
+<path d="M500 626 H524"/>
+<path d="M500 628 H524"/>
+<path d="M499 630 H524"/>
+<path d="M499 632 H525"/>
+<path d="M499 634 H526"/>
+<path d="M499 636 H526"/>
+<path d="M498 638 H526"/>
+<path d="M497 640 H527"/>
+<path d="M497 642 H527"/>
+<path d="M496 644 H527"/>
+<path d="M496 646 H528"/>
+<path d="M496 648 H528"/>
+<path d="M496 650 H528"/>
+<path d="M495 652 H529"/>
+<path d="M494 654 H530"/>
+<path d="M493 656 H531"/>
+<path d="M492 658 H532"/>
+<path d="M492 660 H532"/>
+<path d="M491 662 H533"/>
+</g>
+<path d="M310 708 Q512 600 714 708" fill="none" stroke="#C4A035" stroke-width="6.5" stroke-linecap="round"/>
+    </symbol>
+  </svg>
   <header class="top">
     <div class="top-row">
-      <div class="brand">
-        <h1>LAERSKOOL VAALWATER</h1>
-        <p>Jaarbeplanner 2027<span class="place"> · Vaalwater, Limpopo</span></p>
+      <div class="brand-wrap">
+        <div class="logo-badge">
+          <svg class="logo" viewBox="0 0 520 440" role="img" aria-label="Skoolbeplanner"><use href="#mark"></use></svg>
+        </div>
+        <div class="brand">
+          <h1>LAERSKOOL VAALWATER</h1>
+          <p class="identity"><span class="app-name">Skoolbeplanner</span> <span class="slogan">Die skooljaar, helder beplan.</span></p>
+          <p class="meta">Jaarbeplanner 2027<span class="place"> · Vaalwater, Limpopo</span></p>
+        </div>
       </div>
       <div class="print-only print-year">2027</div>
       <div class="top-actions">
@@ -1381,8 +1718,12 @@ body.view-maand .busy-weeks { display: block; }
 
   <section class="term-summary" id="term-summary" hidden>
     <header>
-      <h1>Laerskool Vaalwater</h1>
-      <p id="term-summary-sub"></p>
+      <div class="logo-badge" aria-hidden="true"><svg class="logo" viewBox="0 0 520 440"><use href="#mark"></use></svg></div>
+      <div>
+        <h1>Laerskool Vaalwater</h1>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die skooljaar, helder beplan.</em></p>
+        <p id="term-summary-sub"></p>
+      </div>
     </header>
     <p class="facts" id="term-summary-facts"></p>
     <h2>Vakansiedae en administrasie</h2>
@@ -1394,7 +1735,13 @@ body.view-maand .busy-weeks { display: block; }
   </section>
 
   <section class="print-sheet" id="print-sheet" hidden>
-    <h1>Laerskool Vaalwater</h1>
+    <div class="doc-brand">
+      <svg class="logo" viewBox="0 0 520 440" aria-hidden="true"><use href="#mark"></use></svg>
+      <div>
+        <h1>Laerskool Vaalwater</h1>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die skooljaar, helder beplan.</em></p>
+      </div>
+    </div>
     <h2 id="print-sheet-title"></h2>
     <table>
       <thead>
@@ -2893,6 +3240,7 @@ if ("serviceWorker" in navigator) {
     var lines = ["Laerskool Vaalwater", range.title, ""];
     if (!evs.length) {
       lines.push("Geen gebeure in hierdie tydperk nie.");
+      lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
       return lines.join("\n");
     }
     evs.forEach(function (e) {
@@ -2905,6 +3253,7 @@ if ("serviceWorker" in navigator) {
       lines.push(e.name);
       lines.push("");
     });
+    lines.push("Skoolbeplanner — Die skooljaar, helder beplan.");
     return lines.join("\n").replace(/\n+$/, "");
   }
   function refreshShare() {
@@ -3673,6 +4022,7 @@ if ("serviceWorker" in navigator) {
       lines.push(bit);
     });
     if (parents) lines.push("", "Vir ouers");
+    lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
     return lines.join("\n");
   }
   function fillTermSummary(term, parents) {
@@ -4071,6 +4421,7 @@ if ("serviceWorker" in navigator) {
     var lines = ["Laerskool Vaalwater", "Verantwoordelik: " + (state.person || "—"), ""];
     if (!evs.length) {
       lines.push("Geen gebeure nie.");
+      lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
       return lines.join("\n");
     }
     evs.forEach(function (e) {
@@ -4082,6 +4433,7 @@ if ("serviceWorker" in navigator) {
       lines.push(e.name + " (" + catOf(e).label + ")");
       lines.push("");
     });
+    lines.push("Skoolbeplanner — Die skooljaar, helder beplan.");
     return lines.join("\n").replace(/\n+$/, "");
   }
   function printPerson() {
