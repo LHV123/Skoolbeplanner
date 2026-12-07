@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Laerskool Vaalwater Jaarbeplanner 2027</title>
+<title>Skoolbeplanner — Die skooljaar, helder beplan.</title>
+<meta name="description" content="Skoolbeplanner vir Laerskool Vaalwater. Die skooljaar, helder beplan.">
 <style>
 :root {
   --green: #1A4A3A;
@@ -79,10 +80,72 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   font-weight: 500;
 }
 .brand p .place { white-space: nowrap; }
-@media (max-width: 400px) {
-  .brand h1 { font-size: 0.98rem; }
-  .brand p .place { display: none; }
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
+.logo-badge {
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo { display: block; width: 62px; height: 62px; }
+.logo-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.identity { margin: 1px 0 0; line-height: 1.25; }
+.app-name {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #F3E2A0;
+  margin-right: 8px;
+}
+.slogan {
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: #E8D48A;
+  letter-spacing: 0.01em;
+}
+.brand .meta { font-size: 0.74rem; }
+@media (max-width: 700px) {
+  .top-row { flex-wrap: wrap; row-gap: 8px; }
+  .logo-badge { width: 54px; height: 54px; }
+  .logo { width: 54px; height: 54px; }
+  .brand h1 { font-size: 0.95rem; }
+  .identity { display: flex; flex-direction: column; gap: 1px; }
+  .app-name { margin-right: 0; font-size: 0.68rem; letter-spacing: 0.1em; }
+  .slogan { font-size: 0.74rem; }
+  .top-actions { width: 100%; justify-content: flex-end; }
+}
+@media (max-width: 400px) {
+  .brand h1 { font-size: 0.9rem; }
+  .brand p .place { display: none; }
+  .slogan { font-size: 0.7rem; }
+}
+.doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.doc-brand .logo { width: 40px; height: 40px; }
+.doc-brand h1 { font-size: 1.15rem; }
+.doc-slogan {
+  margin: 1px 0 0;
+  color: var(--green);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.doc-slogan em { font-style: italic; font-weight: 500; color: #8A6A12; }
 .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .top-actions button {
   background: transparent;
@@ -211,7 +274,14 @@ body.view-grootmaat #search-results { display: none !important; }
   border-bottom: 4px solid var(--gold);
   padding: 8px 10px;
   margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+.term-summary header .logo-badge { width: 42px; height: 42px; border-radius: 50%; }
+.term-summary header .logo { width: 42px; height: 42px; }
+.term-summary header .doc-slogan,
+.term-summary header .doc-slogan em { color: #E8D48A; font-size: 9pt; }
 .term-summary header h1 { margin: 0; font-size: 16pt; }
 .term-summary header p { margin: 2px 0 0; color: #E8D48A; font-weight: 700; }
 .term-summary h2 { color: var(--green); font-size: 12pt; margin: 8px 0 4px; }
@@ -857,7 +927,14 @@ footer {
   .view-maand .wk, .view-maand .cell { min-height: 32px; }
   .view-jaar .ev-labels, .view-kwartaal .ev-labels { display: none; }
   .view-maand .ev-labels { display: flex; }
-  .top-row { align-items: center; }
+  .top-row { align-items: center; flex-wrap: nowrap; }
+  .logo-badge { width: 28px; height: 28px; border-radius: 50%; }
+  .logo { width: 28px; height: 28px; }
+  .brand h1 { font-size: 11pt; }
+  .app-name { font-size: 8pt; letter-spacing: 0.08em; }
+  .slogan { font-size: 8pt; }
+  .identity { display: block; }
+  .doc-brand { break-after: avoid; }
   .print-only { display: inline !important; }
   .print-year { display: block !important; float: right; font-weight: 700; font-size: 1.05rem; color: #E8D48A; padding-top: 2px; }
 }
@@ -1009,11 +1086,189 @@ body.view-maand .busy-weeks { display: block; }
 </style>
 </head>
 <body class="view-komende">
+  <svg class="logo-sprite" aria-hidden="true" focusable="false">
+    <symbol id="mark" viewBox="108 98 805 812">
+<circle cx="510.5" cy="504" r="394" fill="#C9A14A"/>
+<circle cx="510.5" cy="504" r="383.5" fill="#FFFFFF"/>
+<circle cx="510.5" cy="504" r="370.5" fill="#144029"/>
+<g fill="#C9A14A">
+<rect x="432.00" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="450.10" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="468.20" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="486.30" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="504.40" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="522.50" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="540.60" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="558.70" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="576.80" y="307.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="377.70" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="395.80" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="413.90" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="432.00" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="450.10" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="468.20" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="486.30" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="504.40" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="522.50" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="540.60" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="558.70" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="576.80" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="594.90" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="613.00" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="631.10" y="326.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="323.40" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="341.50" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="359.60" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="377.70" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="395.80" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="413.90" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="432.00" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="450.10" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="468.20" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="486.30" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="504.40" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="522.50" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="540.60" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="558.70" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="576.80" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="594.90" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="613.00" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="631.10" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="649.20" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="667.30" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="685.40" y="344.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="287.20" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="305.30" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="323.40" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="341.50" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="359.60" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="377.70" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="395.80" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="413.90" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="432.00" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="450.10" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="468.20" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="486.30" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="504.40" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="522.50" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="540.60" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="558.70" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="576.80" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="594.90" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="613.00" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="631.10" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="649.20" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="667.30" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="685.40" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="703.50" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="721.60" y="362.40" width="12.8" height="12.8" rx="2.4"/>
+<rect x="251.00" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="269.10" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="287.20" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="305.30" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="323.40" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="341.50" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="359.60" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="377.70" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="395.80" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="413.90" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="432.00" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="450.10" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="468.20" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="486.30" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="504.40" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="522.50" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="540.60" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="558.70" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="576.80" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="594.90" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="613.00" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="631.10" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="649.20" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="667.30" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="685.40" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="703.50" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="721.60" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="739.70" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="757.80" y="380.60" width="12.8" height="12.8" rx="2.4"/>
+<rect x="214.80" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="232.90" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="251.00" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="269.10" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="287.20" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="305.30" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="323.40" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="341.50" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="359.60" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="377.70" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="395.80" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="413.90" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="432.00" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="450.10" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="468.20" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="486.30" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="504.40" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="522.50" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="540.60" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="558.70" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="576.80" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="594.90" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="613.00" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="631.10" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="649.20" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="667.30" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="685.40" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="703.50" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="721.60" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="739.70" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="757.80" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="775.90" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="794.00" y="398.80" width="12.8" height="12.8" rx="2.4"/>
+<rect x="196.70" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="214.80" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="232.90" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="251.00" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="269.10" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="287.20" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="305.30" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="323.40" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="341.50" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="359.60" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="377.70" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="631.10" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="649.20" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="667.30" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="685.40" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="703.50" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="721.60" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="739.70" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="757.80" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="775.90" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="794.00" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="812.10" y="417.00" width="12.8" height="12.8" rx="2.4"/>
+<rect x="178.60" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="196.70" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="214.80" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="232.90" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="775.90" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="794.00" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="812.10" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+<rect x="830.20" y="435.20" width="12.8" height="12.8" rx="2.4"/>
+</g>
+<path fill="#C9A14A" d="M302.0 765.0 C311.1 764.6 343.0 763.7 373.0 763.1 C432.7 761.8 461.8 760.6 469.5 758.9 C488.5 754.7 494.4 740.9 497.7 692.0 C501.9 630.0 499.7 609.2 486.0 580.5 C471.8 550.9 455.0 533.4 420.5 511.9 C412.2 506.8 401.2 499.6 395.9 495.8 C376.7 482.3 367.8 478.3 342.2 471.5 C320.2 465.7 318.1 465.0 301.5 457.3 C293.8 453.7 283.6 449.8 278.7 448.5 C268.6 446.0 266.9 445.0 273.7 445.7 C282.0 446.6 290.1 449.0 304.7 455.1 C312.5 458.4 320.4 461.3 322.2 461.6 L325.5 462.2 L320.0 457.1 C310.1 447.9 297.8 441.1 290.8 441.0 C289.8 441.0 289.0 440.6 289.0 440.2 C289.0 439.7 291.6 439.5 294.8 439.8 C302.4 440.4 311.3 444.7 320.8 452.4 C331.9 461.4 336.1 463.5 349.8 467.0 C366.3 471.1 376.6 475.0 387.3 481.1 C392.2 483.9 396.4 485.9 396.6 485.7 C397.3 485.1 393.4 475.5 389.3 467.7 C385.2 460.0 379.1 454.0 368.0 446.9 C363.9 444.2 359.6 441.4 358.5 440.6 L356.5 439.1 L358.5 439.0 C361.1 439.0 372.0 444.2 376.8 447.7 C389.2 456.9 393.3 461.9 401.6 478.1 C408.3 491.2 413.6 496.5 427.5 504.0 C433.0 506.9 440.2 511.0 443.6 513.2 C450.5 517.5 451.4 517.7 450.6 515.2 C450.3 514.3 449.6 507.7 449.0 500.7 C446.7 473.8 441.5 466.0 412.3 446.7 C403.6 440.9 395.7 435.3 394.7 434.2 C391.6 430.8 394.7 430.5 399.3 433.8 C403.2 436.5 409.3 440.0 410.3 440.0 C410.6 440.0 409.2 436.2 407.2 431.5 C405.3 426.8 403.9 422.7 404.2 422.5 C405.5 421.1 407.8 423.7 411.2 430.3 C416.2 440.0 419.6 443.9 428.8 450.3 C446.7 462.8 453.1 473.0 456.7 494.5 C460.7 518.7 462.9 523.4 480.6 545.8 C495.5 564.5 506.5 583.7 509.5 596.3 C511.0 602.2 512.2 600.3 518.1 583.1 C529.0 551.1 525.6 529.4 504.4 495.4 C498.6 486.1 491.4 473.5 488.5 467.4 C483.6 457.2 482.2 455.3 471.3 443.9 C461.3 433.4 451.0 421.2 451.0 419.7 C451.0 417.9 456.4 421.0 458.5 424.0 C460.0 426.1 466.9 433.2 473.9 439.8 L486.7 451.9 L487.7 445.0 C489.4 434.1 497.2 419.0 501.1 419.0 C502.7 419.0 502.6 419.7 499.6 425.2 C494.3 435.0 492.7 441.8 493.2 452.4 C493.9 464.4 496.1 469.4 507.5 484.5 C512.5 491.1 517.5 498.0 518.5 499.8 C521.0 504.0 521.5 503.9 523.0 498.2 C525.7 487.5 532.4 478.4 548.4 464.1 C559.2 454.4 560.9 438.4 552.5 423.2 C550.2 419.1 550.2 419.0 552.1 419.0 C555.8 419.0 561.2 432.5 561.9 443.4 L562.6 452.5 L566.9 448.0 C571.5 443.2 577.4 431.8 578.4 425.8 C578.9 422.8 579.5 422.0 581.2 422.0 C583.4 422.0 583.4 422.8 581.4 432.9 C580.7 436.1 580.8 436.2 583.0 435.0 C584.3 434.3 588.8 430.5 593.2 426.4 C600.0 420.0 604.0 417.5 604.0 419.6 C604.0 421.2 589.8 434.7 584.6 438.2 C581.2 440.4 577.3 444.0 575.5 446.8 C573.7 449.4 568.7 454.9 564.3 459.0 C560.0 463.1 552.9 469.9 548.6 474.0 C531.0 490.7 527.1 503.7 532.4 529.1 C533.9 536.6 535.0 545.1 535.0 550.1 L535.1 558.5 L539.8 553.0 C542.4 550.0 548.3 543.5 553.0 538.5 C570.2 520.3 574.1 513.8 579.5 494.5 C586.2 470.9 593.4 460.9 611.4 449.9 C620.1 444.7 628.9 436.8 633.3 430.3 C635.4 427.2 637.8 425.5 638.7 426.4 C639.3 427.0 636.6 431.8 632.4 437.2 C628.7 442.1 629.4 443.5 634.2 440.9 C635.3 440.3 636.4 440.1 636.7 440.3 C636.9 440.6 632.7 443.3 627.3 446.3 C605.2 458.8 596.2 467.3 591.5 480.5 C589.5 486.2 586.0 501.1 586.0 504.2 C586.0 504.6 589.7 502.2 594.2 498.9 C598.8 495.6 608.4 490.0 615.5 486.5 C630.9 478.9 631.6 478.3 641.1 466.1 C649.5 455.2 658.7 447.3 668.4 442.4 C679.3 437.0 680.7 438.2 671.0 444.7 C658.1 453.2 653.5 457.4 648.0 465.7 C642.2 474.3 642.0 475.4 645.8 473.9 C647.3 473.3 656.8 470.8 667.0 468.3 C688.1 463.2 690.1 462.3 700.8 453.6 C711.9 444.6 718.1 441.3 726.8 440.0 C736.8 438.4 736.8 439.3 726.8 442.4 C722.2 443.8 716.6 446.2 714.4 447.7 C709.7 450.8 698.7 461.0 699.3 461.6 C699.9 462.2 709.2 458.8 721.4 453.6 C733.3 448.5 742.3 446.0 748.5 446.1 C751.9 446.2 751.3 446.5 743.9 448.4 C739.2 449.7 728.4 453.9 719.9 457.7 C703.4 465.3 698.1 467.0 677.0 472.1 C639.2 481.1 610.7 495.3 591.0 515.0 C579.5 526.4 552.8 557.8 545.8 568.1 C528.1 593.9 520.1 628.0 521.3 672.4 C522.5 719.7 531.2 748.0 546.9 756.0 C555.3 760.2 571.4 761.3 651.0 763.1 C751.2 765.3 731.1 765.7 509.5 765.7 C386.3 765.7 292.9 765.4 302.0 765.0 Z"/>
+    </symbol>
+  </svg>
   <header class="top">
     <div class="top-row">
-      <div class="brand">
-        <h1>LAERSKOOL VAALWATER</h1>
-        <p>Jaarbeplanner 2027<span class="place"> · Vaalwater, Limpopo</span></p>
+      <div class="brand-wrap">
+        <div class="logo-badge">
+          <svg class="logo" viewBox="0 0 805 812" role="img" aria-label="Skoolbeplanner"><use href="#mark"></use></svg>
+        </div>
+        <div class="brand">
+          <h1>LAERSKOOL VAALWATER</h1>
+          <p class="identity"><span class="app-name">Skoolbeplanner</span> <span class="slogan">Die skooljaar, helder beplan.</span></p>
+          <p class="meta">Jaarbeplanner 2027<span class="place"> · Vaalwater, Limpopo</span></p>
+        </div>
       </div>
       <div class="print-only print-year">2027</div>
       <div class="top-actions">
@@ -1381,8 +1636,12 @@ body.view-maand .busy-weeks { display: block; }
 
   <section class="term-summary" id="term-summary" hidden>
     <header>
-      <h1>Laerskool Vaalwater</h1>
-      <p id="term-summary-sub"></p>
+      <div class="logo-badge" aria-hidden="true"><svg class="logo" viewBox="0 0 805 812"><use href="#mark"></use></svg></div>
+      <div>
+        <h1>Laerskool Vaalwater</h1>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die skooljaar, helder beplan.</em></p>
+        <p id="term-summary-sub"></p>
+      </div>
     </header>
     <p class="facts" id="term-summary-facts"></p>
     <h2>Vakansiedae en administrasie</h2>
@@ -1394,7 +1653,13 @@ body.view-maand .busy-weeks { display: block; }
   </section>
 
   <section class="print-sheet" id="print-sheet" hidden>
-    <h1>Laerskool Vaalwater</h1>
+    <div class="doc-brand">
+      <svg class="logo" viewBox="0 0 805 812" aria-hidden="true"><use href="#mark"></use></svg>
+      <div>
+        <h1>Laerskool Vaalwater</h1>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die skooljaar, helder beplan.</em></p>
+      </div>
+    </div>
     <h2 id="print-sheet-title"></h2>
     <table>
       <thead>
@@ -2893,6 +3158,7 @@ if ("serviceWorker" in navigator) {
     var lines = ["Laerskool Vaalwater", range.title, ""];
     if (!evs.length) {
       lines.push("Geen gebeure in hierdie tydperk nie.");
+      lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
       return lines.join("\n");
     }
     evs.forEach(function (e) {
@@ -2905,6 +3171,7 @@ if ("serviceWorker" in navigator) {
       lines.push(e.name);
       lines.push("");
     });
+    lines.push("Skoolbeplanner — Die skooljaar, helder beplan.");
     return lines.join("\n").replace(/\n+$/, "");
   }
   function refreshShare() {
@@ -3673,6 +3940,7 @@ if ("serviceWorker" in navigator) {
       lines.push(bit);
     });
     if (parents) lines.push("", "Vir ouers");
+    lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
     return lines.join("\n");
   }
   function fillTermSummary(term, parents) {
@@ -4071,6 +4339,7 @@ if ("serviceWorker" in navigator) {
     var lines = ["Laerskool Vaalwater", "Verantwoordelik: " + (state.person || "—"), ""];
     if (!evs.length) {
       lines.push("Geen gebeure nie.");
+      lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
       return lines.join("\n");
     }
     evs.forEach(function (e) {
@@ -4082,6 +4351,7 @@ if ("serviceWorker" in navigator) {
       lines.push(e.name + " (" + catOf(e).label + ")");
       lines.push("");
     });
+    lines.push("Skoolbeplanner — Die skooljaar, helder beplan.");
     return lines.join("\n").replace(/\n+$/, "");
   }
   function printPerson() {
