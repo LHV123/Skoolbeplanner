@@ -1,7 +1,7 @@
 {
   "name": "Skoolbeplanner 2027",
   "short_name": "Beplanner",
-  "description": "Skoolbeplanner vir Laerskool Vaalwater. Die skooljaar, helder beplan.",
+  "description": "Skoolbeplanner vir Laerskool Vaalwater. Die hele jaar in een oogopslag.",
   "lang": "af",
   "start_url": "./",
   "scope": "./",

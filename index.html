@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Skoolbeplanner — Die skooljaar, helder beplan.</title>
-<meta name="description" content="Skoolbeplanner vir Laerskool Vaalwater. Die skooljaar, helder beplan.">
+<title>Skoolbeplanner — Die hele jaar in een oogopslag.</title>
+<meta name="description" content="Skoolbeplanner vir Laerskool Vaalwater. Die hele jaar in een oogopslag.">
 <style>
 :root {
   --green: #1A4A3A;
@@ -1266,7 +1266,7 @@ body.view-maand .busy-weeks { display: block; }
         </div>
         <div class="brand">
           <h1>LAERSKOOL VAALWATER</h1>
-          <p class="identity"><span class="app-name">Skoolbeplanner</span> <span class="slogan">Die skooljaar, helder beplan.</span></p>
+          <p class="identity"><span class="app-name">Skoolbeplanner</span> <span class="slogan">Die hele jaar in een oogopslag.</span></p>
           <p class="meta">Jaarbeplanner 2027<span class="place"> · Vaalwater, Limpopo</span></p>
         </div>
       </div>
@@ -1639,7 +1639,7 @@ body.view-maand .busy-weeks { display: block; }
       <div class="logo-badge" aria-hidden="true"><svg class="logo" viewBox="0 0 805 812"><use href="#mark"></use></svg></div>
       <div>
         <h1>Laerskool Vaalwater</h1>
-        <p class="doc-slogan">Skoolbeplanner · <em>Die skooljaar, helder beplan.</em></p>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die hele jaar in een oogopslag.</em></p>
         <p id="term-summary-sub"></p>
       </div>
     </header>
@@ -1657,7 +1657,7 @@ body.view-maand .busy-weeks { display: block; }
       <svg class="logo" viewBox="0 0 805 812" aria-hidden="true"><use href="#mark"></use></svg>
       <div>
         <h1>Laerskool Vaalwater</h1>
-        <p class="doc-slogan">Skoolbeplanner · <em>Die skooljaar, helder beplan.</em></p>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die hele jaar in een oogopslag.</em></p>
       </div>
     </div>
     <h2 id="print-sheet-title"></h2>
@@ -3158,7 +3158,7 @@ if ("serviceWorker" in navigator) {
     var lines = ["Laerskool Vaalwater", range.title, ""];
     if (!evs.length) {
       lines.push("Geen gebeure in hierdie tydperk nie.");
-      lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
+      lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
       return lines.join("\n");
     }
     evs.forEach(function (e) {
@@ -3171,7 +3171,7 @@ if ("serviceWorker" in navigator) {
       lines.push(e.name);
       lines.push("");
     });
-    lines.push("Skoolbeplanner — Die skooljaar, helder beplan.");
+    lines.push("Skoolbeplanner — Die hele jaar in een oogopslag.");
     return lines.join("\n").replace(/\n+$/, "");
   }
   function refreshShare() {
@@ -3940,7 +3940,7 @@ if ("serviceWorker" in navigator) {
       lines.push(bit);
     });
     if (parents) lines.push("", "Vir ouers");
-    lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
+    lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
     return lines.join("\n");
   }
   function fillTermSummary(term, parents) {
@@ -4339,7 +4339,7 @@ if ("serviceWorker" in navigator) {
     var lines = ["Laerskool Vaalwater", "Verantwoordelik: " + (state.person || "—"), ""];
     if (!evs.length) {
       lines.push("Geen gebeure nie.");
-      lines.push("", "Skoolbeplanner — Die skooljaar, helder beplan.");
+      lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
       return lines.join("\n");
     }
     evs.forEach(function (e) {
@@ -4351,7 +4351,7 @@ if ("serviceWorker" in navigator) {
       lines.push(e.name + " (" + catOf(e).label + ")");
       lines.push("");
     });
-    lines.push("Skoolbeplanner — Die skooljaar, helder beplan.");
+    lines.push("Skoolbeplanner — Die hele jaar in een oogopslag.");
     return lines.join("\n").replace(/\n+$/, "");
   }
   function printPerson() {
