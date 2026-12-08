@@ -1473,7 +1473,7 @@ body.view-maand .busy-weeks { display: block; }
         <button type="button" data-pane="verjaarsdae" aria-pressed="false">Personeel en verjaarsdae</button>
       </div>
       <div id="pane-organiseerders">
-        <p class="coming-note">Vier vaste groepe. Voeg self aktiwiteite by. Elke aktiwiteit het een organiseerder en personeel wat onder hom of haar werk.</p>
+        <p class="coming-note">Vyf vaste groepe. Voeg self aktiwiteite by. Elke aktiwiteit het een organiseerder en personeel wat onder hom of haar werk.</p>
         <div class="person-tools">
           <button type="button" class="share-launch" id="btn-org-print">Druk</button>
           <button type="button" class="share-launch" id="btn-org-whatsapp">Deel op WhatsApp</button>
@@ -1878,6 +1878,7 @@ if ("serviceWorker" in navigator) {
   var CATEGORIES = [
     { id: "sport", label: "Sport", color: "#2E7D6F" },
     { id: "kultuur", label: "Kultuur", color: "#6B4C9A" },
+    { id: "bemarking", label: "Bemarking", color: "#9A3412" },
     { id: "vergaderings", label: "Vergaderings", color: "#2F5D8A" },
     { id: "assessering", label: "Assessering", color: "#C4A035" },
     { id: "ouer-aande", label: "Ouer-aande", color: "#A45B4C" },
@@ -1906,7 +1907,8 @@ if ("serviceWorker" in navigator) {
     { id: "sport", label: "Sport" },
     { id: "kultuur", label: "Kultuur" },
     { id: "akademie", label: "Akademie" },
-    { id: "olimpiades", label: "Olimpiades" }
+    { id: "olimpiades", label: "Olimpiades" },
+    { id: "bemarking", label: "Bemarking" }
   ];
   var DEFAULT_INTERNAL_IDS = ["vergaderings", "personeel", "sbg", "inspeksies", "verslae"];
   function defaultInternal() {
