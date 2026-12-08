@@ -250,6 +250,20 @@ body.view-personeel #search-results { display: none !important; }
   justify-content: space-between;
   gap: 8px;
 }
+.staff-month {
+  font-size: 0.82rem;
+  color: var(--green);
+  margin: 12px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--gold);
+}
+.staff-row .staff-name { flex: 1 1 auto; min-width: 0; }
+.staff-when {
+  font-weight: 750;
+  color: #8A6A12;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
 .staff-line { min-height: 36px; border-bottom: 1px solid var(--line); }
 .org-group { margin: 0 0 14px; }
 .org-group h3 { color: var(--green); font-size: 1rem; margin: 0 0 6px; }
@@ -4979,14 +4993,32 @@ if ("serviceWorker" in navigator) {
         (cards || "<p class=\"empty-msg\">Nog geen aktiwiteite in hierdie groep nie.</p>") +
         "<button type=\"button\" class=\"btn-secondary\" data-add-activity=\"" + g.id + "\">Voeg aktiwiteit by</button></section>";
     }).join("");
-    document.getElementById("staff-list").innerHTML = state.staff.length ? state.staff.slice().sort(function (a, b) {
-      return a.name.localeCompare(b.name, "af");
-    }).map(function (s) {
-      var when = s.day && s.month ? s.day + " " + MONTHS_AF[s.month] : "Geen verjaarsdag nie";
-      return "<div class=\"staff-row\" data-staff=\"" + escapeAttr(s.id) + "\"><span><strong>" + escapeHtml(s.name) +
-        "</strong><br><span class=\"coming-note\">" + escapeHtml(when) + "</span></span>" +
-        "<button type=\"button\" class=\"btn-quiet\" data-delete-staff>Skrap</button></div>";
-    }).join("") : "<p class=\"empty-msg\">Nog geen personeel nie.</p>";
+    document.getElementById("staff-list").innerHTML = state.staff.length ? (function () {
+      var sorted = state.staff.slice().sort(function (a, b) {
+        var aHas = !!(a.month && a.day);
+        var bHas = !!(b.month && b.day);
+        if (aHas !== bHas) return aHas ? -1 : 1;
+        if (aHas && bHas && (a.month !== b.month || a.day !== b.day)) {
+          return a.month !== b.month ? a.month - b.month : a.day - b.day;
+        }
+        return String(a.name || "").localeCompare(String(b.name || ""), "af");
+      });
+      var html = "";
+      var lastMonth = null;
+      sorted.forEach(function (s) {
+        var monthKey = s.month && s.day ? s.month : 0;
+        if (monthKey !== lastMonth) {
+          lastMonth = monthKey;
+          html += "<h3 class=\"staff-month\">" + (monthKey ? MONTHS_AF[monthKey] : "Geen verjaarsdag") + "</h3>";
+        }
+        var when = monthKey ? s.day + " " + MON_SHORT[s.month] : "";
+        html += "<div class=\"staff-row\" data-staff=\"" + escapeAttr(s.id) + "\"><span class=\"staff-name\"><strong>" +
+          escapeHtml(s.name) + "</strong></span>" +
+          (when ? "<span class=\"staff-when\">" + escapeHtml(when) + "</span>" : "") +
+          "<button type=\"button\" class=\"btn-quiet\" data-delete-staff>Skrap</button></div>";
+      });
+      return html;
+    })() : "<p class=\"empty-msg\">Nog geen personeel nie.</p>";
   }
   function addMember(card) {
     var input = card.querySelector("[data-field=new-member]");
