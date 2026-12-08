@@ -215,7 +215,7 @@ body.view-personeel #search-results { display: none !important; }
   background: #C4A035;
   color: #3a2a00;
 }
-.act-card, .staff-row {
+.act-card, .staff-row, .staff-edit {
   border: 1px solid var(--line);
   border-left: 5px solid var(--green);
   border-radius: 12px;
@@ -223,14 +223,16 @@ body.view-personeel #search-results { display: none !important; }
   padding: 10px;
   margin: 0 0 8px;
 }
-.act-card label, .staff-add label {
+.staff-edit { border-left-color: var(--gold); }
+.act-card label, .staff-add label, .staff-edit label {
   display: block;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--muted);
   margin: 0 0 8px;
 }
-.act-card input, .staff-add input, .staff-add select {
+.act-card input, .staff-add input, .staff-add select,
+.staff-edit input, .staff-edit select {
   display: block;
   width: 100%;
   margin-top: 3px;
@@ -249,6 +251,7 @@ body.view-personeel #search-results { display: none !important; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .staff-month {
   font-size: 0.82rem;
@@ -263,6 +266,14 @@ body.view-personeel #search-results { display: none !important; }
   color: #8A6A12;
   font-size: 0.85rem;
   white-space: nowrap;
+}
+.staff-actions { display: flex; gap: 4px; flex: 0 0 auto; align-items: center; }
+.staff-actions button { margin: 0; }
+.staff-line-edit input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
 }
 .staff-line { min-height: 36px; border-bottom: 1px solid var(--line); }
 .org-group { margin: 0 0 14px; }
@@ -4960,10 +4971,56 @@ if ("serviceWorker" in navigator) {
     month.innerHTML = mhtml;
     day.setAttribute("data-ready", "1");
   }
+  var editingStaffId = null;
+  var editingMember = null;
+  function selectOptions(kind, selected) {
+    var html = "<option value=\"\">—</option>";
+    var i;
+    if (kind === "day") {
+      for (i = 1; i <= 31; i++) {
+        html += "<option value=\"" + i + "\"" + (+selected === i ? " selected" : "") + ">" + i + "</option>";
+      }
+    } else {
+      for (i = 1; i <= 12; i++) {
+        html += "<option value=\"" + i + "\"" + (+selected === i ? " selected" : "") + ">" + MONTHS_AF[i] + "</option>";
+      }
+    }
+    return html;
+  }
+  function renameStaffUses(oldName, newName) {
+    var oldTrim = String(oldName || "").trim();
+    var newTrim = String(newName || "").trim();
+    if (!oldTrim || oldTrim === newTrim) return false;
+    var key = oldTrim.toLowerCase();
+    var touched = false;
+    state.activities.forEach(function (a) {
+      if (String(a.organiseerder || "").trim().toLowerCase() === key) {
+        a.organiseerder = newName;
+        touched = true;
+      }
+      (a.staff || []).forEach(function (n, i) {
+        if (String(n).trim().toLowerCase() === key) {
+          a.staff[i] = newName;
+          touched = true;
+        }
+      });
+    });
+    if (touched) saveActivities();
+    return touched;
+  }
   function activityCard(a) {
     var people = (a.staff || []).map(function (name, i) {
+      var editing = editingMember && editingMember.actId === a.id && editingMember.index === i;
+      if (editing) {
+        return "<li class=\"staff-line staff-line-edit\">" +
+          "<input data-member-name value=\"" + escapeAttr(name) + "\" maxlength=\"80\" aria-label=\"Personeelnaam\">" +
+          "<button type=\"button\" class=\"btn-quiet\" data-save-member>Stoor</button>" +
+          "<button type=\"button\" class=\"btn-quiet\" data-cancel-member>Kanselleer</button></li>";
+      }
       return "<li class=\"staff-line\"><span>" + escapeHtml(name) + "</span>" +
-        "<button type=\"button\" class=\"btn-quiet\" data-drop-member=\"" + i + "\">Verwyder</button></li>";
+        "<span class=\"staff-actions\">" +
+        "<button type=\"button\" class=\"btn-quiet\" data-edit-member=\"" + i + "\">Wysig</button>" +
+        "<button type=\"button\" class=\"btn-quiet\" data-drop-member=\"" + i + "\">Verwyder</button></span></li>";
     }).join("");
     return "<article class=\"act-card\" data-act=\"" + escapeAttr(a.id) + "\">" +
       "<label>Aktiwiteit<input data-field=\"name\" value=\"" + escapeAttr(a.name) + "\" maxlength=\"80\"></label>" +
@@ -5012,13 +5069,88 @@ if ("serviceWorker" in navigator) {
           html += "<h3 class=\"staff-month\">" + (monthKey ? MONTHS_AF[monthKey] : "Geen verjaarsdag") + "</h3>";
         }
         var when = monthKey ? s.day + " " + MON_SHORT[s.month] : "";
-        html += "<div class=\"staff-row\" data-staff=\"" + escapeAttr(s.id) + "\"><span class=\"staff-name\"><strong>" +
-          escapeHtml(s.name) + "</strong></span>" +
-          (when ? "<span class=\"staff-when\">" + escapeHtml(when) + "</span>" : "") +
-          "<button type=\"button\" class=\"btn-quiet\" data-delete-staff>Skrap</button></div>";
+        if (s.id === editingStaffId) {
+          html += "<div class=\"staff-edit\" data-staff=\"" + escapeAttr(s.id) + "\">" +
+            "<label>Naam<input data-edit-name value=\"" + escapeAttr(s.name) + "\" maxlength=\"80\"></label>" +
+            "<div class=\"row2\">" +
+            "<label>Dag<select data-edit-day>" + selectOptions("day", s.day) + "</select></label>" +
+            "<label>Maand<select data-edit-month>" + selectOptions("month", s.month) + "</select></label>" +
+            "</div>" +
+            "<div class=\"staff-actions\">" +
+            "<button type=\"button\" class=\"btn-primary\" data-save-staff>Stoor</button>" +
+            "<button type=\"button\" class=\"btn-secondary\" data-cancel-staff>Kanselleer</button></div></div>";
+        } else {
+          html += "<div class=\"staff-row\" data-staff=\"" + escapeAttr(s.id) + "\"><span class=\"staff-name\"><strong>" +
+            escapeHtml(s.name) + "</strong></span>" +
+            (when ? "<span class=\"staff-when\">" + escapeHtml(when) + "</span>" : "") +
+            "<span class=\"staff-actions\">" +
+            "<button type=\"button\" class=\"btn-quiet\" data-edit-staff>Wysig</button>" +
+            "<button type=\"button\" class=\"btn-quiet\" data-delete-staff>Skrap</button></span></div>";
+        }
       });
       return html;
     })() : "<p class=\"empty-msg\">Nog geen personeel nie.</p>";
+  }
+  function findStaff(id) {
+    for (var i = 0; i < state.staff.length; i++) if (state.staff[i].id === id) return state.staff[i];
+    return null;
+  }
+  function saveStaffEdit(box) {
+    if (!box) return;
+    var person = findStaff(box.getAttribute("data-staff"));
+    var status = document.getElementById("staff-status");
+    if (!person) return;
+    var name = box.querySelector("[data-edit-name]").value.trim();
+    var month = +box.querySelector("[data-edit-month]").value || 0;
+    var day = +box.querySelector("[data-edit-day]").value || 0;
+    if (!name) { status.textContent = "Tik 'n naam."; return; }
+    if ((month && !day) || (!month && day) || (month && day && !isoParts(2027, month, day))) {
+      status.textContent = "Kies 'n geldige dag en maand, of laat albei leeg.";
+      return;
+    }
+    var oldName = String(person.name || "").trim();
+    if (oldName === name && (person.month || 0) === month && (person.day || 0) === day) {
+      editingStaffId = null;
+      status.textContent = "";
+      renderPersoneel();
+      return;
+    }
+    var people = takePeopleSnapshot();
+    person.name = name;
+    person.month = month;
+    person.day = day;
+    if (oldName !== name) renameStaffUses(oldName, name);
+    saveStaff();
+    editingStaffId = null;
+    status.textContent = "";
+    renderAll();
+    showUndo(null, "Personeel gewysig.", { people: people });
+  }
+  function saveMemberEdit(card) {
+    var act = findActivity(card.getAttribute("data-act"));
+    var status = document.getElementById("org-status");
+    if (!act || !editingMember) return;
+    var input = card.querySelector("[data-member-name]");
+    var name = input ? input.value.trim() : "";
+    var idx = editingMember.index;
+    if (!name) { status.textContent = "Tik 'n naam."; return; }
+    var dup = (act.staff || []).some(function (n, i) {
+      return i !== idx && String(n).trim().toLowerCase() === name.toLowerCase();
+    });
+    if (dup) { status.textContent = "Die naam is reeds by hierdie aktiwiteit."; return; }
+    if (String(act.staff[idx] || "") === name) {
+      editingMember = null;
+      status.textContent = "";
+      renderPersoneel();
+      return;
+    }
+    var people = takePeopleSnapshot();
+    act.staff[idx] = name;
+    saveActivities();
+    editingMember = null;
+    status.textContent = "";
+    renderPersoneel();
+    showUndo(null, "Naam gewysig.", { people: people });
   }
   function addMember(card) {
     var input = card.querySelector("[data-field=new-member]");
@@ -5128,6 +5260,16 @@ if ("serviceWorker" in navigator) {
     if (card && e.target.getAttribute("data-field") === "new-member") {
       e.preventDefault();
       addMember(card);
+      return;
+    }
+    if (card && e.target.hasAttribute("data-member-name")) {
+      e.preventDefault();
+      saveMemberEdit(card);
+      return;
+    }
+    if (e.target.closest(".staff-edit") && e.target.hasAttribute("data-edit-name")) {
+      e.preventDefault();
+      saveStaffEdit(e.target.closest(".staff-edit"));
     }
   });
   document.getElementById("personeel-view").addEventListener("click", function (e) {
@@ -5152,6 +5294,27 @@ if ("serviceWorker" in navigator) {
       addMember(card);
       return;
     }
+    if (card && e.target.closest("[data-edit-member]")) {
+      editingMember = {
+        actId: card.getAttribute("data-act"),
+        index: +e.target.closest("[data-edit-member]").getAttribute("data-edit-member")
+      };
+      editingStaffId = null;
+      renderPersoneel();
+      var memberInput = document.querySelector(".staff-line-edit [data-member-name]");
+      if (memberInput) memberInput.focus();
+      return;
+    }
+    if (card && e.target.closest("[data-cancel-member]")) {
+      editingMember = null;
+      document.getElementById("org-status").textContent = "";
+      renderPersoneel();
+      return;
+    }
+    if (card && e.target.closest("[data-save-member]")) {
+      saveMemberEdit(card);
+      return;
+    }
     if (card && e.target.closest("[data-drop-member]")) {
       var act = findActivity(card.getAttribute("data-act"));
       if (!act) return;
@@ -5173,10 +5336,29 @@ if ("serviceWorker" in navigator) {
       return;
     }
     var row = e.target.closest("[data-staff]");
+    if (row && e.target.closest("[data-edit-staff]")) {
+      editingStaffId = row.getAttribute("data-staff");
+      editingMember = null;
+      renderPersoneel();
+      var nameInput = document.querySelector(".staff-edit [data-edit-name]");
+      if (nameInput) nameInput.focus();
+      return;
+    }
+    if (e.target.closest("[data-cancel-staff]")) {
+      editingStaffId = null;
+      document.getElementById("staff-status").textContent = "";
+      renderPersoneel();
+      return;
+    }
+    if (e.target.closest("[data-save-staff]")) {
+      saveStaffEdit(e.target.closest(".staff-edit"));
+      return;
+    }
     if (row && e.target.closest("[data-delete-staff]")) {
       if (!window.confirm("Skrap hierdie personeellid?")) return;
       var peopleStaff = takePeopleSnapshot();
       var sid = row.getAttribute("data-staff");
+      if (editingStaffId === sid) editingStaffId = null;
       state.staff = state.staff.filter(function (s) { return s.id !== sid; });
       saveStaff();
       renderAll();
