@@ -196,7 +196,65 @@ body.view-grootmaat #cat-filter,
 body.view-grootmaat .internal-box,
 body.view-grootmaat #coming,
 body.view-grootmaat #event-list,
-body.view-grootmaat #search-results { display: none !important; }
+body.view-grootmaat #search-results,
+body.view-personeel #term-pills,
+body.view-personeel #month-nav,
+body.view-personeel main,
+body.view-personeel .legend,
+body.view-personeel .term-meta,
+body.view-personeel #busy-legend,
+body.view-personeel #busy-weeks,
+body.view-personeel #search,
+body.view-personeel #cat-filter,
+body.view-personeel .internal-box,
+body.view-personeel #coming,
+body.view-personeel #event-list,
+body.view-personeel #search-results { display: none !important; }
+.cake { font-size: 0.72rem; line-height: 1; }
+.view-maand .ev-labels b.bday-label {
+  background: #C4A035;
+  color: #3a2a00;
+}
+.act-card, .staff-row {
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--green);
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px;
+  margin: 0 0 8px;
+}
+.act-card label, .staff-add label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.act-card input, .staff-add input, .staff-add select {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 16px;
+  background: #fff;
+}
+.staff-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.member-add { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; }
+.member-add input { flex: 1 1 auto; width: auto; margin: 0; }
+.member-add button { flex: 0 0 auto; margin: 0; }
+.staff-line, .staff-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.staff-line { min-height: 36px; border-bottom: 1px solid var(--line); }
+.org-group { margin: 0 0 14px; }
+.org-group h3 { color: var(--green); font-size: 1rem; margin: 0 0 6px; }
+.pane-switch { margin: 0 0 10px; }
+.bday-item { cursor: default; }
 .seg, .pills {
   display: flex;
   gap: 4px;
@@ -930,6 +988,10 @@ footer {
   .top-row { align-items: center; flex-wrap: nowrap; }
   .logo-badge { width: 28px; height: 28px; border-radius: 50%; }
   .logo { width: 28px; height: 28px; }
+  #personeel-view { display: none !important; }
+  body.print-list #org-sheet { display: none !important; }
+  body.print-org #print-sheet { display: none !important; }
+  body.print-org #org-sheet { display: block !important; }
   .brand h1 { font-size: 11pt; }
   .app-name { font-size: 8pt; letter-spacing: 0.08em; }
   .slogan { font-size: 8pt; }
@@ -1296,6 +1358,7 @@ body.view-maand .busy-weeks { display: block; }
       <button type="button" id="view-maand" data-view="maand" aria-pressed="false">Maand</button>
       <button type="button" id="view-persoon" data-view="persoon" aria-pressed="false">Persoon</button>
       <button type="button" id="view-grootmaat" data-view="grootmaat" aria-pressed="false">Grootmaat</button>
+      <button type="button" id="view-personeel" data-view="personeel" aria-pressed="false">Personeel</button>
     </div>
     <div class="action-row">
       <button type="button" class="share-launch" id="btn-install" hidden>Installeer app</button>
@@ -1379,6 +1442,41 @@ body.view-maand .busy-weeks { display: block; }
     </div>
     <div id="event-list" hidden></div>
     <div id="agenda" class="agenda"></div>
+    <div id="personeel-view" hidden>
+      <div class="seg pane-switch" id="personeel-tabs" role="tablist" aria-label="Personeel">
+        <button type="button" data-pane="organiseerders" aria-pressed="true">Organiseerders</button>
+        <button type="button" data-pane="verjaarsdae" aria-pressed="false">Personeel en verjaarsdae</button>
+      </div>
+      <div id="pane-organiseerders">
+        <p class="coming-note">Vier vaste groepe. Voeg self aktiwiteite by. Elke aktiwiteit het een organiseerder en personeel wat onder hom of haar werk.</p>
+        <div class="person-tools">
+          <button type="button" class="share-launch" id="btn-org-print">Druk</button>
+          <button type="button" class="share-launch" id="btn-org-whatsapp">Deel op WhatsApp</button>
+        </div>
+        <p class="coming-note" id="org-status" role="status"></p>
+        <div id="org-groups"></div>
+      </div>
+      <div id="pane-verjaarsdae" hidden>
+        <p class="coming-note">Verjaarsdae verskyn elke jaar op die kalender, by Komende en by Hierdie week. Hulle tel nie vir besige weke nie, en hulle word nooit by 'Vir ouers' ingesluit nie.</p>
+        <label class="check-line"><input type="checkbox" id="hide-birthdays"> Versteek verjaarsdae op die kalender en drukstukke</label>
+        <div class="staff-add" id="staff-add">
+          <label>Naam
+            <input type="text" id="staff-name" maxlength="80" placeholder="bv. Me. Botha" autocomplete="off">
+          </label>
+          <div class="row2">
+            <label>Dag (opsioneel)
+              <select id="staff-day" aria-label="Verjaarsdag"></select>
+            </label>
+            <label>Maand (opsioneel)
+              <select id="staff-month" aria-label="Verjaarsmaand"></select>
+            </label>
+          </div>
+          <button type="button" class="btn-primary" id="btn-staff-add">Voeg by</button>
+        </div>
+        <p class="coming-note" id="staff-status" role="status"></p>
+        <div id="staff-list"></div>
+      </div>
+    </div>
     <div id="person-view" hidden>
       <div class="field-inline">
         <label for="person-select">Verantwoordelik</label>
@@ -1462,7 +1560,8 @@ body.view-maand .busy-weeks { display: block; }
         </div>
         <div class="field">
           <label for="event-who">Verantwoordelik (opsioneel)</label>
-          <input type="text" id="event-who" maxlength="80" placeholder="bv. Me. Botha">
+          <input type="text" id="event-who" list="staff-datalist" maxlength="80" placeholder="bv. Me. Botha">
+          <datalist id="staff-datalist"></datalist>
         </div>
         <div class="field">
           <label for="event-notes">Nota (opsioneel)</label>
@@ -1675,6 +1774,27 @@ body.view-maand .busy-weeks { display: block; }
       <tbody id="print-sheet-body"></tbody>
     </table>
   </section>
+  <section class="print-sheet" id="org-sheet" hidden>
+    <div class="doc-brand">
+      <svg class="logo" viewBox="0 0 805 812" aria-hidden="true"><use href="#mark"></use></svg>
+      <div>
+        <h1>Laerskool Vaalwater</h1>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die hele jaar in een oogopslag.</em></p>
+      </div>
+    </div>
+    <h2>Organiseerders</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Groep</th>
+          <th>Aktiwiteit</th>
+          <th>Organiseerder</th>
+          <th>Personeel</th>
+        </tr>
+      </thead>
+      <tbody id="org-sheet-body"></tbody>
+    </table>
+  </section>
 
   <div class="undo-toast" id="undo-toast" hidden role="status" aria-live="polite">
     <p id="undo-msg">Verandering gestoor.</p>
@@ -1754,6 +1874,15 @@ if ("serviceWorker" in navigator) {
   var STORAGE_KEY = "lvw-planner-2027-events";
   var INTERNAL_KEY = "lvw-planner-2027-internal";
   var REMIND_KEY = "lvw-planner-2027-remind";
+  var STAFF_KEY = "lvw-planner-2027-staff";
+  var ACTIVITY_KEY = "lvw-planner-2027-activities";
+  var HIDE_BDAY_KEY = "lvw-planner-2027-hide-birthdays";
+  var ORG_GROUPS = [
+    { id: "sport", label: "Sport" },
+    { id: "kultuur", label: "Kultuur" },
+    { id: "akademie", label: "Akademie" },
+    { id: "olimpiades", label: "Olimpiades" }
+  ];
   var DEFAULT_INTERNAL_IDS = ["vergaderings", "personeel", "sbg", "inspeksies", "verslae"];
   function defaultInternal() {
     var map = {};
@@ -2017,14 +2146,18 @@ if ("serviceWorker" in navigator) {
     bulkQuery: "",
     bulkCat: "alle",
     bulkMonth: 0,
-    bulkSelected: {}
+    bulkSelected: {},
+    staff: loadStaff(),
+    activities: loadActivities(),
+    hideBirthdays: loadHideBirthdays(),
+    personeelPane: "organiseerders"
   };
 
   /* ---------- render ---------- */
   function monthsForView() {
     if (state.view === "jaar") return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     if (state.view === "kwartaal") return TERM_MONTHS[state.term].slice();
-    if (state.view === "persoon" || state.view === "grootmaat") return [];
+    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel") return [];
     return [state.month];
   }
 
@@ -2091,13 +2224,21 @@ if ("serviceWorker" in navigator) {
     if (state.catFilter !== "alle") {
       evs = evs.filter(function (e) { return e.category === state.catFilter; });
     }
+    var bdays = birthdaysOn(cell.iso);
     var cls = "cell " + cell.cls + (evs.length ? " has-events" : "");
     var label = formatFull(cell.iso);
+    if (bdays.length) {
+      label += ". " + bdays.map(function (s) { return "Verjaarsdag: " + s.name; }).join(". ");
+    }
     var dots = evs.slice(0, 4).map(function (e) {
       return "<i class=\"" + (e.done ? "done" : "") + "\" style=\"background:" + catOf(e).color + "\" title=\"" + escapeAttr(e.name) + "\"></i>";
     }).join("");
+    if (bdays.length) dots += "<span class=\"cake\" aria-hidden=\"true\">🎂</span>";
     var labels = evs.slice(0, 3).map(function (e) {
       return "<b class=\"" + (e.done ? "done" : "") + "\" style=\"background:" + catOf(e).color + "\">" + escapeHtml(e.name) + "</b>";
+    }).join("");
+    labels += bdays.slice(0, 2).map(function (s) {
+      return "<b class=\"bday-label\">🎂 " + escapeHtml("Verjaarsdag: " + s.name) + "</b>";
     }).join("");
     if (evs.length > 3) labels += "<span class=\"more\">+" + (evs.length - 3) + "</span>";
     return "<button type=\"button\" class=\"" + cls + "\" data-date=\"" + cell.iso + "\" aria-label=\"" +
@@ -2269,11 +2410,11 @@ if ("serviceWorker" in navigator) {
     }
     document.getElementById("coming-note").textContent = note;
     renderWeek();
-    renderEventBucket(document.getElementById("coming-7"), eventsOverlapping(start, d7),
-      "Geen gebeure in die volgende 7 dae nie.");
+    renderMixedBucket(document.getElementById("coming-7"), eventsOverlapping(start, d7),
+      birthdaysInRange(start, d7, false), "Geen gebeure in die volgende 7 dae nie.");
     var later = after7 <= d30 ? eventsOverlapping(after7, d30) : [];
-    renderEventBucket(document.getElementById("coming-30"), later,
-      "Geen verdere gebeure tot 30 dae nie.");
+    renderMixedBucket(document.getElementById("coming-30"), later,
+      birthdaysInRange(after7, d30, false), "Geen verdere gebeure tot 30 dae nie.");
   }
 
   function renderEventsList() {
@@ -2283,7 +2424,7 @@ if ("serviceWorker" in navigator) {
       list.innerHTML = "<p class=\"empty-msg\">" +
         (state.events.length ? "Geen gebeure in hierdie kategorie nie." :
           "Nog geen gebeure nie. Tik op 'n datum om een by te voeg.") + "</p>";
-      renderAgenda([]);
+      renderAgenda(sortEvents(birthdayAgendaItems()));
       return;
     }
     var groups = {}, order = [];
@@ -2296,7 +2437,7 @@ if ("serviceWorker" in navigator) {
       return "<div class=\"group\"><h3 class=\"month-band\">" + MONTHS_AF[m] + "</h3>" +
         groups[m].map(eventItemHTML).join("") + "</div>";
     }).join("");
-    renderAgenda(evs);
+    renderAgenda(sortEvents(evs.concat(birthdayAgendaItems())));
   }
 
   function weekBounds() {
@@ -2312,23 +2453,29 @@ if ("serviceWorker" in navigator) {
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= w.end && evEnd >= w.start;
     }));
+    var bdays = birthdaysInRange(w.start, w.end, false);
     var el = document.getElementById("week-list");
-    if (!evs.length) {
+    var items = evs.map(function (e) {
+      return { key: e.date + (e.time || ""), html: "<div class=\"week-row\"><label class=\"tick\"><input type=\"checkbox\" data-done=\"" +
+        escapeAttr(e.id) + "\"" + (e.done ? " checked" : "") + " aria-label=\"Afgehandel: " +
+        escapeAttr(e.name) + "\"></label>" + eventItemHTML(e) + "</div>" };
+    });
+    bdays.forEach(function (s) {
+      items.push({ key: birthdayISO(s) + "99", html: "<div class=\"week-row\">" + birthdayItemHTML(s) + "</div>" });
+    });
+    items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+    if (!items.length) {
       el.innerHTML = "<p class=\"empty-msg\">Geen gebeure hierdie week nie.</p>";
       return;
     }
-    el.innerHTML = evs.map(function (e) {
-      return "<div class=\"week-row\"><label class=\"tick\"><input type=\"checkbox\" data-done=\"" +
-        escapeAttr(e.id) + "\"" + (e.done ? " checked" : "") + " aria-label=\"Afgehandel: " +
-        escapeAttr(e.name) + "\"></label>" + eventItemHTML(e) + "</div>";
-    }).join("");
+    el.innerHTML = items.map(function (item) { return item.html; }).join("");
   }
   function eventHay(e) {
     return [e.name, e.venue, e.verantwoordelik, e.notes, catOf(e).label].join(" ").toLowerCase();
   }
   function renderSearch() {
     var box = document.getElementById("search-results");
-    if (state.view === "persoon" || state.view === "grootmaat") {
+    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel") {
       box.hidden = true;
       return;
     }
@@ -2400,19 +2547,22 @@ if ("serviceWorker" in navigator) {
     var coming = state.view === "komende";
     var person = state.view === "persoon";
     var bulk = state.view === "grootmaat";
+    var personeel = state.view === "personeel";
     var listView = state.view === "jaar" || state.view === "kwartaal" || state.view === "maand";
     document.getElementById("coming").hidden = !coming;
     document.getElementById("event-list").hidden = !listView;
     document.getElementById("person-view").hidden = !person;
     document.getElementById("bulk-view").hidden = !bulk;
-    document.getElementById("search").hidden = person || bulk;
-    document.getElementById("cat-filter").hidden = person || bulk;
+    document.getElementById("personeel-view").hidden = !personeel;
+    document.getElementById("search").hidden = person || bulk || personeel;
+    document.getElementById("cat-filter").hidden = person || bulk || personeel;
     var internalBox = document.querySelector(".internal-box");
-    if (internalBox) internalBox.hidden = person || bulk;
+    if (internalBox) internalBox.hidden = person || bulk || personeel;
     var heading = "Gebeure";
     if (coming) heading = "Komende";
     else if (person) heading = "Per persoon";
     else if (bulk) heading = "Grootmaat-wysig";
+    else if (personeel) heading = "Personeel";
     document.getElementById("events-heading").textContent = heading;
     document.getElementById("term-pills").hidden = state.view !== "kwartaal";
     document.getElementById("month-nav").hidden = state.view !== "maand";
@@ -2432,8 +2582,10 @@ if ("serviceWorker" in navigator) {
     renderOnthou();
     renderBusyWeeks();
     renderBackupBanner();
+    renderStaffDatalist();
     if (person) renderPerson();
     if (bulk) renderBulk();
+    if (personeel) renderPersoneel();
   }
 
   function escapeHtml(s) {
@@ -2808,24 +2960,47 @@ if ("serviceWorker" in navigator) {
   var backupOverlay = document.getElementById("backup-overlay");
 
   function backupPayload() {
-    return {
-      version: 1,
+      return {
+      version: 2,
       school: "Laerskool Vaalwater",
       year: 2027,
       internal: Object.keys(state.internal),
-      events: state.events
+      events: state.events,
+      staff: state.staff,
+      activities: state.activities,
+      hideBirthdays: !!state.hideBirthdays
     };
   }
   function backupText() {
-    if (!state.events.length) return "Geen gebeure gestoor nie.";
-    var evs = state.events.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     var lines = ["Laerskool Vaalwater — Gebeure 2027", ""];
-    evs.forEach(function (e) {
-      lines.push(formatRange(e.date, e.endDate) + " 2027 — " + e.name + " (" + catOf(e).label + ")");
-      if (e.time) lines.push("  Tyd: " + e.time);
-      if (e.venue) lines.push("  Plek: " + e.venue);
-      if (e.verantwoordelik) lines.push("  Verantwoordelik: " + e.verantwoordelik);
-      if (e.notes) lines.push("  " + e.notes);
+    if (!state.events.length) lines.push("Geen gebeure gestoor nie.", "");
+    else {
+      var evs = state.events.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      evs.forEach(function (e) {
+        lines.push(formatRange(e.date, e.endDate) + " 2027 — " + e.name + " (" + catOf(e).label + ")");
+        if (e.time) lines.push("  Tyd: " + e.time);
+        if (e.venue) lines.push("  Plek: " + e.venue);
+        if (e.verantwoordelik) lines.push("  Verantwoordelik: " + e.verantwoordelik);
+        if (e.notes) lines.push("  " + e.notes);
+        lines.push("");
+      });
+    }
+    if (state.staff.length) {
+      lines.push("Personeel");
+      state.staff.forEach(function (s) {
+        var bday = s.day && s.month ? " — " + s.day + " " + MONTHS_AF[s.month] : "";
+        lines.push(s.name + bday);
+      });
+      lines.push("");
+    }
+    ORG_GROUPS.forEach(function (g) {
+      var acts = activitiesIn(g.id).filter(function (a) { return String(a.name || "").trim(); });
+      if (!acts.length) return;
+      lines.push(g.label);
+      acts.forEach(function (a) {
+        lines.push(a.name + (a.organiseerder ? " — " + a.organiseerder : ""));
+        if (a.staff && a.staff.length) lines.push("  " + a.staff.join(", "));
+      });
       lines.push("");
     });
     return lines.join("\n");
@@ -2915,13 +3090,26 @@ if ("serviceWorker" in navigator) {
         saveInternal();
         renderInternal();
       }
+      var peopleBefore = takePeopleSnapshot();
+      if (Array.isArray(data.staff)) {
+        state.staff = cleanStaff(data.staff);
+        saveStaff();
+      }
+      if (Array.isArray(data.activities)) {
+        state.activities = cleanActivities(data.activities);
+        saveActivities();
+      }
+      if (typeof data.hideBirthdays === "boolean") {
+        state.hideBirthdays = data.hideBirthdays;
+        saveHideBirthdays();
+      }
       state.events = cleaned;
       saveEvents(state.events);
       renderAll();
       document.getElementById("backup-text").value = backupText();
       document.getElementById("backup-json").value = JSON.stringify(backupPayload(), null, 2);
       status.textContent = "Herstel is klaar: " + cleaned.length + " gebeure.";
-      showUndo(snap, "Gebeure herstel.", { internal: previousInternal });
+      showUndo(snap, "Gebeure herstel.", { internal: previousInternal, people: peopleBefore });
     } catch (err) {
       status.textContent = "Kon nie herstel nie. Plak die JSON soos dit gekopieer is.";
     }
@@ -3000,13 +3188,17 @@ if ("serviceWorker" in navigator) {
     var status = statusParts(iso);
     document.getElementById("day-pop-status").textContent = status.length ? status.join(" · ") : "Geen spesiale dag nie.";
     var evs = eventsOn(iso);
-    document.getElementById("day-pop-events").innerHTML = evs.length ? evs.map(function (e) {
+    var bdayHtml = birthdaysOn(iso).map(function (s) {
+      return "<div class=\"pop-ev bday-pop\" style=\"border-left-color:#C4A035\"><strong>🎂 Verjaarsdag: " +
+        escapeHtml(s.name) + "</strong></div>";
+    }).join("");
+    document.getElementById("day-pop-events").innerHTML = bdayHtml + (evs.length ? evs.map(function (e) {
       var cat = catOf(e);
       var extra = placeLine(e);
       return "<button type=\"button\" class=\"pop-ev\" data-edit=\"" + escapeAttr(e.id) + "\" style=\"border-left-color:" + cat.color + "\">" +
         "<strong>" + escapeHtml(e.name) + "</strong>" +
         "<span class=\"sub\">" + escapeHtml(cat.label + (extra ? " · " + extra : "")) + "</span></button>";
-    }).join("") : "";
+    }).join("") : "");
     dayPop.hidden = false;
     placeDayPop(btn);
     requestAnimationFrame(function () { if (!dayPop.hidden) placeDayPop(btn); });
@@ -3155,8 +3347,9 @@ if ("serviceWorker" in navigator) {
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= range.end && evEnd >= range.start;
     }));
+    var bdays = birthdaysInRange(range.start, range.end, parents);
     var lines = ["Laerskool Vaalwater", range.title, ""];
-    if (!evs.length) {
+    if (!evs.length && !bdays.length) {
       lines.push("Geen gebeure in hierdie tydperk nie.");
       lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
       return lines.join("\n");
@@ -3169,6 +3362,11 @@ if ("serviceWorker" in navigator) {
       if (e.venue) bits.push(e.venue);
       lines.push(bits.join(" · "));
       lines.push(e.name);
+      lines.push("");
+    });
+    bdays.forEach(function (s) {
+      lines.push(formatFull(birthdayISO(s)));
+      lines.push("Verjaarsdag: " + s.name);
       lines.push("");
     });
     lines.push("Skoolbeplanner — Die hele jaar in een oogopslag.");
@@ -3303,12 +3501,18 @@ if ("serviceWorker" in navigator) {
       return ev.date <= range.end && evEnd >= range.start;
     }));
     document.getElementById("print-sheet-title").textContent = range.title + (parents ? " · Vir ouers" : "");
-    document.getElementById("print-sheet-body").innerHTML = evs.length ? evs.map(function (e) {
+    var rows = evs.map(function (e) {
       return "<tr><td>" + escapeHtml(formatRange(e.date, e.endDate)) + "</td><td>" +
         escapeHtml(e.time || "") + "</td><td>" + escapeHtml(e.name) + "</td><td>" +
         escapeHtml(e.venue || "") + "</td><td>" + escapeHtml(e.verantwoordelik || "") + "</td><td>" +
         escapeHtml(catOf(e).label) + "</td></tr>";
-    }).join("") : "<tr><td colspan=\"6\">Geen gebeure in hierdie tydperk nie.</td></tr>";
+    });
+    birthdaysInRange(range.start, range.end, parents).forEach(function (s) {
+      rows.push("<tr><td>" + escapeHtml(formatDayMonth(birthdayISO(s))) + "</td><td></td><td>" +
+        escapeHtml("Verjaarsdag: " + s.name) + "</td><td></td><td></td><td>Verjaarsdag</td></tr>");
+    });
+    document.getElementById("print-sheet-body").innerHTML = rows.length ? rows.join("") :
+      "<tr><td colspan=\"6\">Geen gebeure in hierdie tydperk nie.</td></tr>";
     document.getElementById("print-sheet").hidden = false;
     document.body.classList.add("print-list");
     var tag = document.getElementById("list-page-style");
@@ -3324,6 +3528,9 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("afterprint", function () {
     document.body.classList.remove("print-list");
     document.body.classList.remove("print-summary");
+    document.body.classList.remove("print-org");
+    var orgSheet = document.getElementById("org-sheet");
+    if (orgSheet) orgSheet.hidden = true;
     var summary = document.getElementById("term-summary");
     if (summary) summary.hidden = true;
     var tag = document.getElementById("list-page-style");
@@ -3532,7 +3739,7 @@ if ("serviceWorker" in navigator) {
     var parents = document.getElementById("cal-parents").checked;
     var list = state.events.filter(function (ev) {
       return ev && ev.name && ev.date && !(parents && state.internal[ev.category]);
-    });
+    }).concat(birthdayAgendaItems(parents));
     if (!list.length) {
       document.getElementById("cal-status").textContent = "Geen gebeure om by te voeg nie.";
       return;
@@ -3939,6 +4146,9 @@ if ("serviceWorker" in navigator) {
       bit += " (" + catOf(e).label + ")";
       lines.push(bit);
     });
+    birthdaysInRange(w.start, w.end, parents).forEach(function (s) {
+      lines.push(formatDayMonth(birthdayISO(s)) + " — Verjaarsdag: " + s.name);
+    });
     if (parents) lines.push("", "Vir ouers");
     lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
     return lines.join("\n");
@@ -3953,10 +4163,16 @@ if ("serviceWorker" in navigator) {
     document.getElementById("term-summary-hols").innerHTML = termHolidayLines(term).map(function (line) {
       return "<li>" + escapeHtml(line) + "</li>";
     }).join("");
-    document.getElementById("term-summary-events").innerHTML = evs.length ? evs.map(function (e) {
+    var summaryRows = evs.map(function (e) {
       return "<tr><td>" + escapeHtml(formatRange(e.date, e.endDate)) + "</td><td>" + escapeHtml(e.name) + "</td><td>" +
         escapeHtml(e.time || "") + "</td><td>" + escapeHtml(catOf(e).label) + "</td></tr>";
-    }).join("") : "<tr><td colspan=\"4\">Geen gebeure in hierdie kwartaal nie.</td></tr>";
+    });
+    birthdaysInRange(w.start, w.end, parents).forEach(function (s) {
+      summaryRows.push("<tr><td>" + escapeHtml(formatDayMonth(birthdayISO(s))) + "</td><td>" +
+        escapeHtml("Verjaarsdag: " + s.name) + "</td><td></td><td>Verjaarsdag</td></tr>");
+    });
+    document.getElementById("term-summary-events").innerHTML = summaryRows.length ? summaryRows.join("") :
+      "<tr><td colspan=\"4\">Geen gebeure in hierdie kwartaal nie.</td></tr>";
   }
   function refreshSummaryTerms() {
     document.querySelectorAll("#sum-terms button").forEach(function (b) {
@@ -4140,16 +4356,25 @@ if ("serviceWorker" in navigator) {
     }, 8000);
   }
   function undoLast() {
-    if (!undoSnapshot) return;
-    state.events = undoSnapshot;
+    var peopleUndo = undoExtra && undoExtra.people;
+    if (!undoSnapshot && !peopleUndo) return;
+    if (undoSnapshot) state.events = undoSnapshot;
     undoSnapshot = null;
     if (undoExtra && undoExtra.internal) {
       state.internal = undoExtra.internal;
       saveInternal();
       renderInternal();
     }
+    if (peopleUndo) {
+      state.staff = peopleUndo.staff;
+      state.activities = peopleUndo.activities;
+      state.hideBirthdays = !!peopleUndo.hideBirthdays;
+      saveStaff();
+      saveActivities();
+      saveHideBirthdays();
+    }
     undoExtra = null;
-    saveEvents(state.events);
+    if (state.events) saveEvents(state.events);
     hideUndo();
     renderAll();
     var overlay = document.getElementById("backup-overlay");
@@ -4543,6 +4768,392 @@ if ("serviceWorker" in navigator) {
       });
     }
   });
+
+  /* ---------- personeel, organisers, birthdays ---------- */
+  function loadStaff() {
+    try {
+      var raw = localStorage.getItem(STAFF_KEY);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      return cleanStaff(Array.isArray(data) ? data : []);
+    } catch (err) {
+      return [];
+    }
+  }
+  function loadActivities() {
+    try {
+      var raw = localStorage.getItem(ACTIVITY_KEY);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      return cleanActivities(Array.isArray(data) ? data : []);
+    } catch (err) {
+      return [];
+    }
+  }
+  function loadHideBirthdays() {
+    try { return localStorage.getItem(HIDE_BDAY_KEY) === "1"; } catch (err) { return false; }
+  }
+  function saveStaff() {
+    try { localStorage.setItem(STAFF_KEY, JSON.stringify(state.staff)); } catch (err) {}
+  }
+  function saveActivities() {
+    try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(state.activities)); } catch (err) {}
+  }
+  function saveHideBirthdays() {
+    try { localStorage.setItem(HIDE_BDAY_KEY, state.hideBirthdays ? "1" : "0"); } catch (err) {}
+  }
+  function cleanStaff(list) {
+    var out = [];
+    list.forEach(function (s) {
+      if (!s || !String(s.name || "").trim()) return;
+      var month = +s.month || 0;
+      var day = +s.day || 0;
+      if (month && day && !isoParts(2027, month, day)) { month = 0; day = 0; }
+      if (!month || !day) { month = 0; day = 0; }
+      out.push({
+        id: s.id || newId(),
+        name: String(s.name).trim(),
+        month: month,
+        day: day
+      });
+    });
+    return out;
+  }
+  function cleanActivities(list) {
+    var out = [];
+    list.forEach(function (a) {
+      if (!a || !ORG_GROUPS.some(function (g) { return g.id === a.group; })) return;
+      var staff = [];
+      var seen = {};
+      (Array.isArray(a.staff) ? a.staff : []).forEach(function (name) {
+        var n = String(name || "").trim();
+        var key = n.toLowerCase();
+        if (!n || seen[key]) return;
+        seen[key] = 1;
+        staff.push(n);
+      });
+      out.push({
+        id: a.id || newId(),
+        group: a.group,
+        name: String(a.name || "").trim(),
+        organiseerder: String(a.organiseerder || "").trim(),
+        staff: staff
+      });
+    });
+    return out;
+  }
+  function takePeopleSnapshot() {
+    return {
+      staff: JSON.parse(JSON.stringify(state.staff)),
+      activities: JSON.parse(JSON.stringify(state.activities)),
+      hideBirthdays: !!state.hideBirthdays
+    };
+  }
+  function birthdaysVisible(parents) {
+    if (parents) return false;
+    return !state.hideBirthdays;
+  }
+  function birthdayISO(person) {
+    if (!person || !person.month || !person.day) return "";
+    return isoParts(2027, +person.month, +person.day);
+  }
+  function birthdaysInRange(start, end, parents) {
+    if (!birthdaysVisible(!!parents)) return [];
+    return state.staff.filter(function (s) {
+      var iso = birthdayISO(s);
+      return iso && iso >= start && iso <= end;
+    }).sort(function (a, b) {
+      return birthdayISO(a) < birthdayISO(b) ? -1 : birthdayISO(a) > birthdayISO(b) ? 1 : 0;
+    });
+  }
+  function birthdaysOn(iso) {
+    return birthdaysInRange(iso, iso, false);
+  }
+  function birthdayAgendaItems(parents) {
+    return birthdaysInRange("2027-01-01", "2027-12-31", parents).map(function (s) {
+      return {
+        id: "bday-" + s.id,
+        name: "Verjaarsdag: " + s.name,
+        date: birthdayISO(s),
+        endDate: "",
+        time: "",
+        venue: "",
+        verantwoordelik: "",
+        notes: "",
+        category: "verjaarsdae",
+        seriesId: "",
+        done: false
+      };
+    });
+  }
+  function birthdayItemHTML(s) {
+    var iso = birthdayISO(s);
+    var bits = dateBits({ date: iso, endDate: "" });
+    return "<div class=\"ev-item bday-item\" style=\"border-left-color:#C4A035\">" +
+      "<span class=\"ev-date\"><span class=\"dow\">" + escapeHtml(bits.dow) + "</span>" +
+      "<span class=\"num\">" + escapeHtml(bits.num) + "</span>" +
+      "<span class=\"mon\">" + escapeHtml(bits.mon) + "</span></span>" +
+      "<span class=\"ev-main\"><span class=\"name\">🎂 Verjaarsdag: " + escapeHtml(s.name) + "</span>" +
+      "<span class=\"pill\" style=\"background:#C4A035;color:#3a2a00\">Verjaarsdag</span></span></div>";
+  }
+  function renderMixedBucket(el, evs, bdays, emptyText) {
+    var items = evs.map(function (e) {
+      return { key: e.date + (e.time || "00"), html: eventItemHTML(e) };
+    });
+    bdays.forEach(function (s) {
+      items.push({ key: birthdayISO(s) + "99", html: birthdayItemHTML(s) });
+    });
+    items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+    el.innerHTML = items.length ? items.map(function (item) { return item.html; }).join("") :
+      "<p class=\"empty-msg\">" + emptyText + "</p>";
+  }
+  function renderStaffDatalist() {
+    var el = document.getElementById("staff-datalist");
+    if (!el) return;
+    var seen = {};
+    var names = [];
+    state.staff.forEach(function (s) {
+      var n = String(s.name || "").trim();
+      var key = n.toLowerCase();
+      if (!n || seen[key]) return;
+      seen[key] = 1;
+      names.push(n);
+    });
+    names.sort(function (a, b) { return a.localeCompare(b, "af"); });
+    el.innerHTML = names.map(function (n) {
+      return "<option value=\"" + escapeAttr(n) + "\"></option>";
+    }).join("");
+  }
+  function activitiesIn(group) {
+    return state.activities.filter(function (a) { return a.group === group; }).sort(function (a, b) {
+      return String(a.name || "").localeCompare(String(b.name || ""), "af");
+    });
+  }
+  function findActivity(id) {
+    for (var i = 0; i < state.activities.length; i++) if (state.activities[i].id === id) return state.activities[i];
+    return null;
+  }
+  function fillBirthdaySelects() {
+    var day = document.getElementById("staff-day");
+    if (!day || day.getAttribute("data-ready")) return;
+    var html = "<option value=\"\">—</option>";
+    var i;
+    for (i = 1; i <= 31; i++) html += "<option value=\"" + i + "\">" + i + "</option>";
+    day.innerHTML = html;
+    var month = document.getElementById("staff-month");
+    var mhtml = "<option value=\"\">—</option>";
+    for (i = 1; i <= 12; i++) mhtml += "<option value=\"" + i + "\">" + MONTHS_AF[i] + "</option>";
+    month.innerHTML = mhtml;
+    day.setAttribute("data-ready", "1");
+  }
+  function activityCard(a) {
+    var people = (a.staff || []).map(function (name, i) {
+      return "<li class=\"staff-line\"><span>" + escapeHtml(name) + "</span>" +
+        "<button type=\"button\" class=\"btn-quiet\" data-drop-member=\"" + i + "\">Verwyder</button></li>";
+    }).join("");
+    return "<article class=\"act-card\" data-act=\"" + escapeAttr(a.id) + "\">" +
+      "<label>Aktiwiteit<input data-field=\"name\" value=\"" + escapeAttr(a.name) + "\" maxlength=\"80\"></label>" +
+      "<label>Organiseerder<input data-field=\"organiseerder\" list=\"staff-datalist\" value=\"" +
+      escapeAttr(a.organiseerder) + "\" maxlength=\"80\"></label>" +
+      "<p class=\"coming-note\">Personeel onder die organiseerder</p>" +
+      (people ? "<ul class=\"staff-list\">" + people + "</ul>" : "<p class=\"empty-msg\">Nog niemand nie.</p>") +
+      "<div class=\"member-add\">" +
+      "<input data-field=\"new-member\" list=\"staff-datalist\" placeholder=\"Naam\" maxlength=\"80\" aria-label=\"Personeelnaam\">" +
+      "<button type=\"button\" class=\"btn-secondary\" data-add-member>Voeg by</button></div>" +
+      "<button type=\"button\" class=\"btn-danger\" data-delete-act>Skrap aktiwiteit</button></article>";
+  }
+  function renderPersoneel() {
+    var root = document.getElementById("personeel-view");
+    if (!root) return;
+    fillBirthdaySelects();
+    var hide = document.getElementById("hide-birthdays");
+    if (hide) hide.checked = !!state.hideBirthdays;
+    document.getElementById("pane-organiseerders").hidden = state.personeelPane !== "organiseerders";
+    document.getElementById("pane-verjaarsdae").hidden = state.personeelPane !== "verjaarsdae";
+    document.querySelectorAll("#personeel-tabs button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-pane") === state.personeelPane ? "true" : "false");
+    });
+    document.getElementById("org-groups").innerHTML = ORG_GROUPS.map(function (g) {
+      var cards = activitiesIn(g.id).map(activityCard).join("");
+      return "<section class=\"org-group\"><h3>" + escapeHtml(g.label) + "</h3>" +
+        (cards || "<p class=\"empty-msg\">Nog geen aktiwiteite in hierdie groep nie.</p>") +
+        "<button type=\"button\" class=\"btn-secondary\" data-add-activity=\"" + g.id + "\">Voeg aktiwiteit by</button></section>";
+    }).join("");
+    document.getElementById("staff-list").innerHTML = state.staff.length ? state.staff.slice().sort(function (a, b) {
+      return a.name.localeCompare(b.name, "af");
+    }).map(function (s) {
+      var when = s.day && s.month ? s.day + " " + MONTHS_AF[s.month] : "Geen verjaarsdag nie";
+      return "<div class=\"staff-row\" data-staff=\"" + escapeAttr(s.id) + "\"><span><strong>" + escapeHtml(s.name) +
+        "</strong><br><span class=\"coming-note\">" + escapeHtml(when) + "</span></span>" +
+        "<button type=\"button\" class=\"btn-quiet\" data-delete-staff>Skrap</button></div>";
+    }).join("") : "<p class=\"empty-msg\">Nog geen personeel nie.</p>";
+  }
+  function addMember(card) {
+    var input = card.querySelector("[data-field=new-member]");
+    var name = input ? input.value.trim() : "";
+    var act = findActivity(card.getAttribute("data-act"));
+    if (!act || !name) return;
+    var exists = (act.staff || []).some(function (n) { return n.toLowerCase() === name.toLowerCase(); });
+    if (exists) {
+      document.getElementById("org-status").textContent = "Die naam is reeds by hierdie aktiwiteit.";
+      return;
+    }
+    act.staff = act.staff || [];
+    act.staff.push(name);
+    saveActivities();
+    renderPersoneel();
+  }
+  function organiserRows() {
+    var rows = [];
+    ORG_GROUPS.forEach(function (g) {
+      activitiesIn(g.id).forEach(function (a) {
+        if (!String(a.name || "").trim()) return;
+        rows.push({ group: g.label, name: a.name, who: a.organiseerder || "", staff: (a.staff || []).join(", ") });
+      });
+    });
+    return rows;
+  }
+  function organiserMessage() {
+    var lines = ["Laerskool Vaalwater", "Organiseerders", ""];
+    var rows = organiserRows();
+    if (!rows.length) lines.push("Nog geen aktiwiteite nie.");
+    var last = "";
+    rows.forEach(function (row) {
+      if (row.group !== last) { lines.push(row.group); last = row.group; }
+      lines.push(row.name + (row.who ? " — " + row.who : ""));
+      if (row.staff) lines.push("  " + row.staff);
+    });
+    lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
+    return lines.join("\n");
+  }
+  function printOrganisers() {
+    var rows = organiserRows();
+    document.getElementById("org-sheet-body").innerHTML = rows.length ? rows.map(function (row) {
+      return "<tr><td>" + escapeHtml(row.group) + "</td><td>" + escapeHtml(row.name) + "</td><td>" +
+        escapeHtml(row.who) + "</td><td>" + escapeHtml(row.staff) + "</td></tr>";
+    }).join("") : "<tr><td colspan=\"4\">Nog geen aktiwiteite nie.</td></tr>";
+    document.getElementById("org-sheet").hidden = false;
+    document.body.classList.add("print-list");
+    document.body.classList.add("print-org");
+    var tag = document.getElementById("list-page-style");
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "list-page-style";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = "@media print { @page { size: A4 portrait; margin: 12mm; } }";
+    window.print();
+  }
+  function shareOrganisers() {
+    var text = organiserMessage();
+    var statusEl = document.getElementById("org-status");
+    var url = "https://wa.me/?text=" + encodeURIComponent(text);
+    var opened = window.open(url, "_blank");
+    if (!opened) copyText(text, statusEl, "Kon nie WhatsApp oopmaak nie. Die lys is gekopieer.");
+    else statusEl.textContent = "WhatsApp is oopgemaak.";
+  }
+  document.getElementById("personeel-tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-pane]");
+    if (!btn) return;
+    state.personeelPane = btn.getAttribute("data-pane");
+    renderPersoneel();
+  });
+  document.getElementById("hide-birthdays").addEventListener("change", function () {
+    state.hideBirthdays = this.checked;
+    saveHideBirthdays();
+    renderAll();
+  });
+  document.getElementById("btn-staff-add").addEventListener("click", function () {
+    var name = document.getElementById("staff-name").value.trim();
+    var month = +document.getElementById("staff-month").value || 0;
+    var day = +document.getElementById("staff-day").value || 0;
+    var status = document.getElementById("staff-status");
+    if (!name) { status.textContent = "Tik 'n naam."; return; }
+    if ((month && !day) || (!month && day) || (month && day && !isoParts(2027, month, day))) {
+      status.textContent = "Kies 'n geldige dag en maand, of laat albei leeg.";
+      return;
+    }
+    state.staff.push({ id: newId(), name: name, month: month, day: day });
+    saveStaff();
+    document.getElementById("staff-name").value = "";
+    document.getElementById("staff-month").value = "";
+    document.getElementById("staff-day").value = "";
+    status.textContent = "";
+    renderAll();
+  });
+  document.getElementById("personeel-view").addEventListener("input", function (e) {
+    var card = e.target.closest("[data-act]");
+    if (!card) return;
+    var act = findActivity(card.getAttribute("data-act"));
+    var field = e.target.getAttribute("data-field");
+    if (!act || (field !== "name" && field !== "organiseerder")) return;
+    act[field] = e.target.value;
+    saveActivities();
+  });
+  document.getElementById("personeel-view").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var card = e.target.closest("[data-act]");
+    if (card && e.target.getAttribute("data-field") === "new-member") {
+      e.preventDefault();
+      addMember(card);
+    }
+  });
+  document.getElementById("personeel-view").addEventListener("click", function (e) {
+    var addGroup = e.target.closest("[data-add-activity]");
+    if (addGroup) {
+      state.activities.push({
+        id: newId(),
+        group: addGroup.getAttribute("data-add-activity"),
+        name: "",
+        organiseerder: "",
+        staff: []
+      });
+      var created = state.activities[state.activities.length - 1];
+      saveActivities();
+      renderPersoneel();
+      var named = document.querySelector("[data-act=\"" + created.id + "\"] [data-field=name]");
+      if (named) named.focus();
+      return;
+    }
+    var card = e.target.closest("[data-act]");
+    if (card && e.target.closest("[data-add-member]")) {
+      addMember(card);
+      return;
+    }
+    if (card && e.target.closest("[data-drop-member]")) {
+      var act = findActivity(card.getAttribute("data-act"));
+      if (!act) return;
+      var people = takePeopleSnapshot();
+      act.staff.splice(+e.target.closest("[data-drop-member]").getAttribute("data-drop-member"), 1);
+      saveActivities();
+      renderPersoneel();
+      showUndo(null, "Naam verwyder.", { people: people });
+      return;
+    }
+    if (card && e.target.closest("[data-delete-act]")) {
+      if (!window.confirm("Skrap hierdie aktiwiteit?")) return;
+      var peopleAct = takePeopleSnapshot();
+      var id = card.getAttribute("data-act");
+      state.activities = state.activities.filter(function (a) { return a.id !== id; });
+      saveActivities();
+      renderPersoneel();
+      showUndo(null, "Aktiwiteit geskrap.", { people: peopleAct });
+      return;
+    }
+    var row = e.target.closest("[data-staff]");
+    if (row && e.target.closest("[data-delete-staff]")) {
+      if (!window.confirm("Skrap hierdie personeellid?")) return;
+      var peopleStaff = takePeopleSnapshot();
+      var sid = row.getAttribute("data-staff");
+      state.staff = state.staff.filter(function (s) { return s.id !== sid; });
+      saveStaff();
+      renderAll();
+      showUndo(null, "Personeellid geskrap.", { people: peopleStaff });
+    }
+  });
+  document.getElementById("btn-org-print").addEventListener("click", printOrganisers);
+  document.getElementById("btn-org-whatsapp").addEventListener("click", shareOrganisers);
+
 
   /* ---------- init ---------- */
   fillCatSelect();
