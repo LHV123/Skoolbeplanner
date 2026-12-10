@@ -254,6 +254,45 @@ body.view-roosters #search-results { display: none !important; }
 .duty-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .grade-picks { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; }
 .grade-picks label { font-size: 0.82rem; font-weight: 650; }
+.fab {
+  position: fixed;
+  z-index: 35;
+  right: 16px;
+  bottom: calc(16px + var(--safe-bot));
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--green-dark);
+  box-shadow: 0 8px 20px rgba(18, 53, 42, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fab svg { width: 32px; height: 32px; }
+.fab:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+@media (max-width: 799px) {
+  .fab { bottom: calc(var(--nav-h) + 12px + var(--safe-bot)); }
+}
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  width: 100%;
+  border-radius: 12px;
+  border: 2px solid var(--green);
+  background: #fff;
+  color: var(--green);
+  font-weight: 800;
+  font-size: 1rem;
+}
+.tool-btn svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.person-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.action-row .tool-btn { flex: 1 1 160px; width: auto; }
+body.readonly #fab-add,
 body.readonly #btn-import,
 body.readonly #btn-backup,
 body.readonly #btn-lees,
@@ -967,7 +1006,7 @@ footer {
 .warning.show { display: block; }
 .form-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   margin-top: 6px;
   position: sticky;
@@ -985,8 +1024,17 @@ footer {
   width: 100%;
   text-align: center;
 }
-.btn-save { background: var(--green); color: #fff; }
-.btn-cancel { background: #F4F1EA; color: var(--green); border: 1px solid #A8B3AC; }
+.btn-save, .form-actions .btn-save { background: var(--green); color: #fff; min-height: 52px; font-size: 1.05rem; }
+.btn-cancel, .form-actions .btn-cancel { background: #fff; color: var(--green); border: 1px solid var(--line); }
+.delete-choices .btn-save,
+.delete-choices .btn-secondary,
+.delete-choices .btn-cancel { display: block; width: 100%; margin: 0 0 8px; min-height: 48px; }
+.plan-form .btn-primary,
+#staff-add > .btn-primary,
+.plan-form .btn-secondary,
+.staff-edit .btn-primary,
+.staff-edit .btn-secondary { width: 100%; min-height: 52px; font-size: 1.05rem; margin: 0 0 8px; }
+.staff-edit .staff-actions { flex-direction: column; align-items: stretch; width: 100%; }
 .btn-delete { background: #fff; color: var(--danger); border-color: #E4B4AE; grid-column: 1 / -1; display: none; }
 .btn-delete.show { display: block; }
 .req { color: var(--danger); }
@@ -1051,9 +1099,14 @@ footer {
   font-weight: 700;
   padding: 4px 2px;
 }
-.bottom-nav svg { width: 22px; height: 22px; }
-.bottom-nav button[aria-pressed="true"] { color: var(--green); }
-.bottom-nav button[aria-pressed="true"] svg { stroke: var(--gold); }
+.bottom-nav svg { width: 26px; height: 26px; }
+.bottom-nav button { font-size: 0.78rem; font-weight: 800; }
+.bottom-nav button[aria-pressed="true"] {
+  color: var(--green-dark);
+  background: #E7F0EA;
+  border-radius: 12px;
+}
+.bottom-nav button[aria-pressed="true"] svg { stroke: var(--green); }
 .meer-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
 .meer-list button {
   text-align: left;
@@ -1114,7 +1167,7 @@ body.view-enter #roosters-view:not([hidden]) {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
-  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .delete-choices, .bottom-nav, #meer-overlay,
+  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .tool-btn, .delete-choices, .bottom-nav, .fab, #meer-overlay,
   #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here,
   #backup-banner, #undo-toast, #busy-pop, #busy-weeks, #busy-legend, .busy-dot, .person-tools, .bulk-tools, .bulk-filters { display: none !important; }
   body.print-summary main,
@@ -1581,8 +1634,8 @@ body.view-maand .busy-weeks { display: block; }
     </div>
     <div class="action-row">
       <button type="button" class="share-launch" id="btn-install" hidden>Installeer app</button>
-      <button type="button" class="share-launch" id="btn-share">Deel op WhatsApp</button>
-      <button type="button" class="share-launch" id="btn-print-list">Druk lys</button>
+      <button type="button" class="tool-btn" id="btn-share" aria-label="Deel op WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="12" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M9 11l5-3M9 13l5 3"/></svg><span>Deel</span></button>
+      <button type="button" class="tool-btn" id="btn-print-list" aria-label="Druk lys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="5" y="8" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg><span>Druk</span></button>
       <button type="button" class="share-launch" id="btn-term-sum">Kwartaalopsomming</button>
       <button type="button" class="share-launch" id="btn-import">Voer lys in</button>
       <button type="button" class="share-launch" id="btn-lees">Leesalleen</button>
@@ -1671,8 +1724,8 @@ body.view-maand .busy-weeks { display: block; }
       <div id="pane-organiseerders">
         <p class="coming-note">Vyf vaste groepe. Voeg self aktiwiteite by. Elke aktiwiteit het een organiseerder en personeel wat onder hom of haar werk.</p>
         <div class="person-tools">
-          <button type="button" class="share-launch" id="btn-org-print">Druk</button>
-          <button type="button" class="share-launch" id="btn-org-whatsapp">Deel op WhatsApp</button>
+          <button type="button" class="tool-btn" id="btn-org-print" aria-label="Druk organiseerders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="5" y="8" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg><span>Druk</span></button>
+          <button type="button" class="tool-btn" id="btn-org-whatsapp" aria-label="Deel organiseerders op WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="12" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M9 11l5-3M9 13l5 3"/></svg><span>Deel</span></button>
         </div>
         <p class="coming-note" id="org-status" role="status"></p>
         <div id="org-groups"></div>
@@ -1708,6 +1761,10 @@ body.view-maand .busy-weeks { display: block; }
         <p class="coming-note">Per kwartaal en graad. Dit verskyn op die kalender as Assessering, tel vir besige weke, en wys in Vir ouers. Versteek dit by Interne kategorieë as ouers dit nie moet sien nie.</p>
         <p class="coming-note edit-only">Grade by die skool</p>
         <div class="grade-picks edit-only" id="grade-picks"></div>
+        <div class="person-tools">
+          <button type="button" class="tool-btn" id="btn-assess-print" aria-label="Druk assesseringsprogram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="5" y="8" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg><span>Druk</span></button>
+          <button type="button" class="tool-btn" id="btn-assess-whatsapp" aria-label="Deel assesseringsprogram op WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="12" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M9 11l5-3M9 13l5 3"/></svg><span>Deel</span></button>
+        </div>
         <div class="pills" id="assess-terms"></div>
         <div class="pills" id="assess-grades"></div>
         <form class="staff-add plan-form" id="assess-form">
@@ -1722,14 +1779,14 @@ body.view-maand .busy-weeks { display: block; }
           <button type="button" class="btn-secondary" id="assess-cancel" hidden>Kanselleer</button>
         </form>
         <p class="coming-note" id="assess-status" role="status"></p>
-        <div class="person-tools">
-          <button type="button" class="share-launch" id="btn-assess-print">Druk</button>
-          <button type="button" class="share-launch" id="btn-assess-whatsapp">Deel op WhatsApp</button>
-        </div>
         <div id="assess-list"></div>
       </div>
       <div id="pane-eksamen" hidden>
         <p class="coming-note">Eksamensessies verskyn op die kalender as Eksamen en wys in Vir ouers. Jy kan die kategorie versteek by Interne kategorieë.</p>
+        <div class="person-tools">
+          <button type="button" class="tool-btn" id="btn-exam-print" aria-label="Druk eksamenrooster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="5" y="8" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg><span>Druk</span></button>
+          <button type="button" class="tool-btn" id="btn-exam-whatsapp" aria-label="Deel eksamenrooster op WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="12" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M9 11l5-3M9 13l5 3"/></svg><span>Deel</span></button>
+        </div>
         <div class="seg pane-switch" id="exam-views">
           <button type="button" data-exam-view="graad" aria-pressed="true">Per graad</button>
           <button type="button" data-exam-view="toesig" aria-pressed="false">Per toesighouer</button>
@@ -1754,14 +1811,14 @@ body.view-maand .busy-weeks { display: block; }
           <button type="button" class="btn-secondary" id="exam-cancel" hidden>Kanselleer</button>
         </form>
         <p class="coming-note" id="exam-status" role="status"></p>
-        <div class="person-tools">
-          <button type="button" class="share-launch" id="btn-exam-print">Druk</button>
-          <button type="button" class="share-launch" id="btn-exam-whatsapp">Deel op WhatsApp</button>
-        </div>
         <div id="exam-list"></div>
       </div>
       <div id="pane-dienste" hidden>
         <p class="coming-note">Dienste vir die weke van die 2027-kwartale. Tik self die diensnaam. Niks is vooraf ingevul nie. Dit wys by Hierdie week.</p>
+        <div class="person-tools">
+          <button type="button" class="tool-btn" id="btn-duty-print" aria-label="Druk diensrooster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="5" y="8" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg><span>Druk</span></button>
+          <button type="button" class="tool-btn" id="btn-duty-whatsapp" aria-label="Deel diensrooster op WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="12" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M9 11l5-3M9 13l5 3"/></svg><span>Deel</span></button>
+        </div>
         <div class="pills" id="duty-terms"></div>
         <label>Week<select id="duty-week"></select></label>
         <div class="seg pane-switch" id="duty-views">
@@ -1778,10 +1835,6 @@ body.view-maand .busy-weeks { display: block; }
           <button type="button" class="btn-secondary" id="duty-cancel" hidden>Kanselleer</button>
         </form>
         <p class="coming-note" id="duty-status" role="status"></p>
-        <div class="person-tools">
-          <button type="button" class="share-launch" id="btn-duty-print">Druk</button>
-          <button type="button" class="share-launch" id="btn-duty-whatsapp">Deel op WhatsApp</button>
-        </div>
         <div id="duty-list"></div>
       </div>
     </div>
@@ -1791,8 +1844,8 @@ body.view-maand .busy-weeks { display: block; }
         <select id="person-select"></select>
       </div>
       <div class="person-tools">
-        <button type="button" class="share-launch" id="btn-person-print">Druk</button>
-        <button type="button" class="share-launch" id="btn-person-whatsapp">Deel op WhatsApp</button>
+        <button type="button" class="tool-btn" id="btn-person-print" aria-label="Druk per persoon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="5" y="8" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg><span>Druk</span></button>
+        <button type="button" class="tool-btn" id="btn-person-whatsapp" aria-label="Deel per persoon op WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="12" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M9 11l5-3M9 13l5 3"/></svg><span>Deel</span></button>
       </div>
       <p class="coming-note" id="person-note"></p>
       <p class="coming-note" id="person-status" role="status"></p>
@@ -2153,6 +2206,9 @@ body.view-maand .busy-weeks { display: block; }
     </table>
   </section>
 
+  <button type="button" class="fab" id="fab-add" aria-label="Voeg by">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
   <nav class="bottom-nav" id="bottom-nav" aria-label="Hoofnavigasie">
     <button type="button" data-view="jaar" id="nav-kalender">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>
@@ -3025,6 +3081,7 @@ if ("serviceWorker" in navigator) {
     document.querySelectorAll("#view-switch button[data-view], #bottom-nav button[data-view], #meer-list button[data-view]").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-view") === state.view ? "true" : "false");
     });
+    updateFab();
     var meerBtn = document.getElementById("nav-meer");
     if (meerBtn) {
       var meerOn = state.view === "kwartaal" || state.view === "maand" || state.view === "persoon" || state.view === "grootmaat";
@@ -3669,6 +3726,55 @@ if ("serviceWorker" in navigator) {
   document.getElementById("meer-close").addEventListener("click", closeMeer);
   document.getElementById("meer-overlay").addEventListener("click", function (e) {
     if (e.target.id === "meer-overlay") closeMeer();
+  });
+  function updateFab() {
+    var fab = document.getElementById("fab-add");
+    if (!fab) return;
+    var fabLabel = "Voeg gebeurtenis by";
+    if (state.view === "roosters") {
+      fabLabel = state.roosterPane === "eksamen" ? "Voeg eksamen by" : (state.roosterPane === "dienste" ? "Voeg diens by" : "Voeg assessering by");
+    } else if (state.view === "personeel") {
+      fabLabel = state.personeelPane === "verjaarsdae" ? "Voeg personeel by" : "Voeg aktiwiteit by";
+    }
+    fab.setAttribute("aria-label", fabLabel);
+  }
+  function focusAdd(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    var field = el.querySelector("input, select, textarea");
+    if (field) field.focus();
+  }
+  function fabDate() {
+    var today = toISO(new Date());
+    if (today >= "2027-01-01" && today <= "2027-12-31") return today;
+    if (state.view === "maand") {
+      var m = state.month;
+      return "2027-" + (m < 10 ? "0" : "") + m + "-01";
+    }
+    return "2027-01-13";
+  }
+  document.getElementById("fab-add").addEventListener("click", function () {
+    if (READONLY) return;
+    if (state.view === "roosters") {
+      focusAdd(state.roosterPane === "eksamen" ? "exam-form" : (state.roosterPane === "dienste" ? "duty-form" : "assess-form"));
+      return;
+    }
+    if (state.view === "personeel") {
+      if (state.personeelPane === "verjaarsdae") { focusAdd("staff-add"); return; }
+      var buttons = document.querySelectorAll("#org-groups [data-add-activity]");
+      var target = buttons[0];
+      var best = -1;
+      for (var i = 0; i < buttons.length; i++) {
+        var r = buttons[i].getBoundingClientRect();
+        var vis = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+        if (vis > best) { best = vis; target = buttons[i]; }
+      }
+      if (target) target.click();
+      return;
+    }
+    openForm({ date: fabDate() });
   });
   document.getElementById("term-pills").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-term]");
@@ -5767,6 +5873,7 @@ if ("serviceWorker" in navigator) {
     if (!btn) return;
     state.personeelPane = btn.getAttribute("data-pane");
     renderPersoneel();
+    updateFab();
   });
   document.getElementById("hide-birthdays").addEventListener("change", function () {
     state.hideBirthdays = this.checked;
@@ -6244,6 +6351,7 @@ if ("serviceWorker" in navigator) {
     renderAssessments();
     renderExams();
     renderDuties();
+    updateFab();
   }
   function dateInTerm(iso, term) {
     var r = TERM_RANGES[term];
