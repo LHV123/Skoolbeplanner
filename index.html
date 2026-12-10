@@ -16,13 +16,14 @@
   --green: #1A4A3A;
   --green-dark: #12352A;
   --gold: #C4A035;
+  --gold-ink: #6E5410;
   --ink: #1C1C1C;
-  --muted: #4A4A4A;
+  --muted: #3F3F3F;
   --line: #C8CFC9;
-  --weekend: #ECECEC;
+  --weekend: #E6E2D8;
   --empty: #FAFAFA;
   --public: #B83A2E;
-  --holiday: #FFF0A8;
+  --holiday: #F3E7A4;
   --special: #F0A04A;
   --special-bg: #F8D7A8;
   --admin: #D7C6EA;
@@ -33,25 +34,33 @@
   --bg: #F3F0E8;
   --card: #FFFFFF;
   --danger: #B83A2E;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --space: 8px;
+  --shadow-sm: 0 1px 2px rgba(18, 53, 42, 0.08);
   --shadow: 0 8px 28px rgba(18, 53, 42, 0.18);
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bot: env(safe-area-inset-bottom, 0px);
+  --nav-h: 62px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html.lees-wait body { visibility: hidden; }
 [hidden] { display: none !important; }
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
   background: var(--bg);
   color: var(--ink);
-  line-height: 1.35;
+  line-height: 1.45;
   min-height: 100vh;
   padding-bottom: calc(16px + var(--safe-bot));
 }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
-h1, h2, h3 { margin: 0; font-weight: 700; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.01em; }
 
 /* Header */
 .top {
@@ -71,9 +80,10 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 }
 .brand { min-width: 0; }
 .brand h1 {
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
+  font-size: 1.2rem;
+  letter-spacing: 0.01em;
   line-height: 1.15;
+  font-weight: 700;
 }
 .brand p {
   margin: 2px 0 0;
@@ -111,11 +121,23 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   margin-right: 8px;
 }
 .slogan {
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: 0.8rem;
-  color: #E8D48A;
+  font-size: 0.86rem;
+  color: #F3E6B0;
   letter-spacing: 0.01em;
+}
+.term-now {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .brand .meta { font-size: 0.74rem; }
 @media (max-width: 700px) {
@@ -565,9 +587,11 @@ main { padding: 4px 10px 16px; }
 .month h2 {
   text-align: center;
   color: var(--green);
-  font-size: 0.95rem;
-  margin: 0 0 6px;
-  letter-spacing: 0.02em;
+  font-size: 1.2rem;
+  margin: 0 0 8px;
+  letter-spacing: 0.03em;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--gold);
 }
 .grid {
   display: grid;
@@ -637,14 +661,26 @@ button.wk:focus-visible { outline: 2px solid var(--gold); outline-offset: 0; }
 .cell.term2 { background: var(--term2); }
 .cell.term3 { background: var(--term3); }
 .cell.term4 { background: var(--term4); }
-.cell.weekend { background: var(--weekend); color: var(--muted); }
-.cell.holiday { background: var(--holiday); }
+.cell.weekend { background: var(--weekend); color: #4A463C; }
+.cell.holiday { background: var(--holiday); box-shadow: inset 0 0 0 1px rgba(138, 106, 18, 0.28); }
 .cell.public { background: var(--holiday); }
 .cell.public .num { color: var(--public); font-weight: 800; }
 .cell.special { background: var(--special-bg); }
 .cell.special .num { color: #8A4B00; font-weight: 800; }
 .cell.admin { background: var(--admin); }
 .cell.has-events { box-shadow: inset 0 -2px 0 var(--gold); }
+.cell.is-today { outline: 2px solid var(--green); outline-offset: -2px; z-index: 1; }
+.cell.is-today .num {
+  display: inline-flex;
+  align-self: flex-end;
+  min-width: 1.35rem;
+  justify-content: center;
+  background: var(--green);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 3px;
+}
+.view-maand .cell.is-today .num { align-self: flex-start; }
 .dots {
   display: flex;
   flex-wrap: wrap;
@@ -662,17 +698,23 @@ button.wk:focus-visible { outline: 2px solid var(--gold); outline-offset: 0; }
 .view-maand .cell .num { font-size: 0.85rem; }
 .view-maand .dots { display: none; }
 .view-maand .ev-labels { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
-.view-maand .ev-labels b {
+.view-maand .ev-labels b,
+.view-kwartaal .ev-labels b {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 650;
-  line-height: 1.15;
-  padding: 1px 3px;
-  border-radius: 3px;
+  line-height: 1.2;
+  padding: 2px 4px;
+  border-radius: 999px;
   color: #fff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+@media (max-width: 699px) {
+  .view-kwartaal .dots { display: none; }
+  .view-kwartaal .ev-labels { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+  .view-kwartaal .cell { min-height: 52px; text-align: left; }
 }
 .view-maand .more {
   font-size: 0.6rem;
@@ -816,7 +858,25 @@ button.wk:focus-visible { outline: 2px solid var(--gold); outline-offset: 0; }
   color: #fff;
   font-weight: 750;
 }
-.empty-msg { color: var(--muted); font-size: 0.85rem; margin: 4px 0 8px; }
+.empty-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 8px 0;
+  line-height: 1.4;
+}
+.empty-msg::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 3px var(--green);
+}
 .coming-note { color: var(--muted); font-size: 0.78rem; margin: 0 0 8px; }
 #coming h3 {
   font-size: 0.82rem;
@@ -974,7 +1034,79 @@ footer {
   font-size: 0.85rem;
   margin: 0 6px 6px 0;
 }
-.btn-quiet { font-size: 0.78rem; font-weight: 600; }
+.btn-quiet { font-size: 0.78rem; font-weight: 600; color: var(--green); background: transparent; border: 0; min-height: 36px; }
+.bottom-nav { display: none; }
+.bottom-nav button {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 2px;
+}
+.bottom-nav svg { width: 22px; height: 22px; }
+.bottom-nav button[aria-pressed="true"] { color: var(--green); }
+.bottom-nav button[aria-pressed="true"] svg { stroke: var(--gold); }
+.meer-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
+.meer-list button {
+  text-align: left;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--green);
+  font-weight: 700;
+  padding: 10px 12px;
+}
+.meer-list button[aria-pressed="true"] { background: var(--green); color: #fff; }
+@media (max-width: 799px) {
+  #view-switch { display: none; }
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(18, 53, 42, 0.06);
+    padding: 2px 2px calc(2px + var(--safe-bot));
+  }
+  body { padding-bottom: calc(var(--nav-h) + var(--safe-bot)); }
+  .undo-toast { bottom: calc(var(--nav-h) + 8px + var(--safe-bot)); }
+}
+@media (min-width: 800px) {
+  #view-switch { flex-wrap: nowrap; }
+  #view-switch button { font-size: 0.84rem; }
+}
+body.view-enter .events-panel,
+body.view-enter main,
+body.view-enter #personeel-view:not([hidden]),
+body.view-enter #roosters-view:not([hidden]) {
+  animation: view-in 200ms ease;
+}
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 
 /* Print */
 @media print {
@@ -982,7 +1114,7 @@ footer {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
-  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .delete-choices,
+  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .delete-choices, .bottom-nav, #meer-overlay,
   #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here,
   #backup-banner, #undo-toast, #busy-pop, #busy-weeks, #busy-legend, .busy-dot, .person-tools, .bulk-tools, .bulk-filters { display: none !important; }
   body.print-summary main,
@@ -1118,6 +1250,8 @@ footer {
   left: 12px;
   right: 12px;
   bottom: calc(12px + var(--safe-bot));
+  animation: toast-in 180ms ease;
+}
   margin: 0 auto;
   max-width: 440px;
   display: flex;
@@ -1410,9 +1544,9 @@ body.view-maand .busy-weeks { display: block; }
           <svg class="logo" viewBox="0 0 805 812" role="img" aria-label="Skoolbeplanner"><use href="#mark"></use></svg>
         </div>
         <div class="brand">
-          <h1>LAERSKOOL VAALWATER</h1>
+          <h1>Laerskool Vaalwater</h1>
           <p class="identity"><span class="app-name">Skoolbeplanner</span> <span class="slogan">Die hele jaar in een oogopslag.</span></p>
-          <p class="meta">Jaarbeplanner 2027<span class="place"> · Vaalwater, Limpopo</span></p>
+          <p class="term-now" id="term-now"></p>
         </div>
       </div>
       <div class="print-only print-year">2027</div>
@@ -2019,6 +2153,42 @@ body.view-maand .busy-weeks { display: block; }
     </table>
   </section>
 
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Hoofnavigasie">
+    <button type="button" data-view="jaar" id="nav-kalender">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>
+      <span>Kalender</span>
+    </button>
+    <button type="button" data-view="komende">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg>
+      <span>Komende</span>
+    </button>
+    <button type="button" data-view="roosters">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      <span>Roosters</span>
+    </button>
+    <button type="button" data-view="personeel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.4"/><path d="M4.5 18.5c.6-2.4 2.6-3.8 4.5-3.8s3.9 1.4 4.5 3.8M14 14.8c1.2-.4 2.4-.2 3.4.6 1 .8 1.5 1.9 1.6 3.1"/></svg>
+      <span>Personeel</span>
+    </button>
+    <button type="button" id="nav-meer" aria-haspopup="dialog" aria-controls="meer-overlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+      <span>Meer</span>
+    </button>
+  </nav>
+  <div class="overlay" id="meer-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="meer-title">
+      <div class="grab"></div>
+      <h2 id="meer-title">Meer</h2>
+      <div class="meer-list" id="meer-list">
+        <button type="button" data-view="kwartaal">Kwartaal</button>
+        <button type="button" data-view="maand">Maand</button>
+        <button type="button" data-view="persoon">Per persoon</button>
+        <button type="button" data-view="grootmaat">Grootmaat-wysig</button>
+      </div>
+      <button type="button" class="btn-secondary" id="meer-close">Maak toe</button>
+    </div>
+  </div>
+
   <div class="undo-toast" id="undo-toast" hidden role="status" aria-live="polite">
     <p id="undo-msg">Verandering gestoor.</p>
     <button type="button" id="btn-undo">Ongedaan maak</button>
@@ -2462,7 +2632,22 @@ if ("serviceWorker" in navigator) {
     }).join("");
   }
 
+  function termNowText() {
+    var today = toISO(new Date());
+    if (today < TERM_RANGES[1][0]) return "Vakansie · Kwartaal 1 begin " + formatDayMonth(TERM_RANGES[1][0]);
+    if (today > TERM_RANGES[4][1]) return "Vakansie";
+    var t = termFor(today);
+    var wk = WEEK_LOOKUP[today];
+    if (t && wk) return "Kwartaal " + t + " · Week " + wk.week;
+    var n;
+    for (n = 1; n <= 4; n++) {
+      if (today < TERM_RANGES[n][0]) return "Vakansie · Kwartaal " + n + " begin " + formatDayMonth(TERM_RANGES[n][0]);
+    }
+    return "Vakansie";
+  }
   function renderMeta() {
+    var now = document.getElementById("term-now");
+    if (now) now.textContent = termNowText();
     var el = document.getElementById("term-meta");
     if (state.view === "kwartaal") {
       var a = TERM_RANGES[state.term][0], b = TERM_RANGES[state.term][1];
@@ -2483,6 +2668,7 @@ if ("serviceWorker" in navigator) {
     var evs = dayItems(cell.iso);
     var bdays = birthdaysOn(cell.iso);
     var cls = "cell " + cell.cls + (evs.length ? " has-events" : "");
+    if (cell.iso === toISO(new Date())) cls += " is-today";
     var label = formatFull(cell.iso);
     if (bdays.length) {
       label += ". " + bdays.map(function (s) { return "Verjaarsdag: " + s.name; }).join(". ");
@@ -2836,14 +3022,24 @@ if ("serviceWorker" in navigator) {
     document.getElementById("term-pills").hidden = state.view !== "kwartaal";
     document.getElementById("month-nav").hidden = state.view !== "maand";
     document.getElementById("month-label").textContent = MONTHS_AF[state.month] + " 2027";
-    document.querySelectorAll("#view-switch button[data-view]").forEach(function (b) {
+    document.querySelectorAll("#view-switch button[data-view], #bottom-nav button[data-view], #meer-list button[data-view]").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-view") === state.view ? "true" : "false");
     });
+    var meerBtn = document.getElementById("nav-meer");
+    if (meerBtn) {
+      var meerOn = state.view === "kwartaal" || state.view === "maand" || state.view === "persoon" || state.view === "grootmaat";
+      meerBtn.setAttribute("aria-pressed", meerOn ? "true" : "false");
+    }
+    var viewChanged = state._paintedView && state._paintedView !== state.view;
+    state._paintedView = state.view;
     document.querySelectorAll("#term-pills button").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-term") === String(state.term) ? "true" : "false");
     });
     renderMeta();
     renderCalendar();
+    if (viewChanged && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      document.body.classList.add("view-enter");
+    }
     renderComing();
     renderEventsList();
     renderSearch();
@@ -3437,11 +3633,42 @@ if ("serviceWorker" in navigator) {
   });
 
   /* ---------- navigation ---------- */
+  function closeMeer() {
+    var meer = document.getElementById("meer-overlay");
+    if (!meer) return;
+    meer.classList.remove("open");
+    meer.hidden = true;
+  }
+  function chooseView(name) {
+    if (!name) return;
+    state.view = name;
+    closeMeer();
+    renderAll();
+  }
   document.getElementById("view-switch").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-view]");
     if (!btn) return;
-    state.view = btn.getAttribute("data-view");
-    renderAll();
+    chooseView(btn.getAttribute("data-view"));
+  });
+  document.getElementById("bottom-nav").addEventListener("click", function (e) {
+    if (e.target.closest("#nav-meer")) {
+      var meer = document.getElementById("meer-overlay");
+      meer.hidden = false;
+      meer.classList.add("open");
+      return;
+    }
+    var btn = e.target.closest("button[data-view]");
+    if (!btn) return;
+    chooseView(btn.getAttribute("data-view"));
+  });
+  document.getElementById("meer-list").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-view]");
+    if (!btn) return;
+    chooseView(btn.getAttribute("data-view"));
+  });
+  document.getElementById("meer-close").addEventListener("click", closeMeer);
+  document.getElementById("meer-overlay").addEventListener("click", function (e) {
+    if (e.target.id === "meer-overlay") closeMeer();
   });
   document.getElementById("term-pills").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-term]");
@@ -5346,7 +5573,7 @@ if ("serviceWorker" in navigator) {
       "<label>Organiseerder<input data-field=\"organiseerder\" list=\"staff-datalist\" value=\"" +
       escapeAttr(a.organiseerder) + "\" maxlength=\"80\"></label>" +
       "<p class=\"coming-note\">Personeel onder die organiseerder</p>" +
-      (people ? "<ul class=\"staff-list\">" + people + "</ul>" : "<p class=\"empty-msg\">Nog niemand nie.</p>") +
+      (people ? "<ul class=\"staff-list\">" + people + "</ul>" : "<p class=\"empty-msg\">Nog niemand nie. Tik 'n naam en Voeg by.</p>") +
       "<div class=\"member-add\">" +
       "<input data-field=\"new-member\" list=\"staff-datalist\" placeholder=\"Naam\" maxlength=\"80\" aria-label=\"Personeelnaam\">" +
       "<button type=\"button\" class=\"btn-secondary\" data-add-member>Voeg by</button></div>" +
@@ -5366,7 +5593,7 @@ if ("serviceWorker" in navigator) {
     document.getElementById("org-groups").innerHTML = ORG_GROUPS.map(function (g) {
       var cards = activitiesIn(g.id).map(activityCard).join("");
       return "<section class=\"org-group\"><h3>" + escapeHtml(g.label) + "</h3>" +
-        (cards || "<p class=\"empty-msg\">Nog geen aktiwiteite in hierdie groep nie.</p>") +
+        (cards || "<p class=\"empty-msg\">Nog geen aktiwiteite in hierdie groep nie. Tik Voeg aktiwiteit by.</p>") +
         "<button type=\"button\" class=\"btn-secondary\" data-add-activity=\"" + g.id + "\">Voeg aktiwiteit by</button></section>";
     }).join("");
     document.getElementById("staff-list").innerHTML = state.staff.length ? (function () {
@@ -5408,7 +5635,7 @@ if ("serviceWorker" in navigator) {
         }
       });
       return html;
-    })() : "<p class=\"empty-msg\">Nog geen personeel nie.</p>";
+    })() : "<p class=\"empty-msg\">Nog geen personeel nie. Voeg 'n naam en, as jy wil, 'n verjaarsdag by.</p>";
   }
   function findStaff(id) {
     for (var i = 0; i < state.staff.length; i++) if (state.staff[i].id === id) return state.staff[i];
@@ -5964,7 +6191,7 @@ if ("serviceWorker" in navigator) {
       return "<div class=\"staff-row\"><span class=\"staff-name\"><strong>" + escapeHtml(gradeLabel(x.grade) + " · " + x.subject) +
         "</strong><br>" + escapeHtml(formatDayMonth(x.date) + " · " + x.start + "–" + x.end + place) + whoLine + "</span>" +
         rowActions("data-exam-edit", "data-exam-del", x.id) + "</div>";
-    }).join("") : "<p class=\"empty-msg\">Nog geen eksamensessies nie.</p>";
+    }).join("") : "<p class=\"empty-msg\">Nog geen eksamensessies nie. Vul die vorm hierbo in.</p>";
   }
   function ensureDutyWeek() {
     var weeks = ALL_WEEKS[state.dutyTerm] || [];
