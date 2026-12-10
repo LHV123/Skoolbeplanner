@@ -240,6 +240,8 @@ body.readonly #view-grootmaat,
 body.readonly #day-pop-add,
 body.readonly #staff-add,
 body.readonly .plan-form,
+body.readonly .edit-only,
+body.readonly #backup-banner,
 body.readonly .btn-danger,
 body.readonly [data-delete-staff],
 body.readonly [data-edit-staff],
@@ -1570,8 +1572,8 @@ body.view-maand .busy-weeks { display: block; }
       </div>
       <div id="pane-assesserings">
         <p class="coming-note">Per kwartaal en graad. Dit verskyn op die kalender as Assessering, tel vir besige weke, en wys in Vir ouers. Versteek dit by Interne kategorieë as ouers dit nie moet sien nie.</p>
-        <p class="coming-note">Grade by die skool</p>
-        <div class="grade-picks" id="grade-picks"></div>
+        <p class="coming-note edit-only">Grade by die skool</p>
+        <div class="grade-picks edit-only" id="grade-picks"></div>
         <div class="pills" id="assess-terms"></div>
         <div class="pills" id="assess-grades"></div>
         <form class="staff-add plan-form" id="assess-form">
@@ -4738,6 +4740,7 @@ if ("serviceWorker" in navigator) {
   function renderBackupBanner() {
     var el = document.getElementById("backup-banner");
     if (!el) return;
+    if (READONLY) { el.hidden = true; return; }
     var due = state.events.length > 0 && daysAgo(lsGet(BACKUP_AT_KEY)) >= 7 && daysAgo(lsGet(BACKUP_SNOOZE_KEY)) >= 7;
     el.hidden = !due;
   }
@@ -6447,9 +6450,14 @@ if ("serviceWorker" in navigator) {
     document.getElementById("btn-lees-copy").hidden = true;
     leesHint();
     leesOverlay.hidden = false;
+    leesOverlay.classList.add("open");
   });
-  document.getElementById("btn-lees-close").addEventListener("click", function () { leesOverlay.hidden = true; });
-  leesOverlay.addEventListener("click", function (e) { if (e.target === leesOverlay) leesOverlay.hidden = true; });
+  function closeLees() {
+    leesOverlay.classList.remove("open");
+    leesOverlay.hidden = true;
+  }
+  document.getElementById("btn-lees-close").addEventListener("click", closeLees);
+  leesOverlay.addEventListener("click", function (e) { if (e.target === leesOverlay) closeLees(); });
   document.getElementById("lees-mode").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-lees]");
     if (!btn) return;
