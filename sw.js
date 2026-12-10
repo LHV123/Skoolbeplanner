@@ -1,5 +1,5 @@
 /* Bump CACHE_VERSION when a new version is deployed. */
-var CACHE_VERSION = "v9";
+var CACHE_VERSION = "v10";
 var CACHE_NAME = "skoolbeplanner-" + CACHE_VERSION;
 var ASSETS = [
   "./",
