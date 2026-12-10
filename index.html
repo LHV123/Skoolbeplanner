@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>if ((location.hash || "").indexOf("#lees=") === 0) document.documentElement.classList.add("lees-wait");</script>
 <title>Skoolbeplanner — Die hele jaar in een oogopslag.</title>
 <meta name="description" content="Skoolbeplanner vir Laerskool Vaalwater. Die hele jaar in een oogopslag.">
 <style>
@@ -38,6 +39,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+html.lees-wait body { visibility: hidden; }
 [hidden] { display: none !important; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -209,7 +211,58 @@ body.view-personeel #cat-filter,
 body.view-personeel .internal-box,
 body.view-personeel #coming,
 body.view-personeel #event-list,
-body.view-personeel #search-results { display: none !important; }
+body.view-personeel #search-results,
+body.view-roosters #term-pills,
+body.view-roosters #month-nav,
+body.view-roosters main,
+body.view-roosters .legend,
+body.view-roosters .term-meta,
+body.view-roosters #busy-legend,
+body.view-roosters #busy-weeks,
+body.view-roosters #search,
+body.view-roosters #cat-filter,
+body.view-roosters .internal-box,
+body.view-roosters #coming,
+body.view-roosters #event-list,
+body.view-roosters #search-results { display: none !important; }
+.lees-banner { margin: 0; padding: 8px 12px; background: #F3E2A0; color: #3a2a00; font-size: 0.85rem; line-height: 1.35; }
+.lees-banner strong { color: var(--green-dark); }
+.week-duties { margin-top: 8px; }
+.week-duties h3 { font-size: 0.92rem; color: var(--green); margin: 0 0 4px; }
+.duty-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.grade-picks { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; }
+.grade-picks label { font-size: 0.82rem; font-weight: 650; }
+body.readonly #btn-import,
+body.readonly #btn-backup,
+body.readonly #btn-lees,
+body.readonly #btn-install,
+body.readonly #view-grootmaat,
+body.readonly #day-pop-add,
+body.readonly #staff-add,
+body.readonly .plan-form,
+body.readonly .edit-only,
+body.readonly #backup-banner,
+body.readonly .btn-danger,
+body.readonly [data-delete-staff],
+body.readonly [data-edit-staff],
+body.readonly [data-delete-act],
+body.readonly [data-add-activity],
+body.readonly [data-add-member],
+body.readonly [data-drop-member],
+body.readonly [data-edit-member],
+body.readonly [data-assess-edit],
+body.readonly [data-assess-del],
+body.readonly [data-exam-edit],
+body.readonly [data-exam-del],
+body.readonly [data-duty-edit],
+body.readonly [data-duty-del],
+body.readonly .bulk-tools,
+body.readonly .tick,
+body.readonly .onthou-set { display: none !important; }
+body.ouers-lees #view-personeel,
+body.ouers-lees #view-grootmaat,
+body.ouers-lees [data-rooster="dienste"],
+body.ouers-lees .invigilator { display: none !important; }
 .cake { font-size: 0.72rem; line-height: 1; }
 .view-maand .ev-labels b.bday-label {
   background: #C4A035;
@@ -1014,9 +1067,14 @@ footer {
   .logo-badge { width: 28px; height: 28px; border-radius: 50%; }
   .logo { width: 28px; height: 28px; }
   #personeel-view { display: none !important; }
-  body.print-list #org-sheet { display: none !important; }
-  body.print-org #print-sheet { display: none !important; }
+  body.print-list #org-sheet,
+  body.print-list #plan-sheet { display: none !important; }
+  body.print-org #print-sheet,
+  body.print-org #plan-sheet { display: none !important; }
   body.print-org #org-sheet { display: block !important; }
+  body.print-plan #print-sheet,
+  body.print-plan #org-sheet { display: none !important; }
+  body.print-plan #plan-sheet { display: block !important; }
   .brand h1 { font-size: 11pt; }
   .app-name { font-size: 8pt; letter-spacing: 0.08em; }
   .slogan { font-size: 8pt; }
@@ -1365,6 +1423,7 @@ body.view-maand .busy-weeks { display: block; }
       </div>
     </div>
   </header>
+  <div id="lees-banner" class="lees-banner" hidden></div>
 
   <div class="backup-banner" id="backup-banner" hidden>
     <p class="ttl">Laai rugsteun af?</p>
@@ -1384,6 +1443,7 @@ body.view-maand .busy-weeks { display: block; }
       <button type="button" id="view-persoon" data-view="persoon" aria-pressed="false">Persoon</button>
       <button type="button" id="view-grootmaat" data-view="grootmaat" aria-pressed="false">Grootmaat</button>
       <button type="button" id="view-personeel" data-view="personeel" aria-pressed="false">Personeel</button>
+      <button type="button" id="view-roosters" data-view="roosters" aria-pressed="false">Roosters</button>
     </div>
     <div class="action-row">
       <button type="button" class="share-launch" id="btn-install" hidden>Installeer app</button>
@@ -1391,6 +1451,7 @@ body.view-maand .busy-weeks { display: block; }
       <button type="button" class="share-launch" id="btn-print-list">Druk lys</button>
       <button type="button" class="share-launch" id="btn-term-sum">Kwartaalopsomming</button>
       <button type="button" class="share-launch" id="btn-import">Voer lys in</button>
+      <button type="button" class="share-launch" id="btn-lees">Leesalleen</button>
     </div>
     <button type="button" class="share-launch" id="btn-term-here">Kwartaalopsomming</button>
     <div class="pills" id="term-pills" hidden>
@@ -1457,6 +1518,7 @@ body.view-maand .busy-weeks { display: block; }
         <h3>Hierdie week</h3>
         <p class="coming-note" id="week-note"></p>
         <div id="week-list"></div>
+        <div id="week-duties" class="week-duties"></div>
       </div>
       <p class="coming-note" id="coming-note"></p>
       <h3>Volgende 7 dae</h3>
@@ -1500,6 +1562,93 @@ body.view-maand .busy-weeks { display: block; }
         </div>
         <p class="coming-note" id="staff-status" role="status"></p>
         <div id="staff-list"></div>
+      </div>
+    </div>
+    <div id="roosters-view" hidden>
+      <div class="seg pane-switch" id="rooster-tabs" role="tablist" aria-label="Roosters">
+        <button type="button" data-rooster="assesserings" aria-pressed="true">Assesserings</button>
+        <button type="button" data-rooster="eksamen" aria-pressed="false">Eksamen</button>
+        <button type="button" data-rooster="dienste" aria-pressed="false">Dienste</button>
+      </div>
+      <div id="pane-assesserings">
+        <p class="coming-note">Per kwartaal en graad. Dit verskyn op die kalender as Assessering, tel vir besige weke, en wys in Vir ouers. Versteek dit by Interne kategorieë as ouers dit nie moet sien nie.</p>
+        <p class="coming-note edit-only">Grade by die skool</p>
+        <div class="grade-picks edit-only" id="grade-picks"></div>
+        <div class="pills" id="assess-terms"></div>
+        <div class="pills" id="assess-grades"></div>
+        <form class="staff-add plan-form" id="assess-form">
+          <label>Vak<input type="text" id="assess-subject" maxlength="80" placeholder="bv. Wiskunde" required></label>
+          <label>Tipe of naam<input type="text" id="assess-kind" maxlength="80" placeholder="bv. Toets of projek" required></label>
+          <div class="row2">
+            <label>Graad<select id="assess-grade"></select></label>
+            <label>Datum<input type="date" id="assess-date" min="2027-01-01" max="2027-12-31" required></label>
+          </div>
+          <label>Nota (opsioneel)<input type="text" id="assess-notes" maxlength="200"></label>
+          <button type="submit" class="btn-primary" id="assess-save">Voeg by</button>
+          <button type="button" class="btn-secondary" id="assess-cancel" hidden>Kanselleer</button>
+        </form>
+        <p class="coming-note" id="assess-status" role="status"></p>
+        <div class="person-tools">
+          <button type="button" class="share-launch" id="btn-assess-print">Druk</button>
+          <button type="button" class="share-launch" id="btn-assess-whatsapp">Deel op WhatsApp</button>
+        </div>
+        <div id="assess-list"></div>
+      </div>
+      <div id="pane-eksamen" hidden>
+        <p class="coming-note">Eksamensessies verskyn op die kalender as Eksamen en wys in Vir ouers. Jy kan die kategorie versteek by Interne kategorieë.</p>
+        <div class="seg pane-switch" id="exam-views">
+          <button type="button" data-exam-view="graad" aria-pressed="true">Per graad</button>
+          <button type="button" data-exam-view="toesig" aria-pressed="false">Per toesighouer</button>
+        </div>
+        <div class="pills" id="exam-grades"></div>
+        <label class="invigilator" id="exam-who-wrap">Toesighouer
+          <select id="exam-who"><option value="">Almal</option></select>
+        </label>
+        <form class="staff-add plan-form" id="exam-form">
+          <div class="row2">
+            <label>Datum<input type="date" id="exam-date" min="2027-01-01" max="2027-12-31" required></label>
+            <label>Graad<select id="exam-grade"></select></label>
+          </div>
+          <label>Vak<input type="text" id="exam-subject" maxlength="80" placeholder="bv. Afrikaans" required></label>
+          <div class="row2">
+            <label>Begin<input type="time" id="exam-start" required></label>
+            <label>Einde<input type="time" id="exam-end" required></label>
+          </div>
+          <label>Plek (opsioneel)<input type="text" id="exam-venue" maxlength="80" placeholder="bv. Saal"></label>
+          <label class="invigilator">Toesighouer<input type="text" id="exam-invigilator" list="staff-datalist" maxlength="80" placeholder="Kies uit personeel"></label>
+          <button type="submit" class="btn-primary" id="exam-save">Voeg by</button>
+          <button type="button" class="btn-secondary" id="exam-cancel" hidden>Kanselleer</button>
+        </form>
+        <p class="coming-note" id="exam-status" role="status"></p>
+        <div class="person-tools">
+          <button type="button" class="share-launch" id="btn-exam-print">Druk</button>
+          <button type="button" class="share-launch" id="btn-exam-whatsapp">Deel op WhatsApp</button>
+        </div>
+        <div id="exam-list"></div>
+      </div>
+      <div id="pane-dienste" hidden>
+        <p class="coming-note">Dienste vir die weke van die 2027-kwartale. Tik self die diensnaam. Niks is vooraf ingevul nie. Dit wys by Hierdie week.</p>
+        <div class="pills" id="duty-terms"></div>
+        <label>Week<select id="duty-week"></select></label>
+        <div class="seg pane-switch" id="duty-views">
+          <button type="button" data-duty-view="week" aria-pressed="true">Week</button>
+          <button type="button" data-duty-view="persoon" aria-pressed="false">Per persoon</button>
+        </div>
+        <label id="duty-person-wrap" hidden>Persoon
+          <select id="duty-person"></select>
+        </label>
+        <form class="staff-add plan-form" id="duty-form">
+          <label>Diens<input type="text" id="duty-name" maxlength="80" placeholder="bv. Pouse of hek" required></label>
+          <label>Personeel<input type="text" id="duty-staff" list="staff-datalist" maxlength="80" placeholder="Kies uit personeel" required></label>
+          <button type="submit" class="btn-primary" id="duty-save">Voeg by</button>
+          <button type="button" class="btn-secondary" id="duty-cancel" hidden>Kanselleer</button>
+        </form>
+        <p class="coming-note" id="duty-status" role="status"></p>
+        <div class="person-tools">
+          <button type="button" class="share-launch" id="btn-duty-print">Druk</button>
+          <button type="button" class="share-launch" id="btn-duty-whatsapp">Deel op WhatsApp</button>
+        </div>
+        <div id="duty-list"></div>
       </div>
     </div>
     <div id="person-view" hidden>
@@ -1562,6 +1711,21 @@ body.view-maand .busy-weeks { display: block; }
         <div class="field">
           <label for="event-cat">Kategorie</label>
           <select id="event-cat"></select>
+        </div>
+        <div class="field" id="meeting-field" hidden>
+          <label for="event-meet">Vergaderingtipe</label>
+          <select id="event-meet">
+            <option value="personeel">Personeel</option>
+            <option value="sbl">SBL</option>
+            <option value="ouers">Ouers</option>
+            <option value="sbs">SBS/SMT</option>
+            <option value="ander">Ander</option>
+          </select>
+          <p class="coming-note">Ouers-vergaderings wys in Vir ouers. Personeel, SBL, SBS/SMT en Ander bly versteek.</p>
+        </div>
+        <div class="field" id="target-field" hidden>
+          <label for="event-target">Teiken (opsioneel)</label>
+          <input type="text" id="event-target" maxlength="80" placeholder="bv. R5 000 of 200 beskuit">
         </div>
         <div class="row2">
           <div class="field">
@@ -1672,6 +1836,25 @@ body.view-maand .busy-weeks { display: block; }
       <button type="button" class="btn-secondary" id="btn-share-copy">Kopieer teks</button>
       <button type="button" class="btn-secondary" id="btn-share-close">Maak toe</button>
       <p class="hint" id="share-status" role="status"></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="lees-overlay" hidden>
+    <div class="sheet backup-body" role="dialog" aria-modal="true" aria-labelledby="lees-title">
+      <div class="grab"></div>
+      <h2 id="lees-title">Leesalleen-kiekie</h2>
+      <p class="hint">Dit is 'n kiekie van die beplanner soos dit nou is. Dit werk sonder 'n bediener. Nadat jy iets verander, moet jy dit weer deel — die ou skakel of lêer bly soos dit was.</p>
+      <div class="seg" id="lees-mode" role="tablist" aria-label="Gehoor">
+        <button type="button" data-lees="personeel" aria-pressed="true">Personeel</button>
+        <button type="button" data-lees="ouers" aria-pressed="false">Ouers</button>
+      </div>
+      <p class="hint" id="lees-hint">Personeel sien alles. Ouers sien net Vir ouers: geen verjaarsdae, geen personeel- of bestuurvergaderings, geen dienste en geen toesighouers nie.</p>
+      <button type="button" class="btn-primary" id="btn-lees-link">Maak skakel</button>
+      <button type="button" class="btn-secondary" id="btn-lees-file">Laai bladsy af</button>
+      <textarea id="lees-url" readonly hidden aria-label="Leesalleen-skakel"></textarea>
+      <button type="button" class="btn-secondary" id="btn-lees-copy" hidden>Kopieer skakel</button>
+      <p class="hint" id="lees-status" role="status"></p>
+      <button type="button" class="btn-secondary" id="btn-lees-close">Maak toe</button>
     </div>
   </div>
 
@@ -1799,6 +1982,21 @@ body.view-maand .busy-weeks { display: block; }
       <tbody id="print-sheet-body"></tbody>
     </table>
   </section>
+  <section class="print-sheet" id="plan-sheet" hidden>
+    <div class="doc-brand">
+      <svg class="logo" viewBox="0 0 805 812" aria-hidden="true"><use href="#mark"></use></svg>
+      <div>
+        <h1>Laerskool Vaalwater</h1>
+        <p class="doc-slogan">Skoolbeplanner · <em>Die hele jaar in een oogopslag.</em></p>
+      </div>
+    </div>
+    <h2 id="plan-sheet-title"></h2>
+    <p id="plan-sheet-sub" class="coming-note"></p>
+    <table>
+      <thead id="plan-sheet-head"></thead>
+      <tbody id="plan-sheet-body"></tbody>
+    </table>
+  </section>
   <section class="print-sheet" id="org-sheet" hidden>
     <div class="doc-brand">
       <svg class="logo" viewBox="0 0 805 812" aria-hidden="true"><use href="#mark"></use></svg>
@@ -1879,8 +2077,9 @@ if ("serviceWorker" in navigator) {
     { id: "sport", label: "Sport", color: "#2E7D6F" },
     { id: "kultuur", label: "Kultuur", color: "#6B4C9A" },
     { id: "bemarking", label: "Bemarking", color: "#9A3412" },
-    { id: "vergaderings", label: "Vergaderings", color: "#2F5D8A" },
+    { id: "vergaderings", label: "Vergadering", color: "#2F5D8A" },
     { id: "assessering", label: "Assessering", color: "#C4A035" },
+    { id: "eksamen", label: "Eksamen", color: "#9F1239" },
     { id: "ouer-aande", label: "Ouer-aande", color: "#A45B4C" },
     { id: "ander", label: "Ander", color: "#5C6B57" },
     { id: "fondsinsameling", label: "Fondsinsameling", color: "#7A5614" },
@@ -1903,6 +2102,18 @@ if ("serviceWorker" in navigator) {
   var STAFF_KEY = "lvw-planner-2027-staff";
   var ACTIVITY_KEY = "lvw-planner-2027-activities";
   var HIDE_BDAY_KEY = "lvw-planner-2027-hide-birthdays";
+  var ASSESS_KEY = "lvw-planner-2027-assessments";
+  var EXAM_KEY = "lvw-planner-2027-exams";
+  var DUTY_KEY = "lvw-planner-2027-duties";
+  var GRADE_KEY = "lvw-planner-2027-grades";
+  var GRADES = [
+    { id: "R", label: "Gr R" },
+    { id: "1", label: "Gr 1" }, { id: "2", label: "Gr 2" }, { id: "3", label: "Gr 3" },
+    { id: "4", label: "Gr 4" }, { id: "5", label: "Gr 5" }, { id: "6", label: "Gr 6" },
+    { id: "7", label: "Gr 7" }
+  ];
+  var MEETING_TYPES = { personeel: "Personeel", sbl: "SBL", ouers: "Ouers", sbs: "SBS/SMT", ander: "Ander" };
+  var READONLY = window.__LEESALLEEN || null;
   var ORG_GROUPS = [
     { id: "sport", label: "Sport" },
     { id: "kultuur", label: "Kultuur" },
@@ -1930,6 +2141,7 @@ if ("serviceWorker" in navigator) {
     }
   }
   function saveInternal() {
+    if (READONLY) return;
     localStorage.setItem(INTERNAL_KEY, JSON.stringify(Object.keys(state.internal)));
   }
 
@@ -2111,6 +2323,8 @@ if ("serviceWorker" in navigator) {
     if (!e.verantwoordelik) e.verantwoordelik = "";
     if (!e.seriesId) e.seriesId = "";
     e.done = !!e.done;
+    e.meetingType = MEETING_TYPES[e.meetingType] ? e.meetingType : "";
+    e.target = e.target ? String(e.target).trim() : "";
     if (!CAT_MAP[e.category]) e.category = "ander";
     return e;
   }
@@ -2134,6 +2348,7 @@ if ("serviceWorker" in navigator) {
     }
   }
   function saveEvents(list) {
+    if (READONLY) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   }
   function newId() {
@@ -2177,14 +2392,32 @@ if ("serviceWorker" in navigator) {
     staff: loadStaff(),
     activities: loadActivities(),
     hideBirthdays: loadHideBirthdays(),
-    personeelPane: "organiseerders"
+    personeelPane: "organiseerders",
+    assessments: [],
+    exams: [],
+    duties: [],
+    grades: [],
+    roosterPane: "assesserings",
+    assessTerm: 1,
+    assessGrade: "alle",
+    editingAssessment: "",
+    examView: "graad",
+    examGrade: "alle",
+    examWho: "",
+    editingExam: "",
+    dutyTerm: 1,
+    dutyWeek: "",
+    dutyView: "week",
+    dutyPerson: "",
+    editingDuty: "",
+    leesMode: "personeel"
   };
 
   /* ---------- render ---------- */
   function monthsForView() {
     if (state.view === "jaar") return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     if (state.view === "kwartaal") return TERM_MONTHS[state.term].slice();
-    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel") return [];
+    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel" || state.view === "roosters") return [];
     return [state.month];
   }
 
@@ -2247,10 +2480,7 @@ if ("serviceWorker" in navigator) {
     if (!cell.inMonth) {
       return "<div class=\"cell out\" aria-hidden=\"true\"><span class=\"num\">" + cell.day + "</span></div>";
     }
-    var evs = eventsOn(cell.iso);
-    if (state.catFilter !== "alle") {
-      evs = evs.filter(function (e) { return e.category === state.catFilter; });
-    }
+    var evs = dayItems(cell.iso);
     var bdays = birthdaysOn(cell.iso);
     var cls = "cell " + cell.cls + (evs.length ? " has-events" : "");
     var label = formatFull(cell.iso);
@@ -2262,7 +2492,9 @@ if ("serviceWorker" in navigator) {
     }).join("");
     if (bdays.length) dots += "<span class=\"cake\" aria-hidden=\"true\">🎂</span>";
     var labels = evs.slice(0, 3).map(function (e) {
-      return "<b class=\"" + (e.done ? "done" : "") + "\" style=\"background:" + catOf(e).color + "\">" + escapeHtml(e.name) + "</b>";
+      var cat = catOf(e);
+      var ink = cat.color.toLowerCase() === "#c4a035" ? "#3a2a00" : "#fff";
+      return "<b class=\"" + (e.done ? "done" : "") + "\" style=\"background:" + cat.color + ";color:" + ink + "\">" + escapeHtml(e.name) + "</b>";
     }).join("");
     labels += bdays.slice(0, 2).map(function (s) {
       return "<b class=\"bday-label\">🎂 " + escapeHtml("Verjaarsdag: " + s.name) + "</b>";
@@ -2279,7 +2511,8 @@ if ("serviceWorker" in navigator) {
     if (typeof hideBusyPop === "function") hideBusyPop();
     var root = document.getElementById("calendar");
     root.className = "months view-" + state.view;
-    document.body.className = "view-" + state.view;
+    document.body.className = "view-" + state.view + (READONLY ? " readonly" : "") +
+      (READONLY && READONLY.mode === "ouers" ? " ouers-lees" : "");
     var months = monthsForView();
     var showBusy = state.view === "jaar" || state.view === "maand";
     root.innerHTML = months.map(function (m) {
@@ -2315,6 +2548,8 @@ if ("serviceWorker" in navigator) {
   }
   function eventMeta(e) {
     var bits = [catOf(e).label];
+    if (e.meetingType && MEETING_TYPES[e.meetingType]) bits.push(MEETING_TYPES[e.meetingType]);
+    if (e.target) bits.push(e.target);
     if (e.time) bits.push(e.time);
     if (e.venue) bits.push(e.venue);
     if (e.verantwoordelik) bits.push(e.verantwoordelik);
@@ -2367,7 +2602,8 @@ if ("serviceWorker" in navigator) {
     var bits = dateBits(e);
     var sub = placeLine(e);
     var notes = e.notes ? "<span class=\"sub\">" + escapeHtml(e.notes) + "</span>" : "";
-    return "<button type=\"button\" class=\"ev-item" + (e.done ? " done" : "") + "\" data-edit=\"" + escapeAttr(e.id) + "\" style=\"border-left-color:" + cat.color + "\">" +
+    var editAttr = e.synthetic ? " data-plan=\"" + escapeAttr(e.plan || "") + "\"" : " data-edit=\"" + escapeAttr(e.id) + "\"";
+    return "<button type=\"button\" class=\"ev-item" + (e.done ? " done" : "") + "\"" + editAttr + " style=\"border-left-color:" + cat.color + "\">" +
       "<span class=\"ev-date\"><span class=\"dow\">" + escapeHtml(bits.dow) + "</span>" +
       "<span class=\"num\">" + escapeHtml(bits.num) + "</span>" +
       "<span class=\"mon\">" + escapeHtml(bits.mon) + "</span></span>" +
@@ -2405,7 +2641,7 @@ if ("serviceWorker" in navigator) {
     return state.catFilter === "alle" || e.category === state.catFilter;
   }
   function eventsOverlapping(start, end) {
-    return sortEvents(state.events.filter(function (ev) {
+    return sortEvents(combinedEvents(false).filter(function (ev) {
       if (!eventPassesFilter(ev)) return false;
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= end && evEnd >= start;
@@ -2446,10 +2682,10 @@ if ("serviceWorker" in navigator) {
 
   function renderEventsList() {
     var list = document.getElementById("event-list");
-    var evs = sortEvents(state.events.filter(eventPassesFilter));
+    var evs = sortEvents(combinedEvents(false).filter(eventPassesFilter));
     if (!evs.length) {
       list.innerHTML = "<p class=\"empty-msg\">" +
-        (state.events.length ? "Geen gebeure in hierdie kategorie nie." :
+        (combinedEvents(false).length ? "Geen gebeure in hierdie kategorie nie." :
           "Nog geen gebeure nie. Tik op 'n datum om een by te voeg.") + "</p>";
       renderAgenda(sortEvents(birthdayAgendaItems()));
       return;
@@ -2476,7 +2712,7 @@ if ("serviceWorker" in navigator) {
   function renderWeek() {
     var w = weekBounds();
     document.getElementById("week-note").textContent = formatRange(w.start, w.end);
-    var evs = sortEvents(state.events.filter(function (ev) {
+    var evs = sortEvents(combinedEvents(false).filter(function (ev) {
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= w.end && evEnd >= w.start;
     }));
@@ -2493,16 +2729,18 @@ if ("serviceWorker" in navigator) {
     items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
     if (!items.length) {
       el.innerHTML = "<p class=\"empty-msg\">Geen gebeure hierdie week nie.</p>";
+      renderWeekDuties(w);
       return;
     }
     el.innerHTML = items.map(function (item) { return item.html; }).join("");
+    renderWeekDuties(w);
   }
   function eventHay(e) {
     return [e.name, e.venue, e.verantwoordelik, e.notes, catOf(e).label].join(" ").toLowerCase();
   }
   function renderSearch() {
     var box = document.getElementById("search-results");
-    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel") {
+    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel" || state.view === "roosters") {
       box.hidden = true;
       return;
     }
@@ -2513,7 +2751,7 @@ if ("serviceWorker" in navigator) {
     document.getElementById("coming").hidden = true;
     document.getElementById("event-list").hidden = true;
     document.getElementById("events-heading").textContent = "Resultate";
-    var evs = sortEvents(state.events.filter(function (e) { return eventHay(e).indexOf(q) !== -1; }));
+    var evs = sortEvents(combinedEvents(false).filter(function (e) { return eventHay(e).indexOf(q) !== -1; }));
     if (!evs.length) {
       box.innerHTML = "<p class=\"empty-msg\">Geen passende gebeure nie.</p>";
       return;
@@ -2575,21 +2813,25 @@ if ("serviceWorker" in navigator) {
     var person = state.view === "persoon";
     var bulk = state.view === "grootmaat";
     var personeel = state.view === "personeel";
+    var roosters = state.view === "roosters";
     var listView = state.view === "jaar" || state.view === "kwartaal" || state.view === "maand";
     document.getElementById("coming").hidden = !coming;
     document.getElementById("event-list").hidden = !listView;
     document.getElementById("person-view").hidden = !person;
     document.getElementById("bulk-view").hidden = !bulk;
     document.getElementById("personeel-view").hidden = !personeel;
-    document.getElementById("search").hidden = person || bulk || personeel;
-    document.getElementById("cat-filter").hidden = person || bulk || personeel;
+    var roosterView = document.getElementById("roosters-view");
+    if (roosterView) roosterView.hidden = !roosters;
+    document.getElementById("search").hidden = person || bulk || personeel || roosters;
+    document.getElementById("cat-filter").hidden = person || bulk || personeel || roosters;
     var internalBox = document.querySelector(".internal-box");
-    if (internalBox) internalBox.hidden = person || bulk || personeel;
+    if (internalBox) internalBox.hidden = person || bulk || personeel || roosters;
     var heading = "Gebeure";
     if (coming) heading = "Komende";
     else if (person) heading = "Per persoon";
     else if (bulk) heading = "Grootmaat-wysig";
     else if (personeel) heading = "Personeel";
+    else if (roosters) heading = "Roosters";
     document.getElementById("events-heading").textContent = heading;
     document.getElementById("term-pills").hidden = state.view !== "kwartaal";
     document.getElementById("month-nav").hidden = state.view !== "maand";
@@ -2613,6 +2855,7 @@ if ("serviceWorker" in navigator) {
     if (person) renderPerson();
     if (bulk) renderBulk();
     if (personeel) renderPersoneel();
+    if (roosters) renderRoosters();
   }
 
   function escapeHtml(s) {
@@ -2703,6 +2946,9 @@ if ("serviceWorker" in navigator) {
       overlappingOthers(start, end, exceptId).forEach(function (ev) {
         add("Daar is reeds '" + ev.name + "' op " + formatDayMonth(ev.date));
       });
+      planEvents().forEach(function (ev) {
+        if (ev.date >= start && ev.date <= end) add("Daar is reeds '" + ev.name + "' op " + formatDayMonth(ev.date));
+      });
     });
     if (msgs.length) {
       var shown = msgs.slice(0, 4).join(". ");
@@ -2731,6 +2977,7 @@ if ("serviceWorker" in navigator) {
   }
 
   function openForm(opts) {
+    if (READONLY) return;
     var ev = opts.event || null;
     var iso = ev ? ev.date : opts.date;
     state.editingId = ev ? ev.id : null;
@@ -2745,6 +2992,9 @@ if ("serviceWorker" in navigator) {
     document.getElementById("event-venue").value = ev && ev.venue ? ev.venue : "";
     document.getElementById("event-who").value = ev && ev.verantwoordelik ? ev.verantwoordelik : "";
     document.getElementById("event-notes").value = ev && ev.notes ? ev.notes : "";
+    document.getElementById("event-meet").value = ev && MEETING_TYPES[ev.meetingType] ? ev.meetingType : "personeel";
+    document.getElementById("event-target").value = ev && ev.target ? ev.target : "";
+    syncExtraFields();
     document.getElementById("event-repeat").value = "";
     document.getElementById("event-repeat-until").value = "";
     document.getElementById("repeat-field").hidden = !!ev;
@@ -2818,6 +3068,9 @@ if ("serviceWorker" in navigator) {
       verantwoordelik: document.getElementById("event-who").value.trim(),
       notes: document.getElementById("event-notes").value.trim()
     };
+    var extras = eventExtras(base.category);
+    base.meetingType = extras.meetingType;
+    base.target = extras.target;
     if (editingId) {
       var previous = findEvent(editingId);
       state.pendingSave = {
@@ -2830,6 +3083,8 @@ if ("serviceWorker" in navigator) {
         venue: base.venue,
         verantwoordelik: base.verantwoordelik,
         notes: base.notes,
+        meetingType: base.meetingType,
+        target: base.target,
         seriesId: previous && previous.seriesId ? previous.seriesId : "",
         done: !!(previous && previous.done)
       };
@@ -2862,6 +3117,8 @@ if ("serviceWorker" in navigator) {
           venue: base.venue,
           verantwoordelik: base.verantwoordelik,
           notes: base.notes,
+          meetingType: base.meetingType,
+          target: base.target,
           seriesId: seriesId,
           done: false
         });
@@ -2899,6 +3156,8 @@ if ("serviceWorker" in navigator) {
         x.venue = p.venue;
         x.verantwoordelik = p.verantwoordelik;
         x.notes = p.notes;
+        x.meetingType = p.meetingType || "";
+        x.target = p.target || "";
         var start = delta ? shiftISO(x.date, delta) : x.date;
         x.date = start;
         if (newSpan) x.endDate = shiftISO(start, newSpan);
@@ -2959,6 +3218,7 @@ if ("serviceWorker" in navigator) {
   document.getElementById("btn-delete-back").addEventListener("click", function () {
     document.getElementById("delete-choices").hidden = true;
   });
+  document.getElementById("event-cat").addEventListener("change", syncExtraFields);
   document.getElementById("event-repeat").addEventListener("change", function () {
     var on = !!this.value;
     var untilField = document.getElementById("repeat-until-field");
@@ -2995,6 +3255,10 @@ if ("serviceWorker" in navigator) {
       events: state.events,
       staff: state.staff,
       activities: state.activities,
+      assessments: state.assessments,
+      exams: state.exams,
+      duties: state.duties,
+      grades: state.grades,
       hideBirthdays: !!state.hideBirthdays
     };
   }
@@ -3030,6 +3294,26 @@ if ("serviceWorker" in navigator) {
       });
       lines.push("");
     });
+    if (state.assessments.length) {
+      lines.push("Assesseringsprogram");
+      state.assessments.forEach(function (a) {
+        lines.push("Kwartaal " + a.term + " · Gr " + a.grade + " · " + a.subject + " — " + a.kind + " · " + formatDayMonth(a.date));
+      });
+      lines.push("");
+    }
+    if (state.exams.length) {
+      lines.push("Eksamenrooster");
+      state.exams.forEach(function (x) {
+        lines.push(formatDayMonth(x.date) + " · Gr " + x.grade + " · " + x.subject + " · " + x.start + "–" + x.end +
+          (x.venue ? " · " + x.venue : "") + (x.invigilator ? " · " + x.invigilator : ""));
+      });
+      lines.push("");
+    }
+    if (state.duties.length) {
+      lines.push("Diensrooster");
+      state.duties.forEach(function (d) { lines.push(formatDayMonth(d.weekStart) + " · " + d.duty + " — " + d.staffName); });
+      lines.push("");
+    }
     return lines.join("\n");
   }
   function openBackup() {
@@ -3105,6 +3389,8 @@ if ("serviceWorker" in navigator) {
           verantwoordelik: e.verantwoordelik ? String(e.verantwoordelik) : "",
           notes: e.notes ? String(e.notes) : "",
           seriesId: e.seriesId ? String(e.seriesId) : "",
+          meetingType: MEETING_TYPES[e.meetingType] ? e.meetingType : "",
+          target: e.target ? String(e.target).trim() : "",
           done: !!e.done
         };
       });
@@ -3118,6 +3404,7 @@ if ("serviceWorker" in navigator) {
         renderInternal();
       }
       var peopleBefore = takePeopleSnapshot();
+      var planBefore = takePlanSnapshot();
       if (Array.isArray(data.staff)) {
         state.staff = cleanStaff(data.staff);
         saveStaff();
@@ -3130,13 +3417,17 @@ if ("serviceWorker" in navigator) {
         state.hideBirthdays = data.hideBirthdays;
         saveHideBirthdays();
       }
+      if (Array.isArray(data.assessments)) { state.assessments = cleanAssessments(data.assessments); saveAssessments(); }
+      if (Array.isArray(data.exams)) { state.exams = cleanExams(data.exams); saveExams(); }
+      if (Array.isArray(data.duties)) { state.duties = cleanDuties(data.duties); saveDuties(); }
+      if (Array.isArray(data.grades)) { state.grades = cleanGrades(data.grades); saveGrades(); }
       state.events = cleaned;
       saveEvents(state.events);
       renderAll();
       document.getElementById("backup-text").value = backupText();
       document.getElementById("backup-json").value = JSON.stringify(backupPayload(), null, 2);
       status.textContent = "Herstel is klaar: " + cleaned.length + " gebeure.";
-      showUndo(snap, "Gebeure herstel.", { internal: previousInternal, people: peopleBefore });
+      showUndo(snap, "Gebeure herstel.", { internal: previousInternal, people: peopleBefore, plan: planBefore });
     } catch (err) {
       status.textContent = "Kon nie herstel nie. Plak die JSON soos dit gekopieer is.";
     }
@@ -3214,7 +3505,7 @@ if ("serviceWorker" in navigator) {
     document.getElementById("day-pop-title").textContent = formatFull(iso);
     var status = statusParts(iso);
     document.getElementById("day-pop-status").textContent = status.length ? status.join(" · ") : "Geen spesiale dag nie.";
-    var evs = eventsOn(iso);
+    var evs = dayItems(iso);
     var bdayHtml = birthdaysOn(iso).map(function (s) {
       return "<div class=\"pop-ev bday-pop\" style=\"border-left-color:#C4A035\"><strong>🎂 Verjaarsdag: " +
         escapeHtml(s.name) + "</strong></div>";
@@ -3222,7 +3513,8 @@ if ("serviceWorker" in navigator) {
     document.getElementById("day-pop-events").innerHTML = bdayHtml + (evs.length ? evs.map(function (e) {
       var cat = catOf(e);
       var extra = placeLine(e);
-      return "<button type=\"button\" class=\"pop-ev\" data-edit=\"" + escapeAttr(e.id) + "\" style=\"border-left-color:" + cat.color + "\">" +
+      var attr = e.synthetic ? " data-plan=\"" + escapeAttr(e.plan || "") + "\"" : " data-edit=\"" + escapeAttr(e.id) + "\"";
+      return "<button type=\"button\" class=\"pop-ev\"" + attr + " style=\"border-left-color:" + cat.color + "\">" +
         "<strong>" + escapeHtml(e.name) + "</strong>" +
         "<span class=\"sub\">" + escapeHtml(cat.label + (extra ? " · " + extra : "")) + "</span></button>";
     }).join("") : "");
@@ -3285,6 +3577,8 @@ if ("serviceWorker" in navigator) {
     showDayPop(btn, true);
   });
   dayPop.addEventListener("click", function (e) {
+    var planBtn = e.target.closest("button[data-plan]");
+    if (planBtn) { hideDayPop(); openPlan(planBtn.getAttribute("data-plan")); return; }
     var edit = e.target.closest("button[data-edit]");
     if (edit) {
       var id = edit.getAttribute("data-edit");
@@ -3312,6 +3606,8 @@ if ("serviceWorker" in navigator) {
     if (busyPop && !busyPop.hidden) hideBusyPop();
   });
   document.getElementById("events-panel").addEventListener("click", function (e) {
+    var planBtn = e.target.closest("button[data-plan]");
+    if (planBtn) { openPlan(planBtn.getAttribute("data-plan")); return; }
     var btn = e.target.closest("button[data-edit]");
     if (btn) openEdit(btn.getAttribute("data-edit"));
   });
@@ -3369,8 +3665,8 @@ if ("serviceWorker" in navigator) {
   function shareMessage() {
     var range = shareRange();
     var parents = document.getElementById("share-parents").checked;
-    var evs = sortEvents(state.events.filter(function (ev) {
-      if (parents && state.internal[ev.category]) return false;
+    var evs = sortEvents(combinedEvents(parents).filter(function (ev) {
+      if (parents && parentHidden(ev)) return false;
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= range.end && evEnd >= range.start;
     }));
@@ -3522,8 +3818,8 @@ if ("serviceWorker" in navigator) {
   function printChosenList() {
     var parents = document.getElementById("list-parents").checked;
     var range = listRange();
-    var evs = sortEvents(state.events.filter(function (ev) {
-      if (parents && state.internal[ev.category]) return false;
+    var evs = sortEvents(combinedEvents(parents).filter(function (ev) {
+      if (parents && parentHidden(ev)) return false;
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= range.end && evEnd >= range.start;
     }));
@@ -3678,6 +3974,8 @@ if ("serviceWorker" in navigator) {
     var desc = [];
     if (ev.verantwoordelik) desc.push("Verantwoordelik: " + ev.verantwoordelik);
     if (ev.notes) desc.push(ev.notes);
+    if (ev.meetingType && MEETING_TYPES[ev.meetingType]) desc.push("Tipe: " + MEETING_TYPES[ev.meetingType]);
+    if (ev.target) desc.push("Teiken: " + ev.target);
     if (multi && ev.time) desc.push("Tyd: " + ev.time);
     if (desc.length) lines.push("DESCRIPTION:" + icsEscape(desc.join("\n")));
     if (ev.category && CAT_MAP[ev.category]) lines.push("CATEGORIES:" + icsEscape(CAT_MAP[ev.category].label));
@@ -3737,7 +4035,9 @@ if ("serviceWorker" in navigator) {
       venue: document.getElementById("event-venue").value.trim(),
       verantwoordelik: document.getElementById("event-who").value.trim(),
       notes: document.getElementById("event-notes").value.trim(),
-      category: document.getElementById("event-cat").value || "ander"
+      category: document.getElementById("event-cat").value || "ander",
+      meetingType: document.getElementById("event-cat").value === "vergaderings" ? document.getElementById("event-meet").value : "",
+      target: document.getElementById("event-cat").value === "fondsinsameling" ? document.getElementById("event-target").value.trim() : ""
     };
   }
   function openCal() {
@@ -3764,8 +4064,8 @@ if ("serviceWorker" in navigator) {
   });
   document.getElementById("btn-ics-all").addEventListener("click", function () {
     var parents = document.getElementById("cal-parents").checked;
-    var list = state.events.filter(function (ev) {
-      return ev && ev.name && ev.date && !(parents && state.internal[ev.category]);
+    var list = combinedEvents(parents).filter(function (ev) {
+      return ev && ev.name && ev.date && !(parents && parentHidden(ev));
     }).concat(birthdayAgendaItems(parents));
     if (!list.length) {
       document.getElementById("cal-status").textContent = "Geen gebeure om by te voeg nie.";
@@ -4133,9 +4433,9 @@ if ("serviceWorker" in navigator) {
   }
   function termEvents(term, parents) {
     var w = termWindow(term);
-    return sortEvents(state.events.filter(function (ev) {
+    return sortEvents(combinedEvents(parents).filter(function (ev) {
       if (!ev || !ev.date) return false;
-      if (parents && state.internal[ev.category]) return false;
+      if (parents && parentHidden(ev)) return false;
       var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
       return ev.date <= w.end && evEnd >= w.start;
     }));
@@ -4384,7 +4684,8 @@ if ("serviceWorker" in navigator) {
   }
   function undoLast() {
     var peopleUndo = undoExtra && undoExtra.people;
-    if (!undoSnapshot && !peopleUndo) return;
+    var planUndo = undoExtra && undoExtra.plan;
+    if (!undoSnapshot && !peopleUndo && !planUndo) return;
     if (undoSnapshot) state.events = undoSnapshot;
     undoSnapshot = null;
     if (undoExtra && undoExtra.internal) {
@@ -4399,6 +4700,16 @@ if ("serviceWorker" in navigator) {
       saveStaff();
       saveActivities();
       saveHideBirthdays();
+    }
+    if (planUndo) {
+      state.assessments = planUndo.assessments;
+      state.exams = planUndo.exams;
+      state.duties = planUndo.duties;
+      state.grades = planUndo.grades;
+      saveAssessments();
+      saveExams();
+      saveDuties();
+      saveGrades();
     }
     undoExtra = null;
     if (state.events) saveEvents(state.events);
@@ -4429,13 +4740,16 @@ if ("serviceWorker" in navigator) {
   function renderBackupBanner() {
     var el = document.getElementById("backup-banner");
     if (!el) return;
+    if (READONLY) { el.hidden = true; return; }
     var due = state.events.length > 0 && daysAgo(lsGet(BACKUP_AT_KEY)) >= 7 && daysAgo(lsGet(BACKUP_SNOOZE_KEY)) >= 7;
     el.hidden = !due;
   }
   function eventsInWeek(mondayIso) {
     var end = toISO(addDays(parseISO(mondayIso), 6));
-    return sortEvents(state.events.filter(function (ev) {
-      return ev && ev.date && ev.date <= end && eventEnd(ev) >= mondayIso;
+    return sortEvents(combinedEvents(false).filter(function (ev) {
+      if (!ev || !ev.date) return false;
+      var evEnd = ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
+      return ev.date <= end && evEnd >= mondayIso;
     }));
   }
   function busyColor(n) {
@@ -4821,12 +5135,15 @@ if ("serviceWorker" in navigator) {
     try { return localStorage.getItem(HIDE_BDAY_KEY) === "1"; } catch (err) { return false; }
   }
   function saveStaff() {
+    if (READONLY) return;
     try { localStorage.setItem(STAFF_KEY, JSON.stringify(state.staff)); } catch (err) {}
   }
   function saveActivities() {
+    if (READONLY) return;
     try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(state.activities)); } catch (err) {}
   }
   function saveHideBirthdays() {
+    if (READONLY) return;
     try { localStorage.setItem(HIDE_BDAY_KEY, state.hideBirthdays ? "1" : "0"); } catch (err) {}
   }
   function cleanStaff(list) {
@@ -5371,17 +5688,836 @@ if ("serviceWorker" in navigator) {
   document.getElementById("btn-org-whatsapp").addEventListener("click", shareOrganisers);
 
 
-  /* ---------- init ---------- */
-  fillCatSelect();
-  renderLegend();
-  renderFilters();
-  renderInternal();
-  renderAll();
-
-  var stats = plannerStats();
-  if (typeof console !== "undefined") {
-    console.log("Planner stats", stats);
+  /* ---------- roosters, kalender-items, leesalleen ---------- */
+  function parentHidden(ev) {
+    if (!ev) return true;
+    if (ev.category === "vergaderings") return (ev.meetingType || "") !== "ouers";
+    return !!state.internal[ev.category];
   }
+  function eventExtras(category) {
+    return {
+      meetingType: category === "vergaderings" ? (document.getElementById("event-meet").value || "personeel") : "",
+      target: category === "fondsinsameling" ? document.getElementById("event-target").value.trim() : ""
+    };
+  }
+  function syncExtraFields() {
+    var cat = document.getElementById("event-cat").value;
+    document.getElementById("meeting-field").hidden = cat !== "vergaderings";
+    document.getElementById("target-field").hidden = cat !== "fondsinsameling";
+  }
+  function formatStamp(iso) {
+    if (!iso) return "";
+    var d = parseISO(String(iso).slice(0, 10));
+    return d.getDate() + " " + MONTHS_AF[d.getMonth() + 1] + " " + d.getFullYear();
+  }
+  function gradeLabel(id) {
+    for (var i = 0; i < GRADES.length; i++) if (GRADES[i].id === id) return GRADES[i].label;
+    return "Gr " + id;
+  }
+  function loadJsonArray(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      return Array.isArray(data) ? data : [];
+    } catch (err) { return []; }
+  }
+  function saveJson(key, value) {
+    if (READONLY) return;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) {}
+  }
+  function knownGrade(id) { return GRADES.some(function (g) { return g.id === id; }); }
+  function cleanAssessments(list) {
+    var out = [];
+    (list || []).forEach(function (a) {
+      if (!a) return;
+      var subject = String(a.subject || "").trim();
+      var kind = String(a.kind || "").trim();
+      var date = String(a.date || "");
+      var grade = String(a.grade || "");
+      var term = +a.term;
+      if (!subject || !kind || !date || term < 1 || term > 4 || !knownGrade(grade)) return;
+      out.push({ id: a.id || newId(), term: term, grade: grade, subject: subject, kind: kind, date: date, notes: String(a.notes || "").trim() });
+    });
+    return out;
+  }
+  function cleanExams(list) {
+    var out = [];
+    (list || []).forEach(function (x) {
+      if (!x) return;
+      var subject = String(x.subject || "").trim();
+      var date = String(x.date || "");
+      var grade = String(x.grade || "");
+      var start = String(x.start || "");
+      var end = String(x.end || "");
+      if (!subject || !date || !start || !end || !knownGrade(grade)) return;
+      out.push({
+        id: x.id || newId(), date: date, grade: grade, subject: subject,
+        start: start, end: end, venue: String(x.venue || "").trim(), invigilator: String(x.invigilator || "").trim()
+      });
+    });
+    return out;
+  }
+  function cleanDuties(list) {
+    var out = [];
+    (list || []).forEach(function (d) {
+      if (!d) return;
+      var duty = String(d.duty || "").trim();
+      var staffName = String(d.staffName || "").trim();
+      var weekStart = String(d.weekStart || "");
+      if (!duty || !staffName || !weekStart) return;
+      out.push({ id: d.id || newId(), weekStart: weekStart, duty: duty, staffName: staffName });
+    });
+    return out;
+  }
+  function cleanGrades(list) {
+    if (!Array.isArray(list)) return GRADES.map(function (g) { return g.id; });
+    var out = [];
+    list.forEach(function (id) {
+      var key = String(id);
+      if (knownGrade(key) && out.indexOf(key) === -1) out.push(key);
+    });
+    return out;
+  }
+  function loadAssessments() { return cleanAssessments(loadJsonArray(ASSESS_KEY)); }
+  function loadExams() { return cleanExams(loadJsonArray(EXAM_KEY)); }
+  function loadDuties() { return cleanDuties(loadJsonArray(DUTY_KEY)); }
+  function loadGrades() {
+    try {
+      var raw = localStorage.getItem(GRADE_KEY);
+      if (raw == null) return GRADES.map(function (g) { return g.id; });
+      return cleanGrades(JSON.parse(raw));
+    } catch (err) { return GRADES.map(function (g) { return g.id; }); }
+  }
+  function saveAssessments() { saveJson(ASSESS_KEY, state.assessments); }
+  function saveExams() { saveJson(EXAM_KEY, state.exams); }
+  function saveDuties() { saveJson(DUTY_KEY, state.duties); }
+  function saveGrades() { saveJson(GRADE_KEY, state.grades); }
+  function takePlanSnapshot() {
+    return {
+      assessments: JSON.parse(JSON.stringify(state.assessments || [])),
+      exams: JSON.parse(JSON.stringify(state.exams || [])),
+      duties: JSON.parse(JSON.stringify(state.duties || [])),
+      grades: (state.grades || []).slice()
+    };
+  }
+  function planEvents() {
+    var out = [];
+    (state.assessments || []).forEach(function (a) {
+      if (state.grades.indexOf(a.grade) === -1) return;
+      out.push({
+        id: "plan-a-" + a.id, synthetic: true, plan: "assesserings",
+        name: gradeLabel(a.grade) + " · " + a.subject + " · " + a.kind,
+        category: "assessering", date: a.date, endDate: "", time: "", venue: "",
+        verantwoordelik: "", notes: a.notes || "", seriesId: "", done: false, meetingType: "", target: ""
+      });
+    });
+    (state.exams || []).forEach(function (x) {
+      if (state.grades.indexOf(x.grade) === -1) return;
+      var hideWho = READONLY && READONLY.mode === "ouers";
+      out.push({
+        id: "plan-e-" + x.id, synthetic: true, plan: "eksamen",
+        name: gradeLabel(x.grade) + " · " + x.subject,
+        category: "eksamen", date: x.date, endDate: "",
+        time: x.end ? x.start + "–" + x.end : x.start,
+        venue: x.venue || "", verantwoordelik: hideWho ? "" : (x.invigilator || ""),
+        notes: "", seriesId: "", done: false, meetingType: "", target: ""
+      });
+    });
+    if (READONLY && READONLY.mode === "ouers") out = out.filter(function (ev) { return !parentHidden(ev); });
+    return out;
+  }
+  function combinedEvents(parents) {
+    var list = state.events.concat(planEvents());
+    if (parents || (READONLY && READONLY.mode === "ouers")) return list.filter(function (ev) { return !parentHidden(ev); });
+    return list;
+  }
+  function dayItems(iso) {
+    var evs = eventsOn(iso).concat(planEvents().filter(function (e) { return e.date === iso; }));
+    if (state.catFilter !== "alle") evs = evs.filter(function (e) { return e.category === state.catFilter; });
+    if (READONLY && READONLY.mode === "ouers") evs = evs.filter(function (e) { return !parentHidden(e); });
+    return evs;
+  }
+  function openPlan(pane) {
+    state.view = "roosters";
+    if (pane === "eksamen" || pane === "dienste" || pane === "assesserings") state.roosterPane = pane;
+    renderAll();
+  }
+  function dutiesOverlapping(start, end) {
+    return (state.duties || []).filter(function (d) {
+      var weekEnd = toISO(addDays(parseISO(d.weekStart), 6));
+      return d.weekStart <= end && weekEnd >= start;
+    });
+  }
+  function renderWeekDuties(w) {
+    var el = document.getElementById("week-duties");
+    if (!el) return;
+    if (READONLY && READONLY.mode === "ouers") { el.innerHTML = ""; return; }
+    var list = dutiesOverlapping(w.start, w.end);
+    if (!list.length && !(state.duties || []).length) { el.innerHTML = ""; return; }
+    if (!list.length) {
+      el.innerHTML = "<h3>Dienste</h3><p class=\"empty-msg\">Geen dienste hierdie week nie.</p>";
+      return;
+    }
+    el.innerHTML = "<h3>Dienste</h3>" + list.map(function (d) {
+      return "<div class=\"duty-line\"><span>" + escapeHtml(d.duty) + "</span><strong>" + escapeHtml(d.staffName) + "</strong></div>";
+    }).join("");
+  }
+  function termPills(id, current, attr) {
+    document.getElementById(id).innerHTML = [1, 2, 3, 4].map(function (n) {
+      return "<button type=\"button\" " + attr + "=\"" + n + "\" aria-pressed=\"" + (current === n ? "true" : "false") + "\">K" + n + "</button>";
+    }).join("");
+  }
+  function gradePills(id, current, attr) {
+    var grades = [{ id: "alle", label: "Alle" }].concat(state.grades.map(function (g) { return { id: g, label: gradeLabel(g) }; }));
+    document.getElementById(id).innerHTML = grades.map(function (g) {
+      return "<button type=\"button\" " + attr + "=\"" + g.id + "\" aria-pressed=\"" + (current === g.id ? "true" : "false") + "\">" + g.label + "</button>";
+    }).join("");
+  }
+  function ensureGradeSelect(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var want = state.grades.join(",");
+    if (el.getAttribute("data-grades") === want && el.options.length) return;
+    var prev = el.value;
+    el.innerHTML = state.grades.map(function (g) {
+      return "<option value=\"" + g + "\">" + gradeLabel(g) + "</option>";
+    }).join("");
+    el.setAttribute("data-grades", want);
+    if (prev && state.grades.indexOf(prev) !== -1) el.value = prev;
+  }
+  function rowActions(editAttr, delAttr, id) {
+    return "<span class=\"staff-actions\"><button type=\"button\" class=\"btn-quiet\" " + editAttr + "=\"" + escapeAttr(id) + "\">Wysig</button>" +
+      "<button type=\"button\" class=\"btn-quiet\" " + delAttr + "=\"" + escapeAttr(id) + "\">Skrap</button></span>";
+  }
+  function visibleAssessments() {
+    return state.assessments.filter(function (a) {
+      if (a.term !== state.assessTerm) return false;
+      if (state.grades.indexOf(a.grade) === -1) return false;
+      if (state.assessGrade !== "alle" && a.grade !== state.assessGrade) return false;
+      return true;
+    }).sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.subject.localeCompare(b.subject, "af");
+    });
+  }
+  function renderAssessments() {
+    if (state.assessGrade !== "alle" && state.grades.indexOf(state.assessGrade) === -1) state.assessGrade = "alle";
+    termPills("assess-terms", state.assessTerm, "data-assess-term");
+    gradePills("assess-grades", state.assessGrade, "data-assess-grade");
+    ensureGradeSelect("assess-grade");
+    document.getElementById("grade-picks").innerHTML = GRADES.map(function (g) {
+      var on = state.grades.indexOf(g.id) !== -1;
+      return "<label><input type=\"checkbox\" data-school-grade=\"" + g.id + "\"" + (on ? " checked" : "") + "> " + g.label + "</label>";
+    }).join("");
+    document.getElementById("assess-save").textContent = state.editingAssessment ? "Stoor" : "Voeg by";
+    document.getElementById("assess-cancel").hidden = !state.editingAssessment;
+    var rows = visibleAssessments();
+    document.getElementById("assess-list").innerHTML = rows.length ? rows.map(function (a) {
+      var note = a.notes ? "<br><span class=\"sub\">" + escapeHtml(a.notes) + "</span>" : "";
+      return "<div class=\"staff-row\"><span class=\"staff-name\"><strong>" + escapeHtml(gradeLabel(a.grade) + " · " + a.subject) +
+        "</strong><br>" + escapeHtml(a.kind + " · " + formatDayMonth(a.date)) + note + "</span>" +
+        rowActions("data-assess-edit", "data-assess-del", a.id) + "</div>";
+    }).join("") : "<p class=\"empty-msg\">Nog geen assesserings in hierdie kwartaal nie. Voeg self 'n vak en datum by.</p>";
+  }
+  function visibleExams() {
+    return state.exams.filter(function (x) {
+      if (state.grades.indexOf(x.grade) === -1) return false;
+      if (state.examView === "graad" && state.examGrade !== "alle" && x.grade !== state.examGrade) return false;
+      if (state.examView === "toesig" && state.examWho && personKey(x.invigilator) !== personKey(state.examWho)) return false;
+      return true;
+    }).sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.start || "").localeCompare(b.start || "");
+    });
+  }
+  function renderExams() {
+    if (state.examGrade !== "alle" && state.grades.indexOf(state.examGrade) === -1) state.examGrade = "alle";
+    gradePills("exam-grades", state.examGrade, "data-exam-grade");
+    document.getElementById("exam-grades").hidden = state.examView !== "graad";
+    document.getElementById("exam-who-wrap").hidden = state.examView !== "toesig";
+    var names = [];
+    var seen = {};
+    state.exams.forEach(function (x) {
+      var n = String(x.invigilator || "").trim();
+      if (!n || seen[personKey(n)]) return;
+      seen[personKey(n)] = 1;
+      names.push(n);
+    });
+    names.sort(function (a, b) { return a.localeCompare(b, "af"); });
+    var who = document.getElementById("exam-who");
+    who.innerHTML = "<option value=\"\">Almal</option>" + names.map(function (n) {
+      return "<option value=\"" + escapeAttr(n) + "\">" + escapeHtml(n) + "</option>";
+    }).join("");
+    if (state.examWho && names.some(function (n) { return personKey(n) === personKey(state.examWho); })) who.value = state.examWho;
+    else { state.examWho = ""; who.value = ""; }
+    ensureGradeSelect("exam-grade");
+    document.querySelectorAll("#exam-views button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-exam-view") === state.examView ? "true" : "false");
+    });
+    document.getElementById("exam-save").textContent = state.editingExam ? "Stoor" : "Voeg by";
+    document.getElementById("exam-cancel").hidden = !state.editingExam;
+    var rows = visibleExams();
+    document.getElementById("exam-list").innerHTML = rows.length ? rows.map(function (x) {
+      var place = x.venue ? " · " + x.venue : "";
+      var whoLine = x.invigilator ? "<span class=\"invigilator\"> · " + escapeHtml(x.invigilator) + "</span>" : "";
+      return "<div class=\"staff-row\"><span class=\"staff-name\"><strong>" + escapeHtml(gradeLabel(x.grade) + " · " + x.subject) +
+        "</strong><br>" + escapeHtml(formatDayMonth(x.date) + " · " + x.start + "–" + x.end + place) + whoLine + "</span>" +
+        rowActions("data-exam-edit", "data-exam-del", x.id) + "</div>";
+    }).join("") : "<p class=\"empty-msg\">Nog geen eksamensessies nie.</p>";
+  }
+  function ensureDutyWeek() {
+    var weeks = ALL_WEEKS[state.dutyTerm] || [];
+    if (!weeks.some(function (w) { return w.start === state.dutyWeek; })) state.dutyWeek = weeks.length ? weeks[0].start : "";
+  }
+  function renderDuties() {
+    ensureDutyWeek();
+    termPills("duty-terms", state.dutyTerm, "data-duty-term");
+    var weekSel = document.getElementById("duty-week");
+    weekSel.innerHTML = (ALL_WEEKS[state.dutyTerm] || []).map(function (w) {
+      return "<option value=\"" + w.start + "\">K" + w.term + " W" + w.number + " · " + escapeHtml(formatRange(w.start, w.end)) + "</option>";
+    }).join("");
+    if (state.dutyWeek) weekSel.value = state.dutyWeek;
+    document.querySelectorAll("#duty-views button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-duty-view") === state.dutyView ? "true" : "false");
+    });
+    var people = [];
+    var seen = {};
+    state.staff.forEach(function (s) { if (s.name && !seen[personKey(s.name)]) { seen[personKey(s.name)] = 1; people.push(s.name); } });
+    state.duties.forEach(function (d) { if (d.staffName && !seen[personKey(d.staffName)]) { seen[personKey(d.staffName)] = 1; people.push(d.staffName); } });
+    people.sort(function (a, b) { return a.localeCompare(b, "af"); });
+    var personSel = document.getElementById("duty-person");
+    personSel.innerHTML = people.length ? people.map(function (n) {
+      return "<option value=\"" + escapeAttr(n) + "\">" + escapeHtml(n) + "</option>";
+    }).join("") : "<option value=\"\">Nog geen personeel nie</option>";
+    if (state.dutyPerson && people.some(function (n) { return personKey(n) === personKey(state.dutyPerson); })) personSel.value = state.dutyPerson;
+    else if (people.length) { state.dutyPerson = people[0]; personSel.value = people[0]; }
+    document.getElementById("duty-person-wrap").hidden = state.dutyView !== "persoon";
+    document.getElementById("duty-save").textContent = state.editingDuty ? "Stoor" : "Voeg by";
+    document.getElementById("duty-cancel").hidden = !state.editingDuty;
+    var rows = state.duties.filter(function (d) {
+      if (state.dutyView === "persoon") return personKey(d.staffName) === personKey(state.dutyPerson);
+      return d.weekStart === state.dutyWeek;
+    }).sort(function (a, b) { return a.duty.localeCompare(b.duty, "af"); });
+    document.getElementById("duty-list").innerHTML = rows.length ? rows.map(function (d) {
+      var when = state.dutyView === "persoon" ? formatDayMonth(d.weekStart) + " · " : "";
+      return "<div class=\"staff-row\"><span class=\"staff-name\"><strong>" + escapeHtml(d.duty) + "</strong><br>" +
+        escapeHtml(when + d.staffName) + "</span>" + rowActions("data-duty-edit", "data-duty-del", d.id) + "</div>";
+    }).join("") : "<p class=\"empty-msg\">Nog geen dienste nie. Tik 'n diensnaam en kies personeel.</p>";
+  }
+  function renderRoosters() {
+    var pane = state.roosterPane;
+    if (READONLY && READONLY.mode === "ouers" && pane === "dienste") pane = state.roosterPane = "assesserings";
+    document.getElementById("pane-assesserings").hidden = pane !== "assesserings";
+    document.getElementById("pane-eksamen").hidden = pane !== "eksamen";
+    document.getElementById("pane-dienste").hidden = pane !== "dienste";
+    document.querySelectorAll("#rooster-tabs button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-rooster") === pane ? "true" : "false");
+    });
+    renderAssessments();
+    renderExams();
+    renderDuties();
+  }
+  function dateInTerm(iso, term) {
+    var r = TERM_RANGES[term];
+    return iso >= r[0] && iso <= r[1];
+  }
+  function printPlan(title, sub, headers, rows) {
+    document.getElementById("plan-sheet-title").textContent = title;
+    document.getElementById("plan-sheet-sub").textContent = sub || "";
+    document.getElementById("plan-sheet-head").innerHTML = "<tr>" + headers.map(function (h) {
+      return "<th>" + escapeHtml(h) + "</th>";
+    }).join("") + "</tr>";
+    document.getElementById("plan-sheet-body").innerHTML = rows.length ? rows.map(function (cells) {
+      return "<tr>" + cells.map(function (c) { return "<td>" + escapeHtml(c) + "</td>"; }).join("") + "</tr>";
+    }).join("") : "<tr><td colspan=\"" + headers.length + "\">Nog niks nie.</td></tr>";
+    document.getElementById("plan-sheet").hidden = false;
+    document.body.classList.add("print-list");
+    document.body.classList.add("print-plan");
+    var tag = document.getElementById("list-page-style");
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "list-page-style";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = "@media print { @page { size: A4 portrait; margin: 12mm; } }";
+    window.print();
+  }
+  function waShare(text, statusId) {
+    var statusEl = document.getElementById(statusId);
+    var opened = window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    if (!opened) copyText(text, statusEl, "Kon nie WhatsApp oopmaak nie. Die lys is gekopieer.");
+    else if (statusEl) statusEl.textContent = "WhatsApp is oopgemaak.";
+  }
+  function assessMessage() {
+    var lines = ["Laerskool Vaalwater", "Assesseringsprogram · Kwartaal " + state.assessTerm, ""];
+    var rows = visibleAssessments();
+    if (!rows.length) lines.push("Nog geen assesserings nie.");
+    rows.forEach(function (a) {
+      lines.push(formatDayMonth(a.date) + " · " + gradeLabel(a.grade) + " · " + a.subject + " — " + a.kind);
+      if (a.notes) lines.push("  " + a.notes);
+    });
+    lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
+    return lines.join("\n");
+  }
+  function examMessage() {
+    var lines = ["Laerskool Vaalwater", "Eksamenrooster", ""];
+    var rows = visibleExams();
+    if (!rows.length) lines.push("Nog geen eksamensessies nie.");
+    var ouers = READONLY && READONLY.mode === "ouers";
+    rows.forEach(function (x) {
+      lines.push(formatDayMonth(x.date) + " · " + x.start + "–" + x.end + " · " + gradeLabel(x.grade) + " · " + x.subject +
+        (x.venue ? " · " + x.venue : "") + (!ouers && x.invigilator ? " · " + x.invigilator : ""));
+    });
+    lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
+    return lines.join("\n");
+  }
+  function dutyMessage() {
+    var lines = ["Laerskool Vaalwater", "Diensrooster", ""];
+    var rows = state.duties.filter(function (d) {
+      return state.dutyView === "persoon" ? personKey(d.staffName) === personKey(state.dutyPerson) : d.weekStart === state.dutyWeek;
+    });
+    if (!rows.length) lines.push("Nog geen dienste nie.");
+    rows.forEach(function (d) { lines.push(formatDayMonth(d.weekStart) + " · " + d.duty + " — " + d.staffName); });
+    lines.push("", "Skoolbeplanner — Die hele jaar in een oogopslag.");
+    return lines.join("\n");
+  }
+  function u8ToB64url(u8) {
+    var s = "";
+    for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+  function b64urlToU8(str) {
+    var s = String(str).replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function gzipBytes(text) {
+    var stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream("gzip"));
+    return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+  }
+  function gunzipBytes(u8) {
+    var stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).arrayBuffer().then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+  function encodePack(pack) {
+    var json = JSON.stringify(pack);
+    var raw = "0" + encodeURIComponent(json);
+    if (raw.length <= 8000) return Promise.resolve(raw);
+    if (!window.CompressionStream) return Promise.resolve("");
+    return gzipBytes(json).then(function (bytes) {
+      var zipped = "1" + u8ToB64url(bytes);
+      return zipped.length <= 8000 ? zipped : "";
+    });
+  }
+  function decodePack(s) {
+    if (!s) return Promise.reject(new Error("leeg"));
+    if (s.charAt(0) === "0") return Promise.resolve(JSON.parse(decodeURIComponent(s.slice(1))));
+    if (s.charAt(0) === "1" && window.DecompressionStream) {
+      return gunzipBytes(b64urlToU8(s.slice(1))).then(function (text) { return JSON.parse(text); });
+    }
+    return Promise.reject(new Error("onbekend"));
+  }
+  function snapshotPack(mode) {
+    var ouers = mode === "ouers";
+    return {
+      mode: mode,
+      updated: toISO(new Date()),
+      events: state.events.filter(function (ev) { return !ouers || !parentHidden(ev); }).map(function (ev) { return JSON.parse(JSON.stringify(ev)); }),
+      staff: ouers ? [] : JSON.parse(JSON.stringify(state.staff)),
+      activities: ouers ? [] : JSON.parse(JSON.stringify(state.activities)),
+      assessments: (ouers && state.internal.assessering ? [] : state.assessments).map(function (a) { return JSON.parse(JSON.stringify(a)); }),
+      exams: (ouers && state.internal.eksamen ? [] : state.exams).map(function (x) {
+        var copy = JSON.parse(JSON.stringify(x));
+        if (ouers) copy.invigilator = "";
+        return copy;
+      }),
+      duties: ouers ? [] : JSON.parse(JSON.stringify(state.duties)),
+      grades: state.grades.slice(),
+      hideBirthdays: ouers ? true : !!state.hideBirthdays,
+      internal: Object.keys(state.internal)
+    };
+  }
+  function applyReadonly(pack) {
+    if (!pack || !pack.updated) return;
+    READONLY = pack;
+    state.events = (pack.events || []).map(softenEvent).filter(Boolean);
+    state.staff = cleanStaff(pack.staff || []);
+    state.activities = cleanActivities(pack.activities || []);
+    state.assessments = cleanAssessments(pack.assessments || []);
+    state.exams = cleanExams(pack.exams || []);
+    state.duties = cleanDuties(pack.duties || []);
+    state.grades = Array.isArray(pack.grades) ? cleanGrades(pack.grades) : GRADES.map(function (g) { return g.id; });
+    state.hideBirthdays = pack.mode === "ouers" ? true : !!pack.hideBirthdays;
+    if (Array.isArray(pack.internal)) {
+      var map = {};
+      pack.internal.forEach(function (id) { if (CAT_MAP[id]) map[id] = 1; });
+      state.internal = map;
+    }
+    if (pack.mode === "ouers" && state.roosterPane === "dienste") state.roosterPane = "assesserings";
+    var banner = document.getElementById("lees-banner");
+    var who = pack.mode === "ouers" ? "Kiekie vir ouers." : "Kiekie vir personeel.";
+    banner.innerHTML = "<strong>Leesalleen</strong> — bygewerk op " + escapeHtml(formatStamp(pack.updated)) + ". " +
+      escapeHtml(who) + " Dit is 'n kiekie en verander nie as die skool die beplanner wysig nie. Vra 'n nuwe skakel of lêer nadat iets verander het.";
+    banner.hidden = false;
+  }
+  function downloadReadonly(pack) {
+    var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    var payload = JSON.stringify(pack).replace(/</g, "\\u003c");
+    var inject = "<scr" + "ipt>window.__LEESALLEEN=" + payload + ";document.documentElement.classList.add(\"lees-wait\");</scr" + "ipt>";
+    if (html.indexOf("window.__LEESALLEEN=") === -1) html = html.replace("<body>", "<body>" + inject);
+    var blob = new Blob([html], { type: "text/html" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "skoolbeplanner-leesalleen-" + pack.mode + ".html";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+  function leesHint() {
+    document.getElementById("lees-hint").textContent = state.leesMode === "ouers"
+      ? "Ouers sien net wat vir ouers bedoel is: assesserings en eksamens sonder toesighouer, ouervergaderings en fondsinsameling. Geen verjaarsdae, dienste of personeellyste nie."
+      : "Personeel sien alles: gebeure, roosters, dienste en verjaarsdae. Dit bly leesalleen.";
+    document.querySelectorAll("#lees-mode button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-lees") === state.leesMode ? "true" : "false");
+    });
+  }
+  document.getElementById("rooster-tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-rooster]");
+    if (!btn) return;
+    state.roosterPane = btn.getAttribute("data-rooster");
+    renderRoosters();
+  });
+  document.getElementById("grade-picks").addEventListener("change", function (e) {
+    var box = e.target.closest("input[data-school-grade]");
+    if (!box || READONLY) return;
+    var id = box.getAttribute("data-school-grade");
+    if (box.checked) { if (state.grades.indexOf(id) === -1) state.grades.push(id); }
+    else state.grades = state.grades.filter(function (g) { return g !== id; });
+    var order = GRADES.map(function (g) { return g.id; });
+    state.grades.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+    saveGrades();
+    document.getElementById("assess-grade").setAttribute("data-grades", "");
+    document.getElementById("exam-grade").setAttribute("data-grades", "");
+    renderRoosters();
+  });
+  document.getElementById("assess-terms").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-assess-term]");
+    if (!btn) return;
+    state.assessTerm = +btn.getAttribute("data-assess-term");
+    renderAssessments();
+  });
+  document.getElementById("assess-grades").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-assess-grade]");
+    if (!btn) return;
+    state.assessGrade = btn.getAttribute("data-assess-grade");
+    renderAssessments();
+  });
+  document.getElementById("assess-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (READONLY) return;
+    var status = document.getElementById("assess-status");
+    if (!state.grades.length) { status.textContent = "Kies eers die grade wat die skool het."; return; }
+    var subject = document.getElementById("assess-subject").value.trim();
+    var kind = document.getElementById("assess-kind").value.trim();
+    var date = document.getElementById("assess-date").value;
+    var grade = document.getElementById("assess-grade").value;
+    var notes = document.getElementById("assess-notes").value.trim();
+    if (!subject || !kind || !date || !grade) { status.textContent = "Vul vak, tipe, graad en datum in."; return; }
+    if (!dateInTerm(date, state.assessTerm)) { status.textContent = "Die datum val nie in hierdie kwartaal nie."; return; }
+    var plan = takePlanSnapshot();
+    if (state.editingAssessment) {
+      state.assessments.forEach(function (a) {
+        if (a.id !== state.editingAssessment) return;
+        a.term = state.assessTerm; a.grade = grade; a.subject = subject; a.kind = kind; a.date = date; a.notes = notes;
+      });
+    } else state.assessments.push({ id: newId(), term: state.assessTerm, grade: grade, subject: subject, kind: kind, date: date, notes: notes });
+    saveAssessments();
+    state.editingAssessment = "";
+    e.target.reset();
+    status.textContent = "";
+    renderAll();
+    showUndo(null, "Assessering gestoor.", { plan: plan });
+  });
+  document.getElementById("assess-cancel").addEventListener("click", function () {
+    state.editingAssessment = "";
+    document.getElementById("assess-form").reset();
+    document.getElementById("assess-status").textContent = "";
+    renderAssessments();
+  });
+  document.getElementById("pane-assesserings").addEventListener("click", function (e) {
+    var edit = e.target.closest("[data-assess-edit]");
+    if (edit) {
+      var item = null;
+      state.assessments.forEach(function (a) { if (a.id === edit.getAttribute("data-assess-edit")) item = a; });
+      if (!item) return;
+      state.editingAssessment = item.id;
+      state.assessTerm = item.term;
+      document.getElementById("assess-subject").value = item.subject;
+      document.getElementById("assess-kind").value = item.kind;
+      document.getElementById("assess-date").value = item.date;
+      document.getElementById("assess-notes").value = item.notes || "";
+      renderAssessments();
+      var sel = document.getElementById("assess-grade");
+      if (!sel.querySelector("option[value=\"" + item.grade + "\"]")) sel.insertAdjacentHTML("beforeend", "<option value=\"" + item.grade + "\">" + gradeLabel(item.grade) + "</option>");
+      sel.value = item.grade;
+      return;
+    }
+    var del = e.target.closest("[data-assess-del]");
+    if (!del || READONLY) return;
+    if (!window.confirm("Skrap hierdie assessering?")) return;
+    var planDel = takePlanSnapshot();
+    var id = del.getAttribute("data-assess-del");
+    state.assessments = state.assessments.filter(function (a) { return a.id !== id; });
+    if (state.editingAssessment === id) state.editingAssessment = "";
+    saveAssessments();
+    renderAll();
+    showUndo(null, "Assessering geskrap.", { plan: planDel });
+  });
+  document.getElementById("btn-assess-print").addEventListener("click", function () {
+    printPlan("Assesseringsprogram", "Kwartaal " + state.assessTerm + (state.assessGrade === "alle" ? "" : " · " + gradeLabel(state.assessGrade)),
+      ["Datum", "Graad", "Vak", "Tipe", "Nota"],
+      visibleAssessments().map(function (a) { return [formatDayMonth(a.date), gradeLabel(a.grade), a.subject, a.kind, a.notes || ""]; }));
+  });
+  document.getElementById("btn-assess-whatsapp").addEventListener("click", function () { waShare(assessMessage(), "assess-status"); });
+  document.getElementById("exam-views").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-exam-view]");
+    if (!btn) return;
+    state.examView = btn.getAttribute("data-exam-view");
+    renderExams();
+  });
+  document.getElementById("exam-grades").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-exam-grade]");
+    if (!btn) return;
+    state.examGrade = btn.getAttribute("data-exam-grade");
+    renderExams();
+  });
+  document.getElementById("exam-who").addEventListener("change", function () { state.examWho = this.value; renderExams(); });
+  document.getElementById("exam-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (READONLY) return;
+    var status = document.getElementById("exam-status");
+    var date = document.getElementById("exam-date").value;
+    var grade = document.getElementById("exam-grade").value;
+    var subject = document.getElementById("exam-subject").value.trim();
+    var start = document.getElementById("exam-start").value;
+    var end = document.getElementById("exam-end").value;
+    var venue = document.getElementById("exam-venue").value.trim();
+    var invigilator = document.getElementById("exam-invigilator").value.trim();
+    if (!date || !grade || !subject || !start || !end) { status.textContent = "Vul datum, graad, vak en tye in."; return; }
+    if (end <= start) { status.textContent = "Die eindtyd moet na die begintyd wees."; return; }
+    var plan = takePlanSnapshot();
+    var rec = { date: date, grade: grade, subject: subject, start: start, end: end, venue: venue, invigilator: invigilator };
+    if (state.editingExam) state.exams.forEach(function (x) { if (x.id === state.editingExam) Object.keys(rec).forEach(function (k) { x[k] = rec[k]; }); });
+    else { rec.id = newId(); state.exams.push(rec); }
+    saveExams();
+    state.editingExam = "";
+    e.target.reset();
+    status.textContent = "";
+    renderAll();
+    showUndo(null, "Eksamen gestoor.", { plan: plan });
+  });
+  document.getElementById("exam-cancel").addEventListener("click", function () {
+    state.editingExam = "";
+    document.getElementById("exam-form").reset();
+    document.getElementById("exam-status").textContent = "";
+    renderExams();
+  });
+  document.getElementById("pane-eksamen").addEventListener("click", function (e) {
+    var edit = e.target.closest("[data-exam-edit]");
+    if (edit) {
+      var item = null;
+      state.exams.forEach(function (x) { if (x.id === edit.getAttribute("data-exam-edit")) item = x; });
+      if (!item) return;
+      state.editingExam = item.id;
+      document.getElementById("exam-date").value = item.date;
+      document.getElementById("exam-subject").value = item.subject;
+      document.getElementById("exam-start").value = item.start;
+      document.getElementById("exam-end").value = item.end;
+      document.getElementById("exam-venue").value = item.venue || "";
+      document.getElementById("exam-invigilator").value = item.invigilator || "";
+      renderExams();
+      var sel = document.getElementById("exam-grade");
+      if (!sel.querySelector("option[value=\"" + item.grade + "\"]")) sel.insertAdjacentHTML("beforeend", "<option value=\"" + item.grade + "\">" + gradeLabel(item.grade) + "</option>");
+      sel.value = item.grade;
+      return;
+    }
+    var del = e.target.closest("[data-exam-del]");
+    if (!del || READONLY) return;
+    if (!window.confirm("Skrap hierdie eksamensessie?")) return;
+    var planDel = takePlanSnapshot();
+    var id = del.getAttribute("data-exam-del");
+    state.exams = state.exams.filter(function (x) { return x.id !== id; });
+    if (state.editingExam === id) state.editingExam = "";
+    saveExams();
+    renderAll();
+    showUndo(null, "Eksamen geskrap.", { plan: planDel });
+  });
+  document.getElementById("btn-exam-print").addEventListener("click", function () {
+    var ouers = READONLY && READONLY.mode === "ouers";
+    printPlan("Eksamenrooster", state.examView === "graad" ? (state.examGrade === "alle" ? "Alle grade" : gradeLabel(state.examGrade)) : "Per toesighouer",
+      ["Datum", "Graad", "Vak", "Tyd", "Plek", "Toesighouer"],
+      visibleExams().map(function (x) {
+        return [formatDayMonth(x.date), gradeLabel(x.grade), x.subject, x.start + "–" + x.end, x.venue || "", ouers ? "" : (x.invigilator || "")];
+      }));
+  });
+  document.getElementById("btn-exam-whatsapp").addEventListener("click", function () { waShare(examMessage(), "exam-status"); });
+  document.getElementById("duty-terms").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-duty-term]");
+    if (!btn) return;
+    state.dutyTerm = +btn.getAttribute("data-duty-term");
+    state.dutyWeek = "";
+    renderDuties();
+  });
+  document.getElementById("duty-week").addEventListener("change", function () { state.dutyWeek = this.value; renderDuties(); });
+  document.getElementById("duty-views").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-duty-view]");
+    if (!btn) return;
+    state.dutyView = btn.getAttribute("data-duty-view");
+    renderDuties();
+  });
+  document.getElementById("duty-person").addEventListener("change", function () { state.dutyPerson = this.value; renderDuties(); });
+  document.getElementById("duty-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (READONLY) return;
+    var status = document.getElementById("duty-status");
+    var duty = document.getElementById("duty-name").value.trim();
+    var staffName = document.getElementById("duty-staff").value.trim();
+    ensureDutyWeek();
+    if (!duty || !staffName || !state.dutyWeek) { status.textContent = "Tik 'n diens en 'n personeellid, en kies 'n week."; return; }
+    var plan = takePlanSnapshot();
+    if (state.editingDuty) {
+      state.duties.forEach(function (d) {
+        if (d.id !== state.editingDuty) return;
+        d.duty = duty; d.staffName = staffName; d.weekStart = state.dutyWeek;
+      });
+    } else state.duties.push({ id: newId(), weekStart: state.dutyWeek, duty: duty, staffName: staffName });
+    saveDuties();
+    state.editingDuty = "";
+    e.target.reset();
+    status.textContent = "";
+    renderAll();
+    showUndo(null, "Diens gestoor.", { plan: plan });
+  });
+  document.getElementById("duty-cancel").addEventListener("click", function () {
+    state.editingDuty = "";
+    document.getElementById("duty-form").reset();
+    document.getElementById("duty-status").textContent = "";
+    renderDuties();
+  });
+  document.getElementById("pane-dienste").addEventListener("click", function (e) {
+    var edit = e.target.closest("[data-duty-edit]");
+    if (edit) {
+      var item = null;
+      state.duties.forEach(function (d) { if (d.id === edit.getAttribute("data-duty-edit")) item = d; });
+      if (!item) return;
+      state.editingDuty = item.id;
+      state.dutyWeek = item.weekStart;
+      for (var n = 1; n <= 4; n++) {
+        if ((ALL_WEEKS[n] || []).some(function (w) { return w.start === item.weekStart; })) state.dutyTerm = n;
+      }
+      document.getElementById("duty-name").value = item.duty;
+      document.getElementById("duty-staff").value = item.staffName;
+      renderDuties();
+      return;
+    }
+    var del = e.target.closest("[data-duty-del]");
+    if (!del || READONLY) return;
+    if (!window.confirm("Skrap hierdie diens?")) return;
+    var planDel = takePlanSnapshot();
+    var id = del.getAttribute("data-duty-del");
+    state.duties = state.duties.filter(function (d) { return d.id !== id; });
+    if (state.editingDuty === id) state.editingDuty = "";
+    saveDuties();
+    renderAll();
+    showUndo(null, "Diens geskrap.", { plan: planDel });
+  });
+  document.getElementById("btn-duty-print").addEventListener("click", function () {
+    var rows = state.duties.filter(function (d) {
+      return state.dutyView === "persoon" ? personKey(d.staffName) === personKey(state.dutyPerson) : d.weekStart === state.dutyWeek;
+    }).map(function (d) { return [formatDayMonth(d.weekStart), d.duty, d.staffName]; });
+    printPlan("Diensrooster", state.dutyView === "persoon" ? (state.dutyPerson || "") : (state.dutyWeek ? formatDayMonth(state.dutyWeek) : ""),
+      ["Week", "Diens", "Personeel"], rows);
+  });
+  document.getElementById("btn-duty-whatsapp").addEventListener("click", function () { waShare(dutyMessage(), "duty-status"); });
+  var leesOverlay = document.getElementById("lees-overlay");
+  document.getElementById("btn-lees").addEventListener("click", function () {
+    document.getElementById("lees-status").textContent = "";
+    document.getElementById("lees-url").hidden = true;
+    document.getElementById("btn-lees-copy").hidden = true;
+    leesHint();
+    leesOverlay.hidden = false;
+    leesOverlay.classList.add("open");
+  });
+  function closeLees() {
+    leesOverlay.classList.remove("open");
+    leesOverlay.hidden = true;
+  }
+  document.getElementById("btn-lees-close").addEventListener("click", closeLees);
+  leesOverlay.addEventListener("click", function (e) { if (e.target === leesOverlay) closeLees(); });
+  document.getElementById("lees-mode").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-lees]");
+    if (!btn) return;
+    state.leesMode = btn.getAttribute("data-lees");
+    leesHint();
+  });
+  document.getElementById("btn-lees-link").addEventListener("click", function () {
+    var status = document.getElementById("lees-status");
+    status.textContent = "Die skakel word gemaak…";
+    encodePack(snapshotPack(state.leesMode)).then(function (encoded) {
+      if (!encoded) { status.textContent = "Die kiekie is te groot vir 'n skakel. Laai die bladsy af en stuur die lêer."; return; }
+      var box = document.getElementById("lees-url");
+      box.hidden = false;
+      box.value = location.href.split("#")[0] + "#lees=" + encoded;
+      document.getElementById("btn-lees-copy").hidden = false;
+      status.textContent = "Die skakel is 'n kiekie. Deel dit weer nadat jy iets verander het.";
+    }).catch(function () { status.textContent = "Kon nie 'n skakel maak nie. Laai die bladsy af."; });
+  });
+  document.getElementById("btn-lees-copy").addEventListener("click", function () {
+    var box = document.getElementById("lees-url");
+    var status = document.getElementById("lees-status");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function () { status.textContent = "Skakel is gekopieer."; });
+    else { box.focus(); box.select(); }
+  });
+  document.getElementById("btn-lees-file").addEventListener("click", function () {
+    downloadReadonly(snapshotPack(state.leesMode));
+    document.getElementById("lees-status").textContent = "Die lêer is 'n kiekie. Maak dit in 'n blaaier oop. Deel 'n nuwe lêer nadat jy iets verander het.";
+  });
+
+  function bootPlanner() {
+    state.assessments = loadAssessments();
+    state.exams = loadExams();
+    state.duties = loadDuties();
+    state.grades = loadGrades();
+    fillCatSelect();
+    renderLegend();
+    renderFilters();
+    renderInternal();
+    var injected = window.__LEESALLEEN;
+    if (injected && injected.updated) {
+      applyReadonly(injected);
+      document.documentElement.classList.remove("lees-wait");
+      renderAll();
+    } else if ((location.hash || "").indexOf("#lees=") === 0) {
+      decodePack(location.hash.slice(6)).then(function (pack) {
+        applyReadonly(pack);
+        document.documentElement.classList.remove("lees-wait");
+        renderAll();
+      }).catch(function () {
+        document.documentElement.classList.remove("lees-wait");
+        var banner = document.getElementById("lees-banner");
+        banner.hidden = false;
+        banner.textContent = "Die leesalleen-skakel kon nie gelees word nie.";
+        renderAll();
+      });
+    } else renderAll();
+    if (typeof console !== "undefined") console.log("Planner stats", plannerStats());
+  }
+  bootPlanner();
+
 })();
 </script>
 </body>
