@@ -200,7 +200,99 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; lett
 #sync-overlay .btn-save,
 #sync-overlay #sync-close,
 #sync-overlay #sync-disconnect,
-#sync-overlay #sync-now { display: block; width: 100%; margin: 0 0 8px; min-height: 48px; }
+#sync-overlay #sync-now,
+#proposal-overlay .btn-save,
+#private-overlay .btn-save,
+#choice-overlay .btn-save { display: block; width: 100%; margin: 0 0 8px; min-height: 48px; }
+.role-tabs { margin: 0 0 10px; }
+.staff-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 12px 0;
+  padding: 10px 12px;
+  background: #E7E4F4;
+  border: 1px solid #5E548E;
+  border-radius: 12px;
+  color: #2C2848;
+}
+.staff-banner p { margin: 0; flex: 1 1 220px; font-weight: 650; }
+.staff-banner button { min-height: 40px; }
+.priv-label, .priv-pill {
+  background: #E6E4F2;
+  color: #3D3A63;
+  border: 1px solid #5E548E;
+}
+.priv-dot { background: #5E548E; }
+.status-pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.status-pill.pending { background: #F3E7A4; color: #5C4A12; }
+.status-pill.approved { background: #1F7A4D; color: #fff; }
+.status-pill.declined { background: #fff; color: #8A3B34; border: 1px solid #8A3B34; }
+.req-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  background: #fff;
+}
+.req-card h3 { font-size: 1rem; margin: 0 0 4px; }
+.req-card .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.req-card .row-actions button { flex: 1 1 140px; min-height: 44px; }
+.once-code {
+  font-family: ui-monospace, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: #F7F4EC;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+}
+body.staff-mode #btn-import,
+body.staff-mode #btn-backup,
+body.staff-mode #view-grootmaat,
+body.staff-mode #day-pop-add,
+body.staff-mode .plan-form,
+body.staff-mode .edit-only,
+body.staff-mode #backup-banner,
+body.staff-mode .btn-danger,
+body.staff-mode [data-delete-staff],
+body.staff-mode [data-edit-staff],
+body.staff-mode [data-delete-act],
+body.staff-mode [data-add-activity],
+body.staff-mode [data-add-member],
+body.staff-mode [data-drop-member],
+body.staff-mode [data-edit-member],
+body.staff-mode [data-assess-edit],
+body.staff-mode [data-assess-del],
+body.staff-mode [data-exam-edit],
+body.staff-mode [data-exam-del],
+body.staff-mode [data-duty-edit],
+body.staff-mode [data-duty-del],
+body.staff-mode .bulk-tools,
+body.staff-mode .tick,
+body.staff-mode .onthou-set { display: none !important; }
+#private-overlay label, #proposal-overlay label, #sync-staff-admin label { display: block; font-weight: 700; color: var(--green); margin: 8px 0 4px; }
+#private-overlay input, #private-overlay textarea, #proposal-overlay input, #proposal-overlay textarea, #proposal-overlay select, #sync-staff-admin input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0 0 4px;
+}
+body.readonly #staff-banner,
+body.readonly #view-voorstelle,
+body.readonly #view-werkspasie,
+body.readonly #meer-voorstelle,
+body.readonly #meer-werkspasie { display: none !important; }
 .sync-pass-row { display: flex; gap: 8px; margin: 0 0 8px; align-items: stretch; }
 .sync-pass-row .btn-secondary { width: auto; margin: 0; min-height: 48px; }
 .sync-pass-row input {
@@ -1285,7 +1377,7 @@ body.view-enter #roosters-view:not([hidden]) {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
-  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .tool-btn, .delete-choices, .bottom-nav, .fab, #meer-overlay, #btn-sync, #sync-overlay,
+  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .tool-btn, .delete-choices, .bottom-nav, .fab, #meer-overlay, #btn-sync, #sync-overlay, #staff-banner, #view-voorstelle, #view-werkspasie,
   #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here,
   #backup-banner, #undo-toast, #busy-pop, #busy-weeks, #busy-legend, .busy-dot, .person-tools, .bulk-tools, .bulk-filters { display: none !important; }
   body.print-summary main,
@@ -1742,6 +1834,11 @@ body.view-maand .busy-weeks { display: block; }
     </div>
   </header>
   <div id="lees-banner" class="lees-banner" hidden></div>
+  <div id="staff-banner" class="staff-banner" hidden>
+    <p>Personeel-werkspasie · <strong id="staff-banner-name"></strong> — Amptelike skoolkalender is leesalleen</p>
+    <button type="button" class="btn-primary" id="staff-add-private">+ Privaat item</button>
+    <button type="button" class="btn-secondary" id="staff-propose">Stel verandering voor</button>
+  </div>
 
   <div class="backup-banner" id="backup-banner" hidden>
     <p class="ttl">Laai rugsteun af?</p>
@@ -1763,6 +1860,8 @@ body.view-maand .busy-weeks { display: block; }
       <button type="button" id="view-personeel" data-view="personeel" aria-pressed="false">Personeel</button>
       <button type="button" id="view-roosters" data-view="roosters" aria-pressed="false">Roosters</button>
       <button type="button" id="view-botsings" data-view="botsings" aria-pressed="false">Botsings <span class="nav-badge" id="botsings-tab-badge" hidden></span></button>
+      <button type="button" id="view-voorstelle" data-view="voorstelle" aria-pressed="false" hidden>Voorstelle <span class="nav-badge" id="voorstelle-tab-badge" hidden></span></button>
+      <button type="button" id="view-werkspasie" data-view="werkspasie" aria-pressed="false" hidden>My werkspasie</button>
     </div>
     <div class="action-row">
       <button type="button" class="share-launch" id="btn-install" hidden>Installeer app</button>
@@ -1991,6 +2090,19 @@ body.view-maand .busy-weeks { display: block; }
       </div>
       <p class="coming-note" id="clash-status" role="status"></p>
       <div id="botsings-list"></div>
+    </div>
+    <div id="werkspasie-view" hidden>
+      <p class="coming-note">Net jy sien hierdie items. Hulle staan apart van die amptelike skoolkalender.</p>
+      <button type="button" class="btn-primary" id="ws-add">+ Privaat item</button>
+      <div id="ws-list"></div>
+    </div>
+    <div id="voorstelle-view" hidden>
+      <div class="person-tools">
+        <button type="button" class="btn-primary" id="voorstelle-new">Stel verandering voor</button>
+        <button type="button" class="btn-secondary" id="voorstelle-refresh">Verfris</button>
+      </div>
+      <p class="coming-note" id="voorstelle-status" role="status"></p>
+      <div id="voorstelle-list"></div>
     </div>
     <div id="bulk-view" hidden>
       <p class="coming-note">Kies gebeure, en verander dan die kategorie of skrap hulle. Niks verander voor jy 'n knoppie tik nie.</p>
@@ -2383,6 +2495,8 @@ body.view-maand .busy-weeks { display: block; }
         <button type="button" data-view="persoon">Per persoon</button>
         <button type="button" data-view="grootmaat">Grootmaat-wysig</button>
         <button type="button" data-view="botsings">Botsings <span class="nav-badge" id="botsings-meer-badge" hidden></span></button>
+        <button type="button" id="meer-voorstelle" data-view="voorstelle" hidden>Voorstelle <span class="nav-badge" id="voorstelle-meer-badge" hidden></span></button>
+        <button type="button" id="meer-werkspasie" data-view="werkspasie" hidden>My werkspasie</button>
         <button type="button" id="meer-sync"><i class="sync-dot" aria-hidden="true"></i>Sinchroniseer</button>
       </div>
       <button type="button" class="btn-secondary" id="meer-close">Maak toe</button>
@@ -2392,10 +2506,14 @@ body.view-maand .busy-weeks { display: block; }
   <div class="overlay" id="sync-overlay" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sync-title">
       <div class="grab"></div>
-      <h2 id="sync-title">Sinchroniseer</h2>
+      <h2 id="sync-title">Sinchroniseer / Toegang</h2>
       <div id="sync-setup">
-        <p class="hint">Tik dieselfde wagkode op jou skootrekenaar en foon om jou gebeure outomaties te sinchroniseer.</p>
-        <label for="sync-pass">Wagkode</label>
+        <div class="seg role-tabs" id="sync-role" role="tablist" aria-label="Rol">
+          <button type="button" data-sync-role="principal" aria-pressed="true">Skoolhoof</button>
+          <button type="button" data-sync-role="staff" aria-pressed="false">Personeel</button>
+        </div>
+        <p class="hint" id="sync-role-hint">Tik die skoolhoof-wagkode. Die amptelike kalender sinchroniseer tussen jou toestelle.</p>
+        <label for="sync-pass" id="sync-pass-label">Wagkode</label>
         <div class="sync-pass-row">
           <input id="sync-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button type="button" class="btn-secondary" id="sync-pass-toggle">Wys</button>
@@ -2405,13 +2523,107 @@ body.view-maand .busy-weeks { display: block; }
         <p class="hint" id="sync-error" role="status"></p>
       </div>
       <div id="sync-linked" hidden>
-        <p><strong>Gekoppel</strong></p>
+        <p><strong id="sync-role-label">Gekoppel</strong></p>
+        <p class="hint" id="sync-who"></p>
         <p class="hint" id="sync-last"></p>
         <p class="hint" id="sync-line"></p>
         <button type="button" class="btn-save" id="sync-now">Sinchroniseer nou</button>
         <button type="button" class="btn-secondary" id="sync-disconnect">Ontkoppel</button>
+        <div id="sync-staff-admin" hidden>
+          <h3>Personeel-toegang</h3>
+          <p class="hint">Gee elke onderwyser 'n eie kode. Die kode word net een keer gewys.</p>
+          <label for="staff-user-name">Naam</label>
+          <input id="staff-user-name" type="text" maxlength="80" autocomplete="off">
+          <label for="staff-user-code">Persoonlike kode</label>
+          <div class="sync-pass-row">
+            <input id="staff-user-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="button" class="btn-secondary" id="staff-code-gen">Genereer kode</button>
+          </div>
+          <button type="button" class="btn-save" id="staff-user-add">Voeg personeel by</button>
+          <div id="staff-code-once" hidden>
+            <p class="hint">Gee hierdie kode vir die personeellid. Dit word nie weer gewys nie.</p>
+            <p class="once-code" id="staff-code-value"></p>
+            <button type="button" class="btn-secondary" id="staff-code-copy">Kopieer</button>
+          </div>
+          <p class="hint" id="staff-admin-status" role="status"></p>
+          <div id="staff-user-list"></div>
+        </div>
       </div>
       <button type="button" class="btn-secondary" id="sync-close">Maak toe</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="choice-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+      <div class="grab"></div>
+      <h2 id="choice-title">Wat wil jy byvoeg?</h2>
+      <button type="button" class="btn-save" id="choice-private">Privaat werkspasie-item</button>
+      <button type="button" class="btn-secondary" id="choice-propose">Stel amptelike verandering voor</button>
+      <button type="button" class="btn-secondary" id="choice-close">Maak toe</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="private-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="private-title">
+      <div class="grab"></div>
+      <h2 id="private-title">Privaat item</h2>
+      <form id="private-form">
+        <input type="hidden" id="private-id">
+        <label for="private-title-input">Titel</label>
+        <input id="private-title-input" type="text" maxlength="120" required>
+        <label for="private-date">Datum</label>
+        <input id="private-date" type="date" min="2027-01-01" max="2027-12-31" required>
+        <label for="private-end">Einddatum (opsioneel)</label>
+        <input id="private-end" type="date" min="2027-01-01" max="2027-12-31">
+        <label for="private-notes">Notas</label>
+        <textarea id="private-notes" maxlength="500"></textarea>
+        <button type="submit" class="btn-save">Stoor</button>
+        <button type="button" class="btn-secondary" id="private-delete" hidden>Skrap</button>
+        <button type="button" class="btn-secondary" id="private-cancel">Kanselleer</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="official-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="official-title">
+      <div class="grab"></div>
+      <h2 id="official-title">Amptelike geleentheid</h2>
+      <p class="hint">Die skoolkalender is leesalleen. Jy kan 'n verandering voorstel.</p>
+      <p id="official-body"></p>
+      <button type="button" class="btn-save" id="official-edit">Stel wysiging voor</button>
+      <button type="button" class="btn-secondary" id="official-cancel-ev">Stel kansellasie voor</button>
+      <button type="button" class="btn-secondary" id="official-close">Maak toe</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="proposal-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="proposal-title">
+      <div class="grab"></div>
+      <h2 id="proposal-title">Stel verandering voor</h2>
+      <form id="proposal-form">
+        <input type="hidden" id="proposal-target">
+        <label for="proposal-action">Soort</label>
+        <select id="proposal-action">
+          <option value="add">Nuwe geleentheid</option>
+          <option value="edit">Wysig geleentheid</option>
+          <option value="delete">Kanselleer geleentheid</option>
+        </select>
+        <label for="proposal-name">Titel</label>
+        <input id="proposal-name" type="text" maxlength="120">
+        <label for="proposal-date">Datum</label>
+        <input id="proposal-date" type="date" min="2027-01-01" max="2027-12-31">
+        <label for="proposal-end">Einddatum (opsioneel)</label>
+        <input id="proposal-end" type="date" min="2027-01-01" max="2027-12-31">
+        <label for="proposal-cat">Kategorie</label>
+        <select id="proposal-cat"></select>
+        <label for="proposal-notes">Notas</label>
+        <textarea id="proposal-notes" maxlength="500"></textarea>
+        <label for="proposal-reason">Rede / Motivering</label>
+        <textarea id="proposal-reason" maxlength="500" required></textarea>
+        <button type="submit" class="btn-save">Stuur na skoolhoof</button>
+        <p class="hint" id="proposal-status" role="status"></p>
+        <button type="button" class="btn-secondary" id="proposal-close">Kanselleer</button>
+      </form>
     </div>
   </div>
 
@@ -2622,7 +2834,7 @@ if ("serviceWorker" in navigator) {
     }
   }
   function saveInternal() {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     var ids = Object.keys(state.internal).filter(function (id) { return state.internal[id] && CAT_MAP[id]; }).sort();
     try { localStorage.setItem(INTERNAL_KEY, JSON.stringify(ids)); } catch (err) {}
     if (syncSuppress) rememberSetting("internal", JSON.stringify(ids));
@@ -2867,7 +3079,7 @@ if ("serviceWorker" in navigator) {
     }
   }
   function saveEvents(list) {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     if (!syncSuppress) stampList(STORAGE_KEY, list);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (err) {}
     noteChange();
@@ -2938,7 +3150,7 @@ if ("serviceWorker" in navigator) {
   function monthsForView() {
     if (state.view === "jaar") return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     if (state.view === "kwartaal") return TERM_MONTHS[state.term].slice();
-    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel" || state.view === "roosters" || state.view === "botsings") return [];
+    if (state.view === "persoon" || state.view === "grootmaat" || state.view === "personeel" || state.view === "roosters" || state.view === "botsings" || state.view === "voorstelle" || state.view === "werkspasie") return [];
     return [state.month];
   }
 
@@ -3017,8 +3229,9 @@ if ("serviceWorker" in navigator) {
       return "<div class=\"cell out\" aria-hidden=\"true\"><span class=\"num\">" + cell.day + "</span></div>";
     }
     var evs = dayItems(cell.iso);
+    var privs = personalOn(cell.iso);
     var bdays = birthdaysOn(cell.iso);
-    var cls = "cell " + cell.cls + (evs.length ? " has-events" : "");
+    var cls = "cell " + cell.cls + (evs.length ? " has-events" : "") + (privs.length ? " has-private" : "");
     if (cell.iso === toISO(new Date())) cls += " is-today";
     var pub = cell.cls === "public" ? publicHolidayLabel(cell.iso) : "";
     var label = formatFull(cell.iso);
@@ -3030,10 +3243,14 @@ if ("serviceWorker" in navigator) {
       return "<i class=\"" + (e.done ? "done" : "") + "\" style=\"background:" + catOf(e).color + "\" title=\"" + escapeAttr(e.name) + "\"></i>";
     }).join("");
     if (bdays.length) dots += "<span class=\"cake\" aria-hidden=\"true\">🎂</span>";
+    dots += privs.slice(0, 3).map(function () { return "<i class=\"priv-dot\" title=\"Privaat\"></i>"; }).join("");
     var labels = evs.slice(0, 3).map(function (e) {
       var cat = catOf(e);
       var ink = cat.color.toLowerCase() === "#c4a035" ? "#3a2a00" : "#fff";
       return "<b class=\"" + (e.done ? "done" : "") + "\" style=\"background:" + cat.color + ";color:" + ink + "\">" + escapeHtml(e.name) + "</b>";
+    }).join("");
+    labels += privs.slice(0, 2).map(function (item) {
+      return "<b class=\"priv-label\">Privaat · " + escapeHtml(item.title || "Item") + "</b>";
     }).join("");
     labels += bdays.slice(0, 2).map(function (s) {
       return "<b class=\"bday-label\">🎂 " + escapeHtml("Verjaarsdag: " + s.name) + "</b>";
@@ -3056,7 +3273,8 @@ if ("serviceWorker" in navigator) {
     var root = document.getElementById("calendar");
     root.className = "months view-" + state.view;
     document.body.className = "view-" + state.view + (READONLY ? " readonly" : "") +
-      (READONLY && READONLY.mode === "ouers" ? " ouers-lees" : "");
+      (READONLY && READONLY.mode === "ouers" ? " ouers-lees" : "") +
+      (isStaffSession() && !READONLY ? " staff-mode" : "");
     var months = monthsForView();
     var showBusy = state.view === "jaar" || state.view === "maand";
     root.innerHTML = months.map(function (m) {
@@ -3383,6 +3601,8 @@ if ("serviceWorker" in navigator) {
     var personeel = state.view === "personeel";
     var roosters = state.view === "roosters";
     var botsings = state.view === "botsings";
+    var voorstelle = state.view === "voorstelle";
+    var werkspasie = state.view === "werkspasie";
     var listView = state.view === "jaar" || state.view === "kwartaal" || state.view === "maand";
     document.getElementById("coming").hidden = !coming;
     document.getElementById("event-list").hidden = !listView;
@@ -3393,7 +3613,11 @@ if ("serviceWorker" in navigator) {
     if (roosterView) roosterView.hidden = !roosters;
     var clashView = document.getElementById("botsings-view");
     if (clashView) clashView.hidden = !botsings;
-    var quiet = person || bulk || personeel || roosters || botsings;
+    var wsView = document.getElementById("werkspasie-view");
+    if (wsView) wsView.hidden = !werkspasie;
+    var voorView = document.getElementById("voorstelle-view");
+    if (voorView) voorView.hidden = !voorstelle;
+    var quiet = person || bulk || personeel || roosters || botsings || voorstelle || werkspasie;
     document.getElementById("search").hidden = quiet;
     document.getElementById("cat-filter").hidden = quiet;
     var internalBox = document.querySelector(".internal-box");
@@ -3405,6 +3629,8 @@ if ("serviceWorker" in navigator) {
     else if (personeel) heading = "Personeel";
     else if (roosters) heading = "Roosters";
     else if (botsings) heading = "Botsings";
+    else if (voorstelle) heading = isStaffSession() ? "My voorstelle" : "Voorstelle";
+    else if (werkspasie) heading = "My werkspasie";
     document.getElementById("events-heading").textContent = heading;
     document.getElementById("term-pills").hidden = state.view !== "kwartaal";
     document.getElementById("month-nav").hidden = state.view !== "maand";
@@ -3415,7 +3641,7 @@ if ("serviceWorker" in navigator) {
     updateFab();
     var meerBtn = document.getElementById("nav-meer");
     if (meerBtn) {
-      var meerOn = state.view === "kwartaal" || state.view === "maand" || state.view === "persoon" || state.view === "grootmaat" || state.view === "botsings";
+      var meerOn = state.view === "kwartaal" || state.view === "maand" || state.view === "persoon" || state.view === "grootmaat" || state.view === "botsings" || state.view === "voorstelle" || state.view === "werkspasie";
       meerBtn.setAttribute("aria-pressed", meerOn ? "true" : "false");
     }
     var viewChanged = state._paintedView && state._paintedView !== state.view;
@@ -3441,6 +3667,9 @@ if ("serviceWorker" in navigator) {
     if (personeel) renderPersoneel();
     if (roosters) renderRoosters();
     if (botsings) renderBotsings();
+    if (werkspasie && typeof renderWorkspace === "function") renderWorkspace();
+    if (voorstelle && typeof renderRequests === "function") renderRequests();
+    if (typeof paintRoleChrome === "function") paintRoleChrome();
     paintClashBadges();
   }
 
@@ -3563,7 +3792,7 @@ if ("serviceWorker" in navigator) {
   }
 
   function openForm(opts) {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     var ev = opts.event || null;
     var iso = ev ? ev.date : opts.date;
     state.editingId = ev ? ev.id : null;
@@ -3623,6 +3852,13 @@ if ("serviceWorker" in navigator) {
   }
 
   function openEdit(id) {
+    if (isStaffSession()) {
+      var priv = findPersonal(id);
+      if (priv) { openPrivateForm(priv); return; }
+      var official = findEvent(id);
+      if (official) openOfficialDetail(official);
+      return;
+    }
     var ev = findEvent(id);
     if (ev) openForm({ event: ev });
   }
@@ -4090,6 +4326,7 @@ if ("serviceWorker" in navigator) {
   }
   document.getElementById("fab-add").addEventListener("click", function () {
     if (READONLY) return;
+    if (isStaffSession()) { openStaffChoice(fabDate()); return; }
     if (state.view === "roosters") {
       focusAdd(state.roosterPane === "eksamen" ? "exam-form" : (state.roosterPane === "dienste" ? "duty-form" : "assess-form"));
       return;
@@ -4176,7 +4413,12 @@ if ("serviceWorker" in navigator) {
       return "<div class=\"pop-ev bday-pop\" style=\"border-left-color:#C4A035\"><strong>🎂 Verjaarsdag: " +
         escapeHtml(s.name) + "</strong></div>";
     }).join("");
-    document.getElementById("day-pop-events").innerHTML = bdayHtml + (evs.length ? evs.map(function (e) {
+    var privHtml = personalOn(iso).map(function (item) {
+      return "<button type=\"button\" class=\"pop-ev\" data-private=\"" + escapeAttr(item.id) + "\" style=\"border-left-color:#5E548E\">" +
+        "<strong>" + escapeHtml(item.title || "Privaat item") + "</strong>" +
+        "<span class=\"sub\">Privaat" + (item.notes ? " · " + escapeHtml(item.notes) : "") + "</span></button>";
+    }).join("");
+    document.getElementById("day-pop-events").innerHTML = bdayHtml + privHtml + (evs.length ? evs.map(function (e) {
       var cat = catOf(e);
       var extra = placeLine(e);
       var attr = e.synthetic ? " data-plan=\"" + escapeAttr(e.plan || "") + "\"" : " data-edit=\"" + escapeAttr(e.id) + "\"";
@@ -4245,6 +4487,12 @@ if ("serviceWorker" in navigator) {
   dayPop.addEventListener("click", function (e) {
     var planBtn = e.target.closest("button[data-plan]");
     if (planBtn) { hideDayPop(); openPlan(planBtn.getAttribute("data-plan")); return; }
+    var privBtn = e.target.closest("button[data-private]");
+    if (privBtn) {
+      hideDayPop();
+      openPrivateForm(findPersonal(privBtn.getAttribute("data-private")));
+      return;
+    }
     var edit = e.target.closest("button[data-edit]");
     if (edit) {
       var id = edit.getAttribute("data-edit");
@@ -4255,6 +4503,7 @@ if ("serviceWorker" in navigator) {
     if (e.target.closest("#day-pop-add")) {
       var iso = popDate;
       hideDayPop();
+      if (isStaffSession()) { openStaffChoice(iso); return; }
       if (iso) openForm({ date: iso });
     }
   });
@@ -5231,7 +5480,7 @@ if ("serviceWorker" in navigator) {
     }
   }
   function saveRemind() {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     var payload = { on: state.remind.on !== false, days: state.remind.days };
     try { localStorage.setItem(REMIND_KEY, JSON.stringify(payload)); } catch (err) {}
     var sig = JSON.stringify(payload);
@@ -5808,19 +6057,19 @@ if ("serviceWorker" in navigator) {
     try { return localStorage.getItem(HIDE_BDAY_KEY) === "1"; } catch (err) { return false; }
   }
   function saveStaff() {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     if (!syncSuppress) stampList(STAFF_KEY, state.staff);
     try { localStorage.setItem(STAFF_KEY, JSON.stringify(state.staff)); } catch (err) {}
     noteChange();
   }
   function saveActivities() {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     if (!syncSuppress) stampList(ACTIVITY_KEY, state.activities);
     try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(state.activities)); } catch (err) {}
     noteChange();
   }
   function saveHideBirthdays() {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     var sig = state.hideBirthdays ? "1" : "0";
     try { localStorage.setItem(HIDE_BDAY_KEY, sig); } catch (err) {}
     if (syncSuppress) rememberSetting("hideBirthdays", sig);
@@ -6408,7 +6657,7 @@ if ("serviceWorker" in navigator) {
     } catch (err) { return []; }
   }
   function saveJson(key, value) {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     if (!syncSuppress && Array.isArray(value)) stampList(key, value);
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) {}
     noteChange();
@@ -6480,7 +6729,7 @@ if ("serviceWorker" in navigator) {
   function saveExams() { saveJson(EXAM_KEY, state.exams); }
   function saveDuties() { saveJson(DUTY_KEY, state.duties); }
   function saveGrades() {
-    if (READONLY) return;
+    if (READONLY || isStaffSession()) return;
     var sig = JSON.stringify(state.grades);
     try { localStorage.setItem(GRADE_KEY, sig); } catch (err) {}
     if (syncSuppress) rememberSetting("grades", sig);
@@ -7381,20 +7630,32 @@ if ("serviceWorker" in navigator) {
   var syncBusy = false;
   var lastAutoSync = 0;
 
+  function blankSyncMeta() {
+    return {
+      key: "", mode: "principal", version: 0, lastSyncedAt: null, dirty: false,
+      staffName: "", staffUserId: "", workspaceVersion: 0, workspaceDirty: false,
+      officialVersion: 0, pendingRequests: 0
+    };
+  }
   function loadSyncMeta() {
     try {
       var raw = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
-      if (!raw || typeof raw.key !== "string" || !/^[0-9a-f]{64}$/.test(raw.key)) {
-        return { key: "", version: 0, lastSyncedAt: null, dirty: false };
-      }
-      return {
-        key: raw.key,
-        version: +raw.version || 0,
-        lastSyncedAt: raw.lastSyncedAt || null,
-        dirty: !!raw.dirty
-      };
+      var meta = blankSyncMeta();
+      if (!raw || typeof raw.key !== "string" || !/^[0-9a-f]{64}$/.test(raw.key)) return meta;
+      meta.key = raw.key;
+      meta.mode = raw.mode === "staff" ? "staff" : "principal";
+      meta.version = +raw.version || 0;
+      meta.lastSyncedAt = raw.lastSyncedAt || null;
+      meta.dirty = !!raw.dirty;
+      meta.staffName = raw.staffName || "";
+      meta.staffUserId = raw.staffUserId || "";
+      meta.workspaceVersion = +raw.workspaceVersion || 0;
+      meta.workspaceDirty = !!raw.workspaceDirty;
+      meta.officialVersion = +raw.officialVersion || 0;
+      meta.pendingRequests = +raw.pendingRequests || 0;
+      return meta;
     } catch (err) {
-      return { key: "", version: 0, lastSyncedAt: null, dirty: false };
+      return blankSyncMeta();
     }
   }
   function saveSyncMeta() {
@@ -7402,9 +7663,16 @@ if ("serviceWorker" in navigator) {
       if (!syncMeta.key) localStorage.removeItem(SYNC_META_KEY);
       else localStorage.setItem(SYNC_META_KEY, JSON.stringify({
         key: syncMeta.key,
+        mode: syncMeta.mode === "staff" ? "staff" : "principal",
         version: syncMeta.version || 0,
         lastSyncedAt: syncMeta.lastSyncedAt || null,
-        dirty: !!syncMeta.dirty
+        dirty: !!syncMeta.dirty,
+        staffName: syncMeta.staffName || "",
+        staffUserId: syncMeta.staffUserId || "",
+        workspaceVersion: syncMeta.workspaceVersion || 0,
+        workspaceDirty: !!syncMeta.workspaceDirty,
+        officialVersion: syncMeta.officialVersion || 0,
+        pendingRequests: syncMeta.pendingRequests || 0
       }));
     } catch (err) {}
   }
@@ -7591,8 +7859,9 @@ if ("serviceWorker" in navigator) {
   }
   function paintSync() {
     var mode = "off";
+    var pending = syncMeta.mode === "staff" ? syncMeta.workspaceDirty : syncMeta.dirty;
     if (syncMeta.key) {
-      if (syncBusy || syncMeta.dirty || navigator.onLine === false) mode = "busy";
+      if (syncBusy || pending || navigator.onLine === false) mode = "busy";
       else mode = "ok";
     }
     document.querySelectorAll(".sync-dot").forEach(function (dot) {
@@ -7614,9 +7883,17 @@ if ("serviceWorker" in navigator) {
     if (line) {
       if (navigator.onLine === false) line.textContent = "Vanlyn. Veranderinge bly op hierdie toestel en sinchroniseer wanneer jy weer aanlyn is.";
       else if (syncBusy) line.textContent = "Besig om te sinchroniseer…";
-      else if (syncMeta.dirty) line.textContent = "Veranderinge wag om opgelaai te word.";
-      else line.textContent = "Outomatiese sinchronisasie is aan.";
+      else if (pending) line.textContent = "Veranderinge wag om opgelaai te word.";
+      else line.textContent = syncMeta.mode === "staff" ? "Amptelike kalender is leesalleen. Jou werkspasie sinchroniseer outomaties." : "Outomatiese sinchronisasie is aan.";
     }
+    var roleLabel = document.getElementById("sync-role-label");
+    var who = document.getElementById("sync-who");
+    var admin = document.getElementById("sync-staff-admin");
+    if (roleLabel) roleLabel.textContent = syncMeta.mode === "staff" ? "Personeel" : "Gekoppel";
+    if (who) who.textContent = syncMeta.mode === "staff"
+      ? (syncMeta.staffName || "Personeel") + " — werkspasie"
+      : (syncMeta.key ? "Skoolhoof (Admin)" : "");
+    if (admin) admin.hidden = !(syncMeta.key && syncMeta.mode !== "staff");
   }
   function syncNotice(message) {
     showUndo(null, message);
@@ -7624,7 +7901,7 @@ if ("serviceWorker" in navigator) {
     if (btn) btn.hidden = true;
   }
   function pushTask(retriesLeft) {
-    if (syncBlocked() || !syncMeta.key) return Promise.resolve();
+    if (syncBlocked() || !syncMeta.key || syncMeta.mode === "staff") return Promise.resolve();
     if (navigator.onLine === false) {
       syncMeta.dirty = true;
       saveSyncMeta();
@@ -7694,7 +7971,7 @@ if ("serviceWorker" in navigator) {
     }, 800);
   }
   notifyLocalChange = function () {
-    if (syncBlocked() || !syncMeta.key) return;
+    if (syncBlocked() || !syncMeta.key || syncMeta.mode === "staff") return;
     syncMeta.dirty = true;
     saveSyncMeta();
     paintSync();
@@ -7702,10 +7979,13 @@ if ("serviceWorker" in navigator) {
   };
   function autoSync(force) {
     if (syncBlocked() || !syncMeta.key) return;
+    if (syncMeta.mode === "staff") { staffAuto(force); return; }
     var now = Date.now();
     if (!force && now - lastAutoSync < 15000) return;
     lastAutoSync = now;
     enqueueSync(function () { return syncMeta.dirty ? pushTask(2) : pullTask(); });
+    refreshPrincipalMeta();
+    if (state.view === "voorstelle") refreshRequests();
   }
   function openSync() {
     if (syncBlocked()) return;
@@ -7715,6 +7995,7 @@ if ("serviceWorker" in navigator) {
     paintSync();
     overlay.hidden = false;
     overlay.classList.add("open");
+    if (syncMeta.key && syncMeta.mode !== "staff") loadStaffUsers();
     if (!syncMeta.key) {
       var input = document.getElementById("sync-pass");
       if (input) input.focus();
@@ -7735,7 +8016,9 @@ if ("serviceWorker" in navigator) {
     }
     if (err) err.textContent = "";
     return deriveSyncKey(pass).then(function (key) {
-      syncMeta = { key: key, version: 0, lastSyncedAt: null, dirty: false };
+      syncMeta = blankSyncMeta();
+      syncMeta.key = key;
+      syncMeta.mode = "principal";
       saveSyncMeta();
       paintSync();
       return syncRequest("GET");
@@ -7787,7 +8070,7 @@ if ("serviceWorker" in navigator) {
       if (syncMeta.key && (syncMeta.version > 0 || syncMeta.lastSyncedAt)) {
         syncMeta.dirty = true;
       } else {
-        syncMeta = { key: "", version: 0, lastSyncedAt: null, dirty: false };
+        syncMeta = blankSyncMeta();
       }
       saveSyncMeta();
       paintSync();
@@ -7798,13 +8081,21 @@ if ("serviceWorker" in navigator) {
   }
   function disconnectSync() {
     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
-    syncMeta = { key: "", version: 0, lastSyncedAt: null, dirty: false };
+    if (wsTimer) { clearTimeout(wsTimer); wsTimer = null; }
+    var wasStaff = syncMeta.mode === "staff";
+    syncMeta = blankSyncMeta();
     saveSyncMeta();
+    state.personalEvents = [];
+    state.personalDeleted = {};
+    state.requests = [];
+    if (wasStaff) restoreDevicePlanner();
     paintSync();
+    paintRoleChrome();
     var input = document.getElementById("sync-pass");
     if (input) input.value = "";
     var connect = document.getElementById("sync-connect");
     if (connect) connect.disabled = true;
+    if (!wasStaff) renderAll();
   }
   document.getElementById("btn-sync").addEventListener("click", openSync);
   document.getElementById("meer-sync").addEventListener("click", function () {
@@ -7829,18 +8120,25 @@ if ("serviceWorker" in navigator) {
     btn.disabled = true;
     var label = btn.textContent;
     btn.textContent = "Besig…";
-    connectSync(document.getElementById("sync-pass").value).then(function () {
+    var roleBtn = document.querySelector("#sync-role button[aria-pressed='true']");
+    var role = roleBtn ? roleBtn.getAttribute("data-sync-role") : "principal";
+    var job = role === "staff" ? connectStaff(document.getElementById("sync-pass").value) : connectSync(document.getElementById("sync-pass").value);
+    job.then(function () {
       btn.textContent = label;
       btn.disabled = document.getElementById("sync-pass").value.trim().length < 6;
       var input = document.getElementById("sync-pass");
       if (syncMeta.key && input) input.value = "";
       paintSync();
+      if (syncMeta.key && syncMeta.mode !== "staff") refreshPrincipalMeta().then(loadStaffUsers);
     });
   });
   document.getElementById("sync-now").addEventListener("click", function () {
     if (!syncMeta.key) return;
+    if (syncMeta.mode === "staff") { staffAuto(true); return; }
     lastAutoSync = Date.now();
     enqueueSync(function () { return syncMeta.dirty ? pushTask(2) : pullTask(); });
+    refreshPrincipalMeta();
+    refreshRequests();
   });
   document.getElementById("sync-disconnect").addEventListener("click", disconnectSync);
   document.addEventListener("keydown", function (e) {
@@ -7856,11 +8154,730 @@ if ("serviceWorker" in navigator) {
   function syncBoot() {
     if (syncBlocked()) {
       paintSync();
+      paintRoleChrome();
       return;
     }
     paintSync();
-    if (syncMeta.key) autoSync(true);
+    if (syncMeta.mode === "staff" && syncMeta.key) {
+      enterStaffDisplay();
+      renderAll();
+      staffAuto(true);
+      return;
+    }
+    paintRoleChrome();
+    if (syncMeta.key) {
+      autoSync(true);
+      refreshPrincipalMeta();
+    }
   }
+
+  var wsTimer = null;
+  var choiceDate = "";
+  var officialFocus = null;
+  var STAFF_OFFICIAL_KEY = "lvw-planner-staff-official";
+
+  function isStaffSession() {
+    return !!(syncMeta && syncMeta.mode === "staff" && syncMeta.key);
+  }
+  function personalKey() {
+    return "lvw-planner-personal-" + (syncMeta.staffUserId || "anon");
+  }
+  function findPersonal(id) {
+    var list = state.personalEvents || [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
+    return null;
+  }
+  function personalOn(iso) {
+    if (!isStaffSession() || !iso) return [];
+    return (state.personalEvents || []).filter(function (item) {
+      if (!item || !item.date) return false;
+      var end = item.endDate && item.endDate >= item.date ? item.endDate : item.date;
+      return item.date <= iso && iso <= end;
+    });
+  }
+  function prunePersonalDeleted() {
+    var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+    var map = state.personalDeleted || {};
+    Object.keys(map).forEach(function (id) {
+      var t = Date.parse(map[id]);
+      if (!t || t < cutoff) delete map[id];
+    });
+    state.personalDeleted = map;
+  }
+  function savePersonalLocal() {
+    if (!syncMeta.staffUserId && !isStaffSession()) return;
+    prunePersonalDeleted();
+    try { localStorage.setItem(personalKey(), JSON.stringify({ personalEvents: state.personalEvents || [], deleted: state.personalDeleted || {} })); } catch (err) {}
+  }
+  function loadPersonalIntoState() {
+    state.personalEvents = [];
+    state.personalDeleted = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem(personalKey()) || "null");
+      if (raw && Array.isArray(raw.personalEvents)) state.personalEvents = raw.personalEvents;
+      if (raw && raw.deleted && typeof raw.deleted === "object") state.personalDeleted = raw.deleted;
+    } catch (err) {}
+    prunePersonalDeleted();
+  }
+  function scheduleWorkspace() {
+    if (!isStaffSession()) return;
+    syncMeta.workspaceDirty = true;
+    saveSyncMeta();
+    paintSync();
+    if (wsTimer) clearTimeout(wsTimer);
+    wsTimer = setTimeout(function () {
+      wsTimer = null;
+      enqueueSync(function () { return pushWorkspace(2); });
+    }, 800);
+  }
+  function savePersonal() {
+    savePersonalLocal();
+    scheduleWorkspace();
+    renderAll();
+  }
+  function schoolFetch(method, path, body, auth) {
+    var mode = auth && auth.mode ? auth.mode : (syncMeta.mode === "staff" ? "staff" : "principal");
+    var key = auth && auth.key ? auth.key : syncMeta.key;
+    var headers = {};
+    headers[mode === "staff" ? "X-Staff-Key" : "X-Sync-Key"] = key;
+    var opts = { method: method, headers: headers };
+    if (body) {
+      headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(SYNC_BASE + path, opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        return { status: res.status, body: data };
+      });
+    });
+  }
+  function applyOfficialPack(data) {
+    data = data || {};
+    state.events = (data.events || []).map(softenEvent).filter(Boolean);
+    state.staff = cleanStaff(data.staff || []);
+    state.activities = cleanActivities(data.activities || []);
+    state.assessments = cleanAssessments(data.assessments || []);
+    state.exams = cleanExams(data.exams || []);
+    state.duties = cleanDuties(data.duties || []);
+    if (Array.isArray(data.grades) && data.grades.length) state.grades = cleanGrades(data.grades);
+    if (Array.isArray(data.internal)) {
+      var map = {};
+      data.internal.forEach(function (id) { if (CAT_MAP[id]) map[id] = 1; });
+      state.internal = map;
+    }
+    if (typeof data.hideBirthdays === "boolean") state.hideBirthdays = data.hideBirthdays;
+    try { localStorage.setItem(STAFF_OFFICIAL_KEY, JSON.stringify(data)); } catch (err) {}
+  }
+  function enterStaffDisplay() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(STAFF_OFFICIAL_KEY) || "null"); } catch (err) {}
+    applyOfficialPack(raw || {});
+    loadPersonalIntoState();
+  }
+  function restoreDevicePlanner() {
+    state.events = loadEvents();
+    state.staff = loadStaff();
+    state.activities = loadActivities();
+    state.assessments = loadAssessments();
+    state.exams = loadExams();
+    state.duties = loadDuties();
+    state.grades = loadGrades();
+    state.internal = loadInternal();
+    state.remind = loadRemind();
+    state.hideBirthdays = loadHideBirthdays();
+    state.personalEvents = [];
+    state.personalDeleted = {};
+    renderAll();
+  }
+  function mergePersonal(remote) {
+    remote = remote || {};
+    var incoming = remote.deleted || {};
+    state.personalDeleted = state.personalDeleted || {};
+    Object.keys(incoming).forEach(function (id) {
+      if (typeof incoming[id] !== "string") return;
+      if (!state.personalDeleted[id] || incoming[id] > state.personalDeleted[id]) state.personalDeleted[id] = incoming[id];
+    });
+    var map = {};
+    var order = [];
+    function take(item) {
+      if (!item || !item.id) return;
+      var copy = JSON.parse(JSON.stringify(item));
+      var tomb = state.personalDeleted[copy.id];
+      if (tomb && tomb >= (copy.updatedAt || "")) return;
+      if (tomb && (copy.updatedAt || "") > tomb) delete state.personalDeleted[copy.id];
+      if (!map[copy.id]) order.push(copy.id);
+      if (!map[copy.id] || (copy.updatedAt || "") > (map[copy.id].updatedAt || "")) map[copy.id] = copy;
+    }
+    (state.personalEvents || []).forEach(take);
+    (remote.personalEvents || []).forEach(take);
+    state.personalEvents = order.filter(function (id) { return map[id]; }).map(function (id) { return map[id]; });
+  }
+  function pushWorkspace(retriesLeft) {
+    if (!isStaffSession() || syncBlocked()) return Promise.resolve();
+    if (navigator.onLine === false) {
+      syncMeta.workspaceDirty = true;
+      saveSyncMeta();
+      paintSync();
+      return Promise.resolve();
+    }
+    syncBusy = true;
+    paintSync();
+    return schoolFetch("PUT", "/school/workspace", {
+      baseVersion: syncMeta.workspaceVersion || 0,
+      data: { personalEvents: state.personalEvents || [], deleted: state.personalDeleted || {} }
+    }).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        syncMeta.workspaceVersion = res.body.version;
+        syncMeta.lastSyncedAt = res.body.updatedAt || new Date().toISOString();
+        syncMeta.workspaceDirty = false;
+        saveSyncMeta();
+        return;
+      }
+      if (res.status === 409 && retriesLeft > 0) {
+        mergePersonal(res.body && res.body.data);
+        syncMeta.workspaceVersion = (res.body && res.body.version) || syncMeta.workspaceVersion;
+        savePersonalLocal();
+        renderAll();
+        return pushWorkspace(retriesLeft - 1);
+      }
+      syncMeta.workspaceDirty = true;
+      saveSyncMeta();
+    }).catch(function () {
+      syncMeta.workspaceDirty = true;
+      saveSyncMeta();
+    }).then(function () {
+      syncBusy = false;
+      paintSync();
+    });
+  }
+  function pullWorkspace() {
+    if (!isStaffSession()) return Promise.resolve();
+    return schoolFetch("GET", "/school/workspace").then(function (res) {
+      if (!res.body || !res.body.ok) throw new Error("workspace");
+      if (!res.body.exists) {
+        syncMeta.workspaceVersion = res.body.version || 0;
+        saveSyncMeta();
+        if (syncMeta.workspaceDirty) return pushWorkspace(2);
+        return;
+      }
+      var remote = res.body.data || { personalEvents: [], deleted: {} };
+      if (syncMeta.workspaceDirty) {
+        mergePersonal(remote);
+        syncMeta.workspaceVersion = res.body.version || 0;
+        savePersonalLocal();
+        saveSyncMeta();
+        renderAll();
+        return pushWorkspace(2);
+      }
+      if ((res.body.version || 0) === (syncMeta.workspaceVersion || 0)) return;
+      state.personalEvents = remote.personalEvents || [];
+      state.personalDeleted = remote.deleted || {};
+      syncMeta.workspaceVersion = res.body.version || 0;
+      if (res.body.updatedAt) syncMeta.lastSyncedAt = res.body.updatedAt;
+      savePersonalLocal();
+      saveSyncMeta();
+      renderAll();
+    });
+  }
+  function pullOfficial() {
+    if (!isStaffSession()) return Promise.resolve();
+    return schoolFetch("GET", "/school/official").then(function (res) {
+      if (!res.body || !res.body.ok) throw new Error("official");
+      if (res.body.version === syncMeta.officialVersion && res.body.exists && state.events) {
+        syncMeta.officialVersion = res.body.version || 0;
+      }
+      applyOfficialPack(res.body.exists && res.body.data ? res.body.data : {});
+      syncMeta.officialVersion = res.body.version || 0;
+      if (res.body.updatedAt) syncMeta.lastSyncedAt = res.body.updatedAt;
+      saveSyncMeta();
+      renderAll();
+    });
+  }
+  function staffAuto(force) {
+    if (!isStaffSession() || syncBlocked()) return;
+    var now = Date.now();
+    if (!force && now - lastAutoSync < 15000) return;
+    lastAutoSync = now;
+    enqueueSync(function () {
+      var job = syncMeta.workspaceDirty ? pushWorkspace(2) : pullWorkspace();
+      return Promise.resolve(job).then(pullOfficial).then(refreshRequests);
+    });
+  }
+  function connectStaff(passcode) {
+    var pass = String(passcode || "").trim();
+    var err = document.getElementById("sync-error");
+    if (pass.length < 6) {
+      if (err) err.textContent = "Die kode moet minstens 6 karakters wees.";
+      return Promise.resolve();
+    }
+    if (err) err.textContent = "";
+    var derivedKey = "";
+    return deriveSyncKey(pass).then(function (key) {
+      derivedKey = key;
+      return schoolFetch("GET", "/school/whoami", null, { mode: "staff", key: key });
+    }).then(function (res) {
+      if (!res || res.status === 401 || !res.body || res.body.role !== "staff") {
+        if (err) err.textContent = "Die kode is nie geldig nie, of toegang is herroep.";
+        return;
+      }
+      syncMeta = blankSyncMeta();
+      syncMeta.key = derivedKey;
+      syncMeta.mode = "staff";
+      syncMeta.staffName = res.body.name || "";
+      syncMeta.staffUserId = res.body.userId || "";
+      saveSyncMeta();
+      enterStaffDisplay();
+      return pullOfficial().then(function () { return pullWorkspace(); }).then(function () {
+        syncNotice("Jy is aangemeld as " + (syncMeta.staffName || "personeel") + ".");
+        paintSync();
+        renderAll();
+      });
+    }).catch(function () {
+      if (err) err.textContent = navigator.onLine === false
+        ? "Vanlyn. Probeer weer wanneer jy aanlyn is."
+        : "Kon nie aanmeld nie. Kontroleer die internet en probeer weer.";
+    });
+  }
+  function refreshPrincipalMeta() {
+    if (!syncMeta.key || syncMeta.mode === "staff" || syncBlocked()) return Promise.resolve();
+    return schoolFetch("GET", "/school/whoami").then(function (res) {
+      if (res.body && res.body.ok && res.body.role === "principal") {
+        syncMeta.pendingRequests = res.body.pendingRequests || 0;
+        saveSyncMeta();
+        paintRoleChrome();
+      }
+    }).catch(function () {});
+  }
+  function refreshRequests() {
+    if (!syncMeta.key || syncBlocked()) return Promise.resolve();
+    return schoolFetch("GET", "/school/requests").then(function (res) {
+      state.requests = (res.body && res.body.requests) || [];
+      if (syncMeta.mode !== "staff") {
+        syncMeta.pendingRequests = state.requests.filter(function (r) { return r && r.status === "pending"; }).length;
+        saveSyncMeta();
+      }
+      if (state.view === "voorstelle") renderRequests();
+      paintRoleChrome();
+    }).catch(function () {
+      var status = document.getElementById("voorstelle-status");
+      if (status && state.view === "voorstelle") status.textContent = navigator.onLine === false ? "Vanlyn." : "Kon nie voorstelle laai nie.";
+    });
+  }
+  function paintRoleChrome() {
+    var staff = isStaffSession() && !READONLY;
+    var principal = !!(!READONLY && syncMeta && syncMeta.key && syncMeta.mode !== "staff");
+    var showVoor = staff || principal;
+    ["view-voorstelle", "meer-voorstelle"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = !showVoor;
+      if (staff) el.childNodes[0].textContent = id === "view-voorstelle" ? "My voorstelle" : "";
+    });
+    var meerVoor = document.getElementById("meer-voorstelle");
+    if (meerVoor) {
+      meerVoor.hidden = !showVoor;
+      meerVoor.firstChild.nodeValue = staff ? "My voorstelle " : "Voorstelle ";
+    }
+    var viewVoor = document.getElementById("view-voorstelle");
+    if (viewVoor) {
+      viewVoor.hidden = !showVoor;
+      var label = viewVoor.querySelector("span");
+      viewVoor.childNodes[0].nodeValue = staff ? "My voorstelle " : "Voorstelle ";
+      if (label) label.hidden = !(principal && syncMeta.pendingRequests > 0);
+    }
+    ["view-werkspasie", "meer-werkspasie"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = !staff;
+    });
+    var banner = document.getElementById("staff-banner");
+    if (banner) banner.hidden = !staff;
+    var name = document.getElementById("staff-banner-name");
+    if (name) name.textContent = syncMeta.staffName || "";
+    var n = principal ? (syncMeta.pendingRequests || 0) : 0;
+    ["voorstelle-tab-badge", "voorstelle-meer-badge"].forEach(function (id) {
+      var badge = document.getElementById(id);
+      if (!badge) return;
+      badge.hidden = !(n > 0);
+      badge.textContent = n > 99 ? "99+" : String(n);
+    });
+    var proposeBtn = document.getElementById("voorstelle-new");
+    if (proposeBtn) proposeBtn.hidden = !staff;
+  }
+  function renderWorkspace() {
+    var root = document.getElementById("ws-list");
+    if (!root) return;
+    var items = (state.personalEvents || []).slice().sort(function (a, b) {
+      return (a.date || "") < (b.date || "") ? -1 : 1;
+    });
+    if (!items.length) {
+      root.innerHTML = "<p class=\"empty-msg\">Nog geen private items nie.</p>";
+      return;
+    }
+    root.innerHTML = items.map(function (item) {
+      return "<button type=\"button\" class=\"ev-item\" data-private=\"" + escapeAttr(item.id) + "\">" +
+        "<span class=\"ev-date\"><span class=\"num\">" + escapeHtml(String(item.date || "").slice(8)) + "</span>" +
+        "<span class=\"mon\">" + escapeHtml(item.date || "") + "</span></span>" +
+        "<span class=\"ev-main\"><span class=\"name\">" + escapeHtml(item.title || "Item") + "</span>" +
+        (item.notes ? "<span class=\"sub\">" + escapeHtml(item.notes) + "</span>" : "") +
+        "<span class=\"pill priv-pill\">Privaat</span></span></button>";
+    }).join("");
+  }
+  function requestCard(req, principal) {
+    var proposed = req.proposedEvent || {};
+    var action = req.action === "edit" ? "Wysig geleentheid" : (req.action === "delete" ? "Kanselleer geleentheid" : "Nuwe geleentheid");
+    var status = req.status === "approved" ? "approved" : (req.status === "declined" ? "declined" : "pending");
+    var statusLabel = status === "approved" ? "Goedgekeur" : (status === "declined" ? "Afgewys" : "Wag vir skoolhoof");
+    var when = req.createdAt ? formatSyncWhen(req.createdAt) : "";
+    var bits = [proposed.name || "", proposed.date || "", proposed.category ? (CAT_MAP[proposed.category] ? CAT_MAP[proposed.category].label : proposed.category) : ""].filter(Boolean).join(" · ");
+    var note = req.principalNote ? "<p class=\"hint\">Nota: " + escapeHtml(req.principalNote) + "</p>" : "";
+    var actions = "";
+    if (principal && status === "pending") {
+      actions = "<label for=\"note-" + escapeAttr(req.id) + "\">Nota aan personeellid</label>" +
+        "<input id=\"note-" + escapeAttr(req.id) + "\" type=\"text\" maxlength=\"240\" placeholder=\"Opsioneel\">" +
+        "<div class=\"row-actions\"><button type=\"button\" class=\"btn-save\" data-review=\"approved\" data-request=\"" + escapeAttr(req.id) + "\">Keur goed</button>" +
+        "<button type=\"button\" class=\"btn-secondary\" data-review=\"declined\" data-request=\"" + escapeAttr(req.id) + "\">Wys af</button></div>";
+    }
+    return "<article class=\"req-card\"><h3>" + escapeHtml(action) + " <span class=\"status-pill " + status + "\">" + statusLabel + "</span></h3>" +
+      "<p class=\"hint\">" + escapeHtml((req.userName || "Personeel") + (when ? " · " + when : "")) + "</p>" +
+      (bits ? "<p>" + escapeHtml(bits) + "</p>" : "") +
+      (proposed.notes ? "<p class=\"hint\">" + escapeHtml(proposed.notes) + "</p>" : "") +
+      "<p><strong>Rede:</strong> " + escapeHtml(req.reason || "") + "</p>" + note + actions + "</article>";
+  }
+  function renderRequests() {
+    var root = document.getElementById("voorstelle-list");
+    var status = document.getElementById("voorstelle-status");
+    if (!root) return;
+    var list = state.requests || [];
+    if (!syncMeta.key) {
+      root.innerHTML = "<p class=\"empty-msg\">Meld eers aan.</p>";
+      return;
+    }
+    if (!list.length) {
+      root.innerHTML = "<p class=\"empty-msg\">Geen voorstelle nie.</p>";
+      if (status) status.textContent = "";
+      return;
+    }
+    var principal = syncMeta.mode !== "staff";
+    var pending = list.filter(function (r) { return r.status === "pending" || !r.status; });
+    var done = list.filter(function (r) { return r.status && r.status !== "pending"; });
+    var html = pending.map(function (r) { return requestCard(r, principal); }).join("");
+    if (done.length) {
+      html += "<details><summary>Klaar nagegaan (" + done.length + ")</summary>" +
+        done.map(function (r) { return requestCard(r, false); }).join("") + "</details>";
+    }
+    root.innerHTML = html;
+    if (status) status.textContent = "";
+  }
+  function applyProposal(req) {
+    var proposed = req.proposedEvent || {};
+    if (req.action === "delete") {
+      if (!req.targetEventId || !findEvent(req.targetEventId)) return false;
+      state.events = state.events.filter(function (ev) { return ev.id !== req.targetEventId; });
+      saveEvents(state.events);
+      return true;
+    }
+    if (req.action === "edit") {
+      var ev = findEvent(req.targetEventId);
+      if (!ev) return false;
+      if (proposed.name) ev.name = String(proposed.name).trim();
+      if (proposed.date) ev.date = proposed.date;
+      ev.endDate = proposed.endDate || "";
+      if (CAT_MAP[proposed.category]) ev.category = proposed.category;
+      ev.notes = proposed.notes ? String(proposed.notes) : ev.notes;
+      ev.updatedAt = new Date().toISOString();
+      saveEvents(state.events);
+      return true;
+    }
+    if (!proposed.name || !proposed.date) return false;
+    state.events.push(softenEvent({
+      id: proposed.id || newId(),
+      name: String(proposed.name).trim(),
+      category: CAT_MAP[proposed.category] ? proposed.category : "ander",
+      date: proposed.date,
+      endDate: proposed.endDate || "",
+      time: "", venue: "", verantwoordelik: "", notes: proposed.notes ? String(proposed.notes) : "",
+      seriesId: "", done: false, meetingType: "", target: ""
+    }));
+    saveEvents(state.events);
+    return true;
+  }
+  function reviewRequest(id, status, note) {
+    var req = null;
+    (state.requests || []).forEach(function (r) { if (r.id === id) req = r; });
+    if (!req) return;
+    if (status === "approved") {
+      var proposed = req.proposedEvent || {};
+      var missing = (req.action === "delete" || req.action === "edit") && !findEvent(req.targetEventId);
+      var incomplete = req.action === "add" && (!proposed.name || !proposed.date);
+      if (missing || incomplete) {
+        syncNotice("Die geleentheid is nie meer op die kalender nie.");
+        return;
+      }
+    }
+    schoolFetch("POST", "/school/requests/" + encodeURIComponent(id) + "/review", {
+      status: status,
+      principalNote: note || ""
+    }).then(function (res) {
+      if (!res.body || !res.body.ok) throw new Error("review");
+      if (status === "approved") applyProposal(req);
+      syncNotice(status === "approved" ? "Die voorstel is goedgekeur en op die skoolkalender gesit." : "Die voorstel is afgewys.");
+      return refreshRequests();
+    }).catch(function () {
+      syncNotice("Kon nie die voorstel stoor nie. Probeer weer.");
+    });
+  }
+  function openOverlay(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = false;
+    el.classList.add("open");
+  }
+  function closeOverlay(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("open");
+    el.hidden = true;
+  }
+  function openStaffChoice(date) {
+    if (!isStaffSession()) return;
+    choiceDate = date || fabDate();
+    openOverlay("choice-overlay");
+  }
+  function openPrivateForm(item) {
+    if (!isStaffSession()) return;
+    item = item || {};
+    document.getElementById("private-id").value = item.id || "";
+    document.getElementById("private-title").textContent = item.id ? "Wysig privaat item" : "Privaat item";
+    document.getElementById("private-title-input").value = item.title || "";
+    document.getElementById("private-date").value = item.date || choiceDate || fabDate();
+    document.getElementById("private-end").value = item.endDate || "";
+    document.getElementById("private-notes").value = item.notes || "";
+    document.getElementById("private-delete").hidden = !item.id;
+    openOverlay("private-overlay");
+  }
+  function openOfficialDetail(ev) {
+    if (!ev) return;
+    officialFocus = ev;
+    document.getElementById("official-title").textContent = ev.name || "Amptelike geleentheid";
+    document.getElementById("official-body").textContent = [formatFull(ev.date), catOf(ev).label, ev.notes || ""].filter(Boolean).join(" · ");
+    openOverlay("official-overlay");
+  }
+  function fillProposalCats() {
+    var sel = document.getElementById("proposal-cat");
+    if (!sel || sel.options.length) return;
+    sel.innerHTML = CATEGORIES.map(function (c) {
+      return "<option value=\"" + c.id + "\">" + escapeHtml(c.label) + "</option>";
+    }).join("");
+  }
+  function openProposal(opts) {
+    if (!isStaffSession()) return;
+    opts = opts || {};
+    fillProposalCats();
+    var ev = opts.event || null;
+    document.getElementById("proposal-action").value = opts.action || (ev ? "edit" : "add");
+    document.getElementById("proposal-target").value = ev ? ev.id : "";
+    document.getElementById("proposal-name").value = ev ? ev.name : "";
+    document.getElementById("proposal-date").value = ev ? ev.date : (opts.date || choiceDate || fabDate());
+    document.getElementById("proposal-end").value = ev && ev.endDate && ev.endDate !== ev.date ? ev.endDate : "";
+    document.getElementById("proposal-cat").value = ev && CAT_MAP[ev.category] ? ev.category : "ander";
+    document.getElementById("proposal-notes").value = ev ? (ev.notes || "") : "";
+    document.getElementById("proposal-reason").value = "";
+    document.getElementById("proposal-status").textContent = "";
+    var locked = document.getElementById("proposal-action").value === "delete";
+    document.getElementById("proposal-name").readOnly = locked;
+    document.getElementById("proposal-date").readOnly = locked;
+    openOverlay("proposal-overlay");
+  }
+  function generateStaffCode() {
+    var n = Math.floor(1000 + Math.random() * 9000);
+    return (Math.random() < 0.5 ? "VW-" : "LV-") + n;
+  }
+  function loadStaffUsers() {
+    var root = document.getElementById("staff-user-list");
+    if (!root || !syncMeta.key || syncMeta.mode === "staff") return Promise.resolve();
+    return schoolFetch("GET", "/school/users").then(function (res) {
+      var users = ((res.body && res.body.users) || []).filter(function (u) {
+        return u && u.role !== "principal" && u.active !== 0 && u.active !== false;
+      });
+      if (!users.length) { root.innerHTML = "<p class=\"hint\">Nog geen personeel met toegang nie.</p>"; return; }
+      root.innerHTML = users.map(function (u) {
+        return "<div class=\"req-card\"><strong>" + escapeHtml(u.name || "Personeel") + "</strong>" +
+          "<div class=\"row-actions\"><button type=\"button\" class=\"btn-secondary\" data-revoke=\"" + escapeAttr(u.id) + "\" data-revoke-name=\"" + escapeAttr(u.name || "") + "\">Herroep</button></div></div>";
+      }).join("");
+    }).catch(function () {});
+  }
+  function paintRoleChromeSafe() { if (typeof paintRoleChrome === "function") paintRoleChrome(); }
+
+  document.getElementById("sync-role").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-sync-role]");
+    if (!btn) return;
+    document.querySelectorAll("#sync-role button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    var staff = btn.getAttribute("data-sync-role") === "staff";
+    document.getElementById("sync-role-hint").textContent = staff
+      ? "Tik jou persoonlike personeelkode. Jy sien die amptelike kalender leesalleen en jou eie werkspasie."
+      : "Tik die skoolhoof-wagkode. Die amptelike kalender sinchroniseer tussen jou toestelle.";
+    document.getElementById("sync-pass-label").textContent = staff ? "Personeelkode" : "Wagkode";
+    document.getElementById("sync-connect").textContent = staff ? "Meld aan" : "Koppel en sinchroniseer";
+  });
+  document.getElementById("staff-add-private").addEventListener("click", function () { openPrivateForm({ date: fabDate() }); });
+  document.getElementById("staff-propose").addEventListener("click", function () { openProposal({ action: "add", date: fabDate() }); });
+  document.getElementById("ws-add").addEventListener("click", function () { openPrivateForm({ date: fabDate() }); });
+  document.getElementById("voorstelle-new").addEventListener("click", function () { openProposal({ action: "add", date: fabDate() }); });
+  document.getElementById("voorstelle-refresh").addEventListener("click", function () { refreshRequests(); if (isStaffSession()) pullOfficial(); });
+  document.getElementById("choice-close").addEventListener("click", function () { closeOverlay("choice-overlay"); });
+  document.getElementById("choice-overlay").addEventListener("click", function (e) { if (e.target.id === "choice-overlay") closeOverlay("choice-overlay"); });
+  document.getElementById("choice-private").addEventListener("click", function () {
+    closeOverlay("choice-overlay");
+    openPrivateForm({ date: choiceDate || fabDate() });
+  });
+  document.getElementById("choice-propose").addEventListener("click", function () {
+    closeOverlay("choice-overlay");
+    openProposal({ action: "add", date: choiceDate || fabDate() });
+  });
+  document.getElementById("private-cancel").addEventListener("click", function () { closeOverlay("private-overlay"); });
+  document.getElementById("private-overlay").addEventListener("click", function (e) { if (e.target.id === "private-overlay") closeOverlay("private-overlay"); });
+  document.getElementById("private-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!isStaffSession()) return;
+    var title = document.getElementById("private-title-input").value.trim();
+    var date = document.getElementById("private-date").value;
+    var end = document.getElementById("private-end").value;
+    if (!title || !date) return;
+    if (end && end < date) return;
+    var id = document.getElementById("private-id").value;
+    var now = new Date().toISOString();
+    var item = { id: id || newId(), date: date, endDate: end || "", title: title, notes: document.getElementById("private-notes").value.trim(), updatedAt: now };
+    state.personalEvents = state.personalEvents || [];
+    if (id) {
+      var replaced = false;
+      state.personalEvents = state.personalEvents.map(function (existing) {
+        if (existing.id !== id) return existing;
+        replaced = true;
+        return item;
+      });
+      if (!replaced) state.personalEvents.push(item);
+    } else state.personalEvents.push(item);
+    if (state.personalDeleted && state.personalDeleted[item.id] && item.updatedAt > state.personalDeleted[item.id]) delete state.personalDeleted[item.id];
+    closeOverlay("private-overlay");
+    savePersonal();
+  });
+  document.getElementById("private-delete").addEventListener("click", function () {
+    var id = document.getElementById("private-id").value;
+    if (!id) return;
+    state.personalEvents = (state.personalEvents || []).filter(function (item) { return item.id !== id; });
+    state.personalDeleted = state.personalDeleted || {};
+    state.personalDeleted[id] = new Date().toISOString();
+    closeOverlay("private-overlay");
+    savePersonal();
+  });
+  document.getElementById("official-close").addEventListener("click", function () { closeOverlay("official-overlay"); });
+  document.getElementById("official-overlay").addEventListener("click", function (e) { if (e.target.id === "official-overlay") closeOverlay("official-overlay"); });
+  document.getElementById("official-edit").addEventListener("click", function () {
+    closeOverlay("official-overlay");
+    openProposal({ action: "edit", event: officialFocus });
+  });
+  document.getElementById("official-cancel-ev").addEventListener("click", function () {
+    closeOverlay("official-overlay");
+    openProposal({ action: "delete", event: officialFocus });
+  });
+  document.getElementById("proposal-close").addEventListener("click", function () { closeOverlay("proposal-overlay"); });
+  document.getElementById("proposal-overlay").addEventListener("click", function (e) { if (e.target.id === "proposal-overlay") closeOverlay("proposal-overlay"); });
+  document.getElementById("proposal-action").addEventListener("change", function () {
+    var locked = this.value === "delete";
+    document.getElementById("proposal-name").readOnly = locked;
+    document.getElementById("proposal-date").readOnly = locked;
+  });
+  document.getElementById("proposal-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!isStaffSession()) return;
+    var reason = document.getElementById("proposal-reason").value.trim();
+    var status = document.getElementById("proposal-status");
+    if (!reason) { if (status) status.textContent = "Skryf 'n rede of motivering."; return; }
+    var action = document.getElementById("proposal-action").value;
+    var name = document.getElementById("proposal-name").value.trim();
+    var date = document.getElementById("proposal-date").value;
+    if (action !== "delete" && (!name || !date)) { if (status) status.textContent = "Titel en datum is nodig."; return; }
+    var body = {
+      action: action,
+      targetEventId: document.getElementById("proposal-target").value || null,
+      proposedEvent: {
+        name: name,
+        date: date,
+        endDate: document.getElementById("proposal-end").value || "",
+        category: document.getElementById("proposal-cat").value || "ander",
+        notes: document.getElementById("proposal-notes").value.trim()
+      },
+      reason: reason
+    };
+    if (status) status.textContent = "Besig…";
+    schoolFetch("POST", "/school/requests", body).then(function (res) {
+      if (!res.body || !res.body.ok) throw new Error("request");
+      closeOverlay("proposal-overlay");
+      syncNotice("Jou voorstel is na die skoolhoof gestuur.");
+      state.view = "voorstelle";
+      refreshRequests().then(renderAll);
+    }).catch(function () {
+      if (status) status.textContent = "Kon nie stuur nie. Probeer weer.";
+    });
+  });
+  document.getElementById("voorstelle-list").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-review]");
+    if (!btn || syncMeta.mode === "staff") return;
+    var id = btn.getAttribute("data-request");
+    var noteEl = document.getElementById("note-" + id);
+    reviewRequest(id, btn.getAttribute("data-review"), noteEl ? noteEl.value.trim() : "");
+  });
+  document.getElementById("ws-list").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-private]");
+    if (!btn) return;
+    openPrivateForm(findPersonal(btn.getAttribute("data-private")));
+  });
+  document.getElementById("staff-code-gen").addEventListener("click", function () {
+    document.getElementById("staff-user-code").value = generateStaffCode();
+  });
+  document.getElementById("staff-code-copy").addEventListener("click", function () {
+    var code = document.getElementById("staff-code-value").textContent;
+    var status = document.getElementById("staff-admin-status");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () { if (status) status.textContent = "Kode is gekopieer."; });
+    } else if (status) status.textContent = code;
+  });
+  document.getElementById("staff-user-add").addEventListener("click", function () {
+    var name = document.getElementById("staff-user-name").value.trim();
+    var code = document.getElementById("staff-user-code").value.trim();
+    var status = document.getElementById("staff-admin-status");
+    if (!name || code.length < 6) { if (status) status.textContent = "Naam en 'n kode van minstens 6 karakters is nodig."; return; }
+    if (status) status.textContent = "Besig…";
+    deriveSyncKey(code).then(function (codeHash) {
+      return schoolFetch("POST", "/school/users", { name: name, codeHash: codeHash });
+    }).then(function (res) {
+      if (res.status === 409) { if (status) status.textContent = "Daardie kode is reeds in gebruik. Kies of genereer 'n ander een."; return; }
+      if (!res.body || !res.body.ok) throw new Error("user");
+      document.getElementById("staff-code-value").textContent = code;
+      document.getElementById("staff-code-once").hidden = false;
+      document.getElementById("staff-user-name").value = "";
+      document.getElementById("staff-user-code").value = "";
+      if (status) status.textContent = "Personeellid is bygevoeg.";
+      loadStaffUsers();
+    }).catch(function () {
+      if (status) status.textContent = "Kon nie byvoeg nie. Probeer weer.";
+    });
+  });
+  document.getElementById("staff-user-list").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-revoke]");
+    if (!btn) return;
+    var name = btn.getAttribute("data-revoke-name") || "hierdie persoon";
+    if (!window.confirm("Herroep toegang vir " + name + "? Die persoon kan dan nie meer aanmeld nie.")) return;
+    schoolFetch("DELETE", "/school/users/" + encodeURIComponent(btn.getAttribute("data-revoke"))).then(function (res) {
+      if (!res.body || !res.body.ok) throw new Error("revoke");
+      loadStaffUsers();
+    }).catch(function () {
+      var status = document.getElementById("staff-admin-status");
+      if (status) status.textContent = "Kon nie herroep nie.";
+    });
+  });
 
   function bootPlanner() {
     state.assessments = loadAssessments();
