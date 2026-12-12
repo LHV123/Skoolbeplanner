@@ -184,6 +184,35 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; lett
 }
 .top-actions button:hover,
 .top-actions button:focus-visible { background: rgba(255,255,255,0.12); outline: none; }
+.sync-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C5C5C5;
+  margin-right: 6px;
+  vertical-align: middle;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
+}
+.sync-dot.ok { background: #7DCEA0; }
+.sync-dot.busy { background: #E0A84A; }
+#sync-overlay { z-index: 80; }
+#sync-overlay .btn-save,
+#sync-overlay #sync-close,
+#sync-overlay #sync-disconnect,
+#sync-overlay #sync-now { display: block; width: 100%; margin: 0 0 8px; min-height: 48px; }
+.sync-pass-row { display: flex; gap: 8px; margin: 0 0 8px; align-items: stretch; }
+.sync-pass-row .btn-secondary { width: auto; margin: 0; min-height: 48px; }
+.sync-pass-row input {
+  flex: 1 1 auto;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 1rem;
+}
+.sync-pass-row button { flex: 0 0 auto; min-width: 72px; }
+#sync-overlay label { display: block; font-weight: 700; color: var(--green); margin: 0 0 4px; }
 
 .toolbar {
   padding: 8px 12px 0;
@@ -348,6 +377,8 @@ body.view-botsings #search-results { display: none !important; }
 body.readonly #fab-add,
 body.readonly #btn-import,
 body.readonly #btn-backup,
+body.readonly #btn-sync,
+body.readonly #meer-sync,
 body.readonly #btn-lees,
 body.readonly #btn-install,
 body.readonly #view-grootmaat,
@@ -1254,7 +1285,7 @@ body.view-enter #roosters-view:not([hidden]) {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { background: #fff; padding: 0; }
   .top { position: static; border-bottom-width: 3px; padding: 4px 8px; }
-  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .tool-btn, .delete-choices, .bottom-nav, .fab, #meer-overlay,
+  .top-actions, .toolbar, .filter-row, .overlay, .grab, .share-launch, .tool-btn, .delete-choices, .bottom-nav, .fab, #meer-overlay, #btn-sync, #sync-overlay,
   #search, .internal-box, .countdown, .tick, #btn-print-list, .onthou, .onthou-set, #btn-term-sum, #btn-term-here,
   #backup-banner, #undo-toast, #busy-pop, #busy-weeks, #busy-legend, .busy-dot, .person-tools, .bulk-tools, .bulk-filters { display: none !important; }
   body.print-summary main,
@@ -1703,6 +1734,7 @@ body.view-maand .busy-weeks { display: block; }
       </div>
       <div class="print-only print-year">2027</div>
       <div class="top-actions">
+        <button type="button" id="btn-sync"><i class="sync-dot" aria-hidden="true"></i>Sinchroniseer</button>
         <button type="button" id="btn-backup">Rugsteun</button>
         <button type="button" id="btn-cal">Kalender</button>
         <button type="button" id="btn-print">Druk</button>
@@ -2351,8 +2383,35 @@ body.view-maand .busy-weeks { display: block; }
         <button type="button" data-view="persoon">Per persoon</button>
         <button type="button" data-view="grootmaat">Grootmaat-wysig</button>
         <button type="button" data-view="botsings">Botsings <span class="nav-badge" id="botsings-meer-badge" hidden></span></button>
+        <button type="button" id="meer-sync"><i class="sync-dot" aria-hidden="true"></i>Sinchroniseer</button>
       </div>
       <button type="button" class="btn-secondary" id="meer-close">Maak toe</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="sync-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+      <div class="grab"></div>
+      <h2 id="sync-title">Sinchroniseer</h2>
+      <div id="sync-setup">
+        <p class="hint">Tik dieselfde wagkode op jou skootrekenaar en foon om jou gebeure outomaties te sinchroniseer.</p>
+        <label for="sync-pass">Wagkode</label>
+        <div class="sync-pass-row">
+          <input id="sync-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="btn-secondary" id="sync-pass-toggle">Wys</button>
+        </div>
+        <p class="hint">Minstens 6 karakters. Die wagkode word nie op die toestel gestoor nie.</p>
+        <button type="button" class="btn-save" id="sync-connect" disabled>Koppel en sinchroniseer</button>
+        <p class="hint" id="sync-error" role="status"></p>
+      </div>
+      <div id="sync-linked" hidden>
+        <p><strong>Gekoppel</strong></p>
+        <p class="hint" id="sync-last"></p>
+        <p class="hint" id="sync-line"></p>
+        <button type="button" class="btn-save" id="sync-now">Sinchroniseer nou</button>
+        <button type="button" class="btn-secondary" id="sync-disconnect">Ontkoppel</button>
+      </div>
+      <button type="button" class="btn-secondary" id="sync-close">Maak toe</button>
     </div>
   </div>
 
@@ -2464,6 +2523,91 @@ if ("serviceWorker" in navigator) {
     DEFAULT_INTERNAL_IDS.forEach(function (id) { map[id] = 1; });
     return map;
   }
+  var syncSuppress = false;
+  var notifyLocalChange = function () {};
+  var DELETED_KEY = "lvw-planner-2027-deleted";
+  var SETTING_META_KEY = "lvw-planner-2027-setting-meta";
+  function loadDeletedMap() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}");
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+      return raw;
+    } catch (err) { return {}; }
+  }
+  var deletedMap = loadDeletedMap();
+  function loadSettingMeta() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SETTING_META_KEY) || "{}");
+      return {
+        sig: raw && raw.sig && typeof raw.sig === "object" ? raw.sig : {},
+        stamps: raw && raw.stamps && typeof raw.stamps === "object" ? raw.stamps : {}
+      };
+    } catch (err) { return { sig: {}, stamps: {} }; }
+  }
+  var settingMeta = loadSettingMeta();
+  var settingSig = settingMeta.sig;
+  var settingStamps = settingMeta.stamps;
+  function persistSettingMeta() {
+    try { localStorage.setItem(SETTING_META_KEY, JSON.stringify({ sig: settingSig, stamps: settingStamps })); } catch (err) {}
+  }
+  function persistDeleted() {
+    var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+    Object.keys(deletedMap).forEach(function (id) {
+      var t = Date.parse(deletedMap[id]);
+      if (!t || t < cutoff) delete deletedMap[id];
+    });
+    try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedMap)); } catch (err) {}
+  }
+  function rememberSetting(name, sig) {
+    settingSig[name] = sig;
+    persistSettingMeta();
+  }
+  function bumpSetting(name, sig) {
+    if (settingSig[name] === sig) return;
+    settingSig[name] = sig;
+    settingStamps[name] = new Date().toISOString();
+    persistSettingMeta();
+  }
+  function noteChange() {
+    if (syncSuppress || READONLY) return;
+    notifyLocalChange();
+  }
+  function stableValue(obj) {
+    if (obj === null || typeof obj !== "object") return JSON.stringify(obj);
+    if (Array.isArray(obj)) return "[" + obj.map(stableValue).join(",") + "]";
+    var keys = Object.keys(obj).filter(function (k) { return k !== "updatedAt"; }).sort();
+    return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + stableValue(obj[k]); }).join(",") + "}";
+  }
+  function readStoredArray(key) {
+    try {
+      var data = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(data) ? data : [];
+    } catch (err) { return []; }
+  }
+  function stampList(key, list) {
+    var prev = {};
+    readStoredArray(key).forEach(function (item) {
+      if (item && item.id) prev[item.id] = item;
+    });
+    var now = new Date().toISOString();
+    var seen = {};
+    (list || []).forEach(function (item) {
+      if (!item || !item.id) return;
+      seen[item.id] = 1;
+      var old = prev[item.id];
+      if (!old || stableValue(old) !== stableValue(item)) item.updatedAt = now;
+      else if (old.updatedAt) item.updatedAt = old.updatedAt;
+      if (item.updatedAt && deletedMap[item.id] && item.updatedAt > deletedMap[item.id]) delete deletedMap[item.id];
+    });
+    Object.keys(prev).forEach(function (id) {
+      if (!seen[id]) deletedMap[id] = now;
+    });
+    persistDeleted();
+  }
+  function keepStamp(src, dest) {
+    if (src && typeof src.updatedAt === "string" && src.updatedAt) dest.updatedAt = src.updatedAt;
+    return dest;
+  }
   function loadInternal() {
     try {
       var raw = localStorage.getItem(INTERNAL_KEY);
@@ -2479,7 +2623,11 @@ if ("serviceWorker" in navigator) {
   }
   function saveInternal() {
     if (READONLY) return;
-    localStorage.setItem(INTERNAL_KEY, JSON.stringify(Object.keys(state.internal)));
+    var ids = Object.keys(state.internal).filter(function (id) { return state.internal[id] && CAT_MAP[id]; }).sort();
+    try { localStorage.setItem(INTERNAL_KEY, JSON.stringify(ids)); } catch (err) {}
+    if (syncSuppress) rememberSetting("internal", JSON.stringify(ids));
+    else bumpSetting("internal", JSON.stringify(ids));
+    noteChange();
   }
 
   /* ---------- date helpers (local, no UTC shift) ---------- */
@@ -2720,7 +2868,9 @@ if ("serviceWorker" in navigator) {
   }
   function saveEvents(list) {
     if (READONLY) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    if (!syncSuppress) stampList(STORAGE_KEY, list);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (err) {}
+    noteChange();
   }
   function newId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -5081,7 +5231,13 @@ if ("serviceWorker" in navigator) {
     }
   }
   function saveRemind() {
-    localStorage.setItem(REMIND_KEY, JSON.stringify(state.remind));
+    if (READONLY) return;
+    var payload = { on: state.remind.on !== false, days: state.remind.days };
+    try { localStorage.setItem(REMIND_KEY, JSON.stringify(payload)); } catch (err) {}
+    var sig = JSON.stringify(payload);
+    if (syncSuppress) rememberSetting("remind", sig);
+    else bumpSetting("remind", sig);
+    noteChange();
   }
   function eventEnd(ev) {
     return ev.endDate && ev.endDate >= ev.date ? ev.endDate : ev.date;
@@ -5187,6 +5343,7 @@ if ("serviceWorker" in navigator) {
   function showUndo(snapshot, message, extra) {
     undoSnapshot = snapshot;
     undoExtra = extra || null;
+    document.getElementById("btn-undo").hidden = false;
     document.getElementById("undo-msg").textContent = message;
     var el = document.getElementById("undo-toast");
     el.hidden = false;
@@ -5652,15 +5809,23 @@ if ("serviceWorker" in navigator) {
   }
   function saveStaff() {
     if (READONLY) return;
+    if (!syncSuppress) stampList(STAFF_KEY, state.staff);
     try { localStorage.setItem(STAFF_KEY, JSON.stringify(state.staff)); } catch (err) {}
+    noteChange();
   }
   function saveActivities() {
     if (READONLY) return;
+    if (!syncSuppress) stampList(ACTIVITY_KEY, state.activities);
     try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(state.activities)); } catch (err) {}
+    noteChange();
   }
   function saveHideBirthdays() {
     if (READONLY) return;
-    try { localStorage.setItem(HIDE_BDAY_KEY, state.hideBirthdays ? "1" : "0"); } catch (err) {}
+    var sig = state.hideBirthdays ? "1" : "0";
+    try { localStorage.setItem(HIDE_BDAY_KEY, sig); } catch (err) {}
+    if (syncSuppress) rememberSetting("hideBirthdays", sig);
+    else bumpSetting("hideBirthdays", sig);
+    noteChange();
   }
   function cleanStaff(list) {
     var out = [];
@@ -5670,12 +5835,12 @@ if ("serviceWorker" in navigator) {
       var day = +s.day || 0;
       if (month && day && !isoParts(2027, month, day)) { month = 0; day = 0; }
       if (!month || !day) { month = 0; day = 0; }
-      out.push({
+      out.push(keepStamp(s, {
         id: s.id || newId(),
         name: String(s.name).trim(),
         month: month,
         day: day
-      });
+      }));
     });
     return out;
   }
@@ -5692,13 +5857,13 @@ if ("serviceWorker" in navigator) {
         seen[key] = 1;
         staff.push(n);
       });
-      out.push({
+      out.push(keepStamp(a, {
         id: a.id || newId(),
         group: a.group,
         name: String(a.name || "").trim(),
         organiseerder: String(a.organiseerder || "").trim(),
         staff: staff
-      });
+      }));
     });
     return out;
   }
@@ -6244,7 +6409,9 @@ if ("serviceWorker" in navigator) {
   }
   function saveJson(key, value) {
     if (READONLY) return;
+    if (!syncSuppress && Array.isArray(value)) stampList(key, value);
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) {}
+    noteChange();
   }
   function knownGrade(id) { return GRADES.some(function (g) { return g.id === id; }); }
   function cleanAssessments(list) {
@@ -6257,7 +6424,7 @@ if ("serviceWorker" in navigator) {
       var grade = String(a.grade || "");
       var term = +a.term;
       if (!subject || !kind || !date || term < 1 || term > 4 || !knownGrade(grade)) return;
-      out.push({ id: a.id || newId(), term: term, grade: grade, subject: subject, kind: kind, date: date, notes: String(a.notes || "").trim() });
+      out.push(keepStamp(a, { id: a.id || newId(), term: term, grade: grade, subject: subject, kind: kind, date: date, notes: String(a.notes || "").trim() }));
     });
     return out;
   }
@@ -6271,10 +6438,10 @@ if ("serviceWorker" in navigator) {
       var start = String(x.start || "");
       var end = String(x.end || "");
       if (!subject || !date || !start || !end || !knownGrade(grade)) return;
-      out.push({
+      out.push(keepStamp(x, {
         id: x.id || newId(), date: date, grade: grade, subject: subject,
         start: start, end: end, venue: String(x.venue || "").trim(), invigilator: String(x.invigilator || "").trim()
-      });
+      }));
     });
     return out;
   }
@@ -6286,7 +6453,7 @@ if ("serviceWorker" in navigator) {
       var staffName = String(d.staffName || "").trim();
       var weekStart = String(d.weekStart || "");
       if (!duty || !staffName || !weekStart) return;
-      out.push({ id: d.id || newId(), weekStart: weekStart, duty: duty, staffName: staffName });
+      out.push(keepStamp(d, { id: d.id || newId(), weekStart: weekStart, duty: duty, staffName: staffName }));
     });
     return out;
   }
@@ -6312,7 +6479,14 @@ if ("serviceWorker" in navigator) {
   function saveAssessments() { saveJson(ASSESS_KEY, state.assessments); }
   function saveExams() { saveJson(EXAM_KEY, state.exams); }
   function saveDuties() { saveJson(DUTY_KEY, state.duties); }
-  function saveGrades() { saveJson(GRADE_KEY, state.grades); }
+  function saveGrades() {
+    if (READONLY) return;
+    var sig = JSON.stringify(state.grades);
+    try { localStorage.setItem(GRADE_KEY, sig); } catch (err) {}
+    if (syncSuppress) rememberSetting("grades", sig);
+    else bumpSetting("grades", sig);
+    noteChange();
+  }
   function takePlanSnapshot() {
     return {
       assessments: JSON.parse(JSON.stringify(state.assessments || [])),
@@ -7197,6 +7371,497 @@ if ("serviceWorker" in navigator) {
     waShare(clashLines().join("\n"), "clash-status");
   });
 
+  /* ---------- cross-device sync ---------- */
+  var SYNC_BASE = "https://skoolbeplanner-sync.pietvoz1982.workers.dev";
+  var SYNC_META_KEY = "skoolbeplanner_sync_v1";
+  var SYNC_SALT = "laerskool-vaalwater-skoolbeplanner-v1";
+  var syncMeta = loadSyncMeta();
+  var syncTimer = null;
+  var syncChain = Promise.resolve();
+  var syncBusy = false;
+  var lastAutoSync = 0;
+
+  function loadSyncMeta() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
+      if (!raw || typeof raw.key !== "string" || !/^[0-9a-f]{64}$/.test(raw.key)) {
+        return { key: "", version: 0, lastSyncedAt: null, dirty: false };
+      }
+      return {
+        key: raw.key,
+        version: +raw.version || 0,
+        lastSyncedAt: raw.lastSyncedAt || null,
+        dirty: !!raw.dirty
+      };
+    } catch (err) {
+      return { key: "", version: 0, lastSyncedAt: null, dirty: false };
+    }
+  }
+  function saveSyncMeta() {
+    try {
+      if (!syncMeta.key) localStorage.removeItem(SYNC_META_KEY);
+      else localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+        key: syncMeta.key,
+        version: syncMeta.version || 0,
+        lastSyncedAt: syncMeta.lastSyncedAt || null,
+        dirty: !!syncMeta.dirty
+      }));
+    } catch (err) {}
+  }
+  function syncBlocked() {
+    if (READONLY) return true;
+    return !!(window.matchMedia && window.matchMedia("print").matches);
+  }
+  function deriveSyncKey(passcode) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(passcode), "PBKDF2", false, ["deriveBits"]).then(function (key) {
+      return crypto.subtle.deriveBits({
+        name: "PBKDF2",
+        salt: enc.encode(SYNC_SALT),
+        iterations: 100000,
+        hash: "SHA-256"
+      }, key, 256);
+    }).then(function (bits) {
+      var bytes = new Uint8Array(bits);
+      var hex = "";
+      for (var i = 0; i < bytes.length; i++) {
+        var h = bytes[i].toString(16);
+        hex += h.length === 1 ? "0" + h : h;
+      }
+      return hex;
+    });
+  }
+  function syncRequest(method, body) {
+    var opts = {
+      method: method,
+      headers: { "X-Sync-Key": syncMeta.key }
+    };
+    if (body) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(SYNC_BASE + "/state", opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        return { status: res.status, body: data };
+      });
+    });
+  }
+  function syncPayload() {
+    return {
+      events: state.events,
+      staff: state.staff,
+      activities: state.activities,
+      assessments: state.assessments,
+      exams: state.exams,
+      duties: state.duties,
+      grades: state.grades,
+      internal: Object.keys(state.internal).filter(function (id) { return state.internal[id]; }).sort(),
+      remind: { on: !state.remind || state.remind.on !== false, days: state.remind ? state.remind.days : 5 },
+      hideBirthdays: !!state.hideBirthdays,
+      stamps: {
+        internal: settingStamps.internal || "",
+        remind: settingStamps.remind || "",
+        hideBirthdays: settingStamps.hideBirthdays || "",
+        grades: settingStamps.grades || ""
+      },
+      deleted: deletedMap
+    };
+  }
+  function listsEqual(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function localHasUserData() {
+    if (state.events.length || state.staff.length || state.activities.length) return true;
+    if (state.assessments.length || state.exams.length || state.duties.length) return true;
+    if (state.hideBirthdays) return true;
+    if (!state.remind || state.remind.on === false || state.remind.days !== 5) return true;
+    if (!listsEqual(state.grades, GRADES.map(function (g) { return g.id; }))) return true;
+    var internalIds = Object.keys(state.internal).filter(function (id) { return state.internal[id]; }).sort();
+    if (!listsEqual(internalIds, DEFAULT_INTERNAL_IDS.slice().sort())) return true;
+    return false;
+  }
+  function deletedWins(item) {
+    if (!item || !item.id || !deletedMap[item.id]) return false;
+    return deletedMap[item.id] >= (item.updatedAt || "");
+  }
+  function mergeDeleted(remote) {
+    var incoming = remote && typeof remote === "object" ? remote : {};
+    Object.keys(incoming).forEach(function (id) {
+      if (typeof incoming[id] !== "string") return;
+      if (!deletedMap[id] || incoming[id] > deletedMap[id]) deletedMap[id] = incoming[id];
+    });
+    persistDeleted();
+  }
+  function mergeById(localArr, remoteArr) {
+    var map = {};
+    var order = [];
+    function take(item) {
+      if (!item || !item.id) return;
+      var copy = JSON.parse(JSON.stringify(item));
+      if (deletedWins(copy)) {
+        if (map[copy.id]) {
+          delete map[copy.id];
+          order = order.filter(function (id) { return id !== copy.id; });
+        }
+        return;
+      }
+      if (deletedMap[copy.id] && (copy.updatedAt || "") > deletedMap[copy.id]) delete deletedMap[copy.id];
+      var cur = map[copy.id];
+      if (!cur) {
+        map[copy.id] = copy;
+        order.push(copy.id);
+        return;
+      }
+      if ((copy.updatedAt || "") > (cur.updatedAt || "")) map[copy.id] = copy;
+    }
+    (localArr || []).forEach(take);
+    (remoteArr || []).forEach(take);
+    return order.filter(function (id) { return map[id]; }).map(function (id) { return map[id]; });
+  }
+  function preferRemote(name, remoteStamp) {
+    return (remoteStamp || "") > (settingStamps[name] || "");
+  }
+  function applyRemote(data, merge) {
+    data = data || {};
+    syncSuppress = true;
+    try {
+      if (merge) mergeDeleted(data.deleted);
+      else {
+        deletedMap = {};
+        var fresh = data.deleted && typeof data.deleted === "object" ? data.deleted : {};
+        Object.keys(fresh).forEach(function (id) {
+          if (typeof fresh[id] === "string") deletedMap[id] = fresh[id];
+        });
+        persistDeleted();
+      }
+      var stamps = data.stamps || {};
+      state.events = (merge ? mergeById(state.events, data.events) : (data.events || [])).map(softenEvent).filter(Boolean).filter(function (item) { return !deletedWins(item); });
+      state.staff = cleanStaff(merge ? mergeById(state.staff, data.staff) : (data.staff || [])).filter(function (item) { return !deletedWins(item); });
+      state.activities = cleanActivities(merge ? mergeById(state.activities, data.activities) : (data.activities || [])).filter(function (item) { return !deletedWins(item); });
+      state.assessments = cleanAssessments(merge ? mergeById(state.assessments, data.assessments) : (data.assessments || [])).filter(function (item) { return !deletedWins(item); });
+      state.exams = cleanExams(merge ? mergeById(state.exams, data.exams) : (data.exams || [])).filter(function (item) { return !deletedWins(item); });
+      state.duties = cleanDuties(merge ? mergeById(state.duties, data.duties) : (data.duties || [])).filter(function (item) { return !deletedWins(item); });
+      if (!merge || preferRemote("grades", stamps.grades)) {
+        if (Array.isArray(data.grades)) state.grades = cleanGrades(data.grades);
+        if (stamps.grades) settingStamps.grades = stamps.grades;
+      }
+      if (!merge || preferRemote("internal", stamps.internal)) {
+        if (Array.isArray(data.internal)) {
+          var map = {};
+          data.internal.forEach(function (id) { if (CAT_MAP[id]) map[id] = 1; });
+          state.internal = map;
+        }
+        if (stamps.internal) settingStamps.internal = stamps.internal;
+      }
+      if (!merge || preferRemote("remind", stamps.remind)) {
+        if (data.remind && typeof data.remind === "object") {
+          var days = [3, 5, 7, 14].indexOf(+data.remind.days) >= 0 ? +data.remind.days : 5;
+          state.remind = { on: data.remind.on !== false, days: days };
+        }
+        if (stamps.remind) settingStamps.remind = stamps.remind;
+      }
+      if (!merge || preferRemote("hideBirthdays", stamps.hideBirthdays)) {
+        if (typeof data.hideBirthdays === "boolean") state.hideBirthdays = data.hideBirthdays;
+        if (stamps.hideBirthdays) settingStamps.hideBirthdays = stamps.hideBirthdays;
+      }
+      persistSettingMeta();
+      saveEvents(state.events);
+      saveStaff();
+      saveActivities();
+      saveAssessments();
+      saveExams();
+      saveDuties();
+      saveGrades();
+      saveInternal();
+      saveRemind();
+      saveHideBirthdays();
+      persistDeleted();
+    } finally {
+      syncSuppress = false;
+    }
+  }
+  function formatSyncWhen(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var hh = d.getHours(), mm = d.getMinutes();
+    return d.getDate() + " " + MONTHS_AF[d.getMonth() + 1] + " " + d.getFullYear() + ", " +
+      (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+  }
+  function paintSync() {
+    var mode = "off";
+    if (syncMeta.key) {
+      if (syncBusy || syncMeta.dirty || navigator.onLine === false) mode = "busy";
+      else mode = "ok";
+    }
+    document.querySelectorAll(".sync-dot").forEach(function (dot) {
+      dot.classList.remove("ok", "busy");
+      if (mode !== "off") dot.classList.add(mode);
+    });
+    var setup = document.getElementById("sync-setup");
+    var linked = document.getElementById("sync-linked");
+    if (!setup || !linked) return;
+    setup.hidden = !!syncMeta.key;
+    linked.hidden = !syncMeta.key;
+    var last = document.getElementById("sync-last");
+    var line = document.getElementById("sync-line");
+    if (last) {
+      last.textContent = syncMeta.lastSyncedAt
+        ? "Laas gesinchroniseer: " + formatSyncWhen(syncMeta.lastSyncedAt)
+        : "Nog nie gesinchroniseer nie.";
+    }
+    if (line) {
+      if (navigator.onLine === false) line.textContent = "Vanlyn. Veranderinge bly op hierdie toestel en sinchroniseer wanneer jy weer aanlyn is.";
+      else if (syncBusy) line.textContent = "Besig om te sinchroniseer…";
+      else if (syncMeta.dirty) line.textContent = "Veranderinge wag om opgelaai te word.";
+      else line.textContent = "Outomatiese sinchronisasie is aan.";
+    }
+  }
+  function syncNotice(message) {
+    showUndo(null, message);
+    var btn = document.getElementById("btn-undo");
+    if (btn) btn.hidden = true;
+  }
+  function pushTask(retriesLeft) {
+    if (syncBlocked() || !syncMeta.key) return Promise.resolve();
+    if (navigator.onLine === false) {
+      syncMeta.dirty = true;
+      saveSyncMeta();
+      paintSync();
+      return Promise.resolve();
+    }
+    syncBusy = true;
+    paintSync();
+    return syncRequest("PUT", { baseVersion: syncMeta.version || 0, data: syncPayload() }).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        syncMeta.version = res.body.version;
+        syncMeta.lastSyncedAt = res.body.updatedAt || new Date().toISOString();
+        syncMeta.dirty = false;
+        saveSyncMeta();
+        return;
+      }
+      if (res.status === 409 && res.body && res.body.conflict && retriesLeft > 0) {
+        applyRemote(res.body.data, true);
+        syncMeta.version = res.body.version || syncMeta.version;
+        syncMeta.dirty = true;
+        saveSyncMeta();
+        renderInternal();
+        renderAll();
+        return pushTask(retriesLeft - 1);
+      }
+      syncMeta.dirty = true;
+      saveSyncMeta();
+    }).catch(function () {
+      syncMeta.dirty = true;
+      saveSyncMeta();
+    }).then(function () {
+      syncBusy = false;
+      paintSync();
+    });
+  }
+  function pullTask() {
+    if (syncBlocked() || !syncMeta.key) return Promise.resolve();
+    if (syncMeta.dirty) return pushTask(2);
+    if (navigator.onLine === false) { paintSync(); return Promise.resolve(); }
+    syncBusy = true;
+    paintSync();
+    return syncRequest("GET").then(function (res) {
+      if (!res.body || !res.body.ok) throw new Error("sync");
+      if (res.body.exists && res.body.version > (syncMeta.version || 0)) {
+        applyRemote(res.body.data, false);
+        syncMeta.version = res.body.version;
+        syncMeta.lastSyncedAt = res.body.updatedAt || null;
+        syncMeta.dirty = false;
+        saveSyncMeta();
+        renderInternal();
+        renderAll();
+      }
+    }).catch(function () {}).then(function () {
+      syncBusy = false;
+      paintSync();
+    });
+  }
+  function enqueueSync(task) {
+    syncChain = syncChain.then(task, task);
+    return syncChain;
+  }
+  function schedulePush() {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncTimer = null;
+      enqueueSync(function () { return pushTask(2); });
+    }, 800);
+  }
+  notifyLocalChange = function () {
+    if (syncBlocked() || !syncMeta.key) return;
+    syncMeta.dirty = true;
+    saveSyncMeta();
+    paintSync();
+    schedulePush();
+  };
+  function autoSync(force) {
+    if (syncBlocked() || !syncMeta.key) return;
+    var now = Date.now();
+    if (!force && now - lastAutoSync < 15000) return;
+    lastAutoSync = now;
+    enqueueSync(function () { return syncMeta.dirty ? pushTask(2) : pullTask(); });
+  }
+  function openSync() {
+    if (syncBlocked()) return;
+    var overlay = document.getElementById("sync-overlay");
+    var err = document.getElementById("sync-error");
+    if (err) err.textContent = "";
+    paintSync();
+    overlay.hidden = false;
+    overlay.classList.add("open");
+    if (!syncMeta.key) {
+      var input = document.getElementById("sync-pass");
+      if (input) input.focus();
+    }
+  }
+  function closeSync() {
+    var overlay = document.getElementById("sync-overlay");
+    if (!overlay) return;
+    overlay.classList.remove("open");
+    overlay.hidden = true;
+  }
+  function connectSync(passcode) {
+    var pass = String(passcode || "").trim();
+    var err = document.getElementById("sync-error");
+    if (pass.length < 6) {
+      if (err) err.textContent = "Die wagkode moet minstens 6 karakters wees.";
+      return Promise.resolve();
+    }
+    if (err) err.textContent = "";
+    return deriveSyncKey(pass).then(function (key) {
+      syncMeta = { key: key, version: 0, lastSyncedAt: null, dirty: false };
+      saveSyncMeta();
+      paintSync();
+      return syncRequest("GET");
+    }).then(function (res) {
+      if (!res || !res.body || !res.body.ok) throw new Error("sync");
+      if (!res.body.exists) {
+        return syncRequest("PUT", { baseVersion: 0, data: syncPayload() }).then(function (put) {
+          if (put.status === 409 && put.body && put.body.conflict) {
+            applyRemote(put.body.data, true);
+            syncMeta.version = put.body.version || 0;
+            syncMeta.dirty = true;
+            saveSyncMeta();
+            renderInternal();
+            renderAll();
+            return pushTask(2).then(function () { syncNotice("Gegewens van albei toestelle is saamgevoeg."); });
+          }
+          if (!put.body || !put.body.ok) throw new Error("sync");
+          syncMeta.version = put.body.version;
+          syncMeta.lastSyncedAt = put.body.updatedAt || new Date().toISOString();
+          syncMeta.dirty = false;
+          saveSyncMeta();
+          paintSync();
+          syncNotice("Jou gegewens is opgelaai en sal op jou ander toestel verskyn.");
+        });
+      }
+      if (!localHasUserData()) {
+        applyRemote(res.body.data, false);
+        syncMeta.version = res.body.version || 0;
+        syncMeta.lastSyncedAt = res.body.updatedAt || null;
+        syncMeta.dirty = false;
+        saveSyncMeta();
+        renderInternal();
+        renderAll();
+        paintSync();
+        syncNotice("Gegewens is afgelaai.");
+        return;
+      }
+      applyRemote(res.body.data, true);
+      syncMeta.version = res.body.version || 0;
+      syncMeta.dirty = true;
+      saveSyncMeta();
+      renderInternal();
+      renderAll();
+      return pushTask(2).then(function () { syncNotice("Gegewens van albei toestelle is saamgevoeg."); });
+    }).catch(function () {
+      var message = navigator.onLine === false
+        ? "Vanlyn. Probeer weer wanneer jy aanlyn is."
+        : "Kon nie koppel nie. Kontroleer die internet en probeer weer.";
+      if (syncMeta.key && (syncMeta.version > 0 || syncMeta.lastSyncedAt)) {
+        syncMeta.dirty = true;
+      } else {
+        syncMeta = { key: "", version: 0, lastSyncedAt: null, dirty: false };
+      }
+      saveSyncMeta();
+      paintSync();
+      if (err) err.textContent = message;
+      var line = document.getElementById("sync-line");
+      if (line && syncMeta.key) line.textContent = message;
+    });
+  }
+  function disconnectSync() {
+    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    syncMeta = { key: "", version: 0, lastSyncedAt: null, dirty: false };
+    saveSyncMeta();
+    paintSync();
+    var input = document.getElementById("sync-pass");
+    if (input) input.value = "";
+    var connect = document.getElementById("sync-connect");
+    if (connect) connect.disabled = true;
+  }
+  document.getElementById("btn-sync").addEventListener("click", openSync);
+  document.getElementById("meer-sync").addEventListener("click", function () {
+    closeMeer();
+    openSync();
+  });
+  document.getElementById("sync-close").addEventListener("click", closeSync);
+  document.getElementById("sync-overlay").addEventListener("click", function (e) {
+    if (e.target.id === "sync-overlay") closeSync();
+  });
+  document.getElementById("sync-pass").addEventListener("input", function () {
+    document.getElementById("sync-connect").disabled = this.value.trim().length < 6;
+  });
+  document.getElementById("sync-pass-toggle").addEventListener("click", function () {
+    var input = document.getElementById("sync-pass");
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    this.textContent = show ? "Versteek" : "Wys";
+  });
+  document.getElementById("sync-connect").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true;
+    var label = btn.textContent;
+    btn.textContent = "Besig…";
+    connectSync(document.getElementById("sync-pass").value).then(function () {
+      btn.textContent = label;
+      btn.disabled = document.getElementById("sync-pass").value.trim().length < 6;
+      var input = document.getElementById("sync-pass");
+      if (syncMeta.key && input) input.value = "";
+      paintSync();
+    });
+  });
+  document.getElementById("sync-now").addEventListener("click", function () {
+    if (!syncMeta.key) return;
+    lastAutoSync = Date.now();
+    enqueueSync(function () { return syncMeta.dirty ? pushTask(2) : pullTask(); });
+  });
+  document.getElementById("sync-disconnect").addEventListener("click", disconnectSync);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var overlay = document.getElementById("sync-overlay");
+    if (overlay && !overlay.hidden) closeSync();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") autoSync(false);
+  });
+  window.addEventListener("online", function () { autoSync(true); });
+  window.addEventListener("offline", function () { paintSync(); });
+  function syncBoot() {
+    if (syncBlocked()) {
+      paintSync();
+      return;
+    }
+    paintSync();
+    if (syncMeta.key) autoSync(true);
+  }
+
   function bootPlanner() {
     state.assessments = loadAssessments();
     state.exams = loadExams();
@@ -7211,19 +7876,25 @@ if ("serviceWorker" in navigator) {
       applyReadonly(injected);
       document.documentElement.classList.remove("lees-wait");
       renderAll();
+      syncBoot();
     } else if ((location.hash || "").indexOf("#lees=") === 0) {
       decodePack(location.hash.slice(6)).then(function (pack) {
         applyReadonly(pack);
         document.documentElement.classList.remove("lees-wait");
         renderAll();
+        syncBoot();
       }).catch(function () {
         document.documentElement.classList.remove("lees-wait");
         var banner = document.getElementById("lees-banner");
         banner.hidden = false;
         banner.textContent = "Die leesalleen-skakel kon nie gelees word nie.";
         renderAll();
+        syncBoot();
       });
-    } else renderAll();
+    } else {
+      renderAll();
+      syncBoot();
+    }
     if (typeof console !== "undefined") console.log("Planner stats", plannerStats());
   }
   bootPlanner();

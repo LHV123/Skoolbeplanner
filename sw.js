@@ -1,5 +1,5 @@
 /* Bump CACHE_VERSION when a new version is deployed. */
-var CACHE_VERSION = "v13";
+var CACHE_VERSION = "v14";
 var CACHE_NAME = "skoolbeplanner-" + CACHE_VERSION;
 var ASSETS = [
   "./",
@@ -38,7 +38,7 @@ self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (!sameOrigin(url)) return;
+  if (!sameOrigin(url)) return; /* workers.dev and other APIs stay network-only */
   if (url.pathname.slice(-6) === "/sw.js" || url.pathname === "/sw.js") return;
 
   event.respondWith(caches.open(CACHE_NAME).then(function (cache) {
